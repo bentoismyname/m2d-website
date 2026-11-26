@@ -226,7 +226,14 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 </html>'''
 
 def footer(root):
-    divs = "".join(f'<span><i style="background:{c}"></i>{E(d["name"])}</span>' for d, c in zip(D["divisions"], DIV_COLOURS))
+    # each division opens its own site, like the carpentry site's footer: orange = this site, brown = carpentry, red = Benjamin's workshop site
+    div_links = [f"{root}index.html", SITE.get("carpentry_url", ""), SITE.get("workshop_url", ""), ""]
+    def div(d, c, href):
+        inner = f'<i style="background:{c}"></i>{E(d["name"])}'
+        if not href: return f'<span>{inner}</span>'
+        ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
+        return f'<a href="{href}"{ext}>{inner}</a>'
+    divs = "".join(div(d, c, h) for d, c, h in zip(D["divisions"], DIV_COLOURS, div_links))
     return f'''<footer class="footer">
   <div class="container">
     <div class="footer__top">

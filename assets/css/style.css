@@ -1452,3 +1452,7 @@ body.is-portfolio .header.is-solid .header__logo img.header__tag{height:21px}
 .preloader .pl__tag{width:clamp(170px,20vw,300px);padding:0;font-size:0;letter-spacing:0;display:flex;justify-content:flex-end;margin-top:-6px}
 .preloader .pl__tag img{width:65%;margin-right:2.4%;height:auto;filter:brightness(0) invert(1)}
 @media (max-width:700px){.preloader .pl__tag{width:min(50vw,230px)}}
+
+/* footer divisions that link to their own websites */
+.footer__divs a{display:inline-flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6);transition:color .3s}
+.footer__divs a:hover{color:#fff}

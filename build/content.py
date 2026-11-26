@@ -12,6 +12,9 @@ SITE = dict(
     facebook="https://www.facebook.com/M2DECORPTELTD",
     tiktok="https://www.tiktok.com/@m2decor",
     youtube="https://www.youtube.com/@M2Decor",
+    # footer division links (fill in the domains when they are ready; empty = shown as plain text, not a link)
+    carpentry_url="",       # M2D Renovation & Carpentry website
+    workshop_url="",        # Benjamin Toh / Interior Design Workshop website
     google_reviews="https://www.google.com/maps/place/M2+Decor+Pte+Ltd/@1.454737,103.7983522,17z/data=!4m6!3m5!1s0x31da139a0f66d853:0xc810eab93ec98c2e!8m2!3d1.454737!4d103.7983522!16s%2Fg%2F11g0kfmnjb",
     google_reviews_tab="https://www.google.com/maps/place/M2+Decor+Pte+Ltd/@1.454737,103.7983522,17z/data=!4m8!3m7!1s0x31da139a0f66d853:0xc810eab93ec98c2e!8m2!3d1.454737!4d103.7983522!9m1!1b1!16s%2Fg%2F11g0kfmnjb",
     hometrust="https://www.hometrust.sg/interior-designers/m2-decor-pte-ltd#reviews",
