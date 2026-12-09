@@ -472,10 +472,10 @@
   /* ---------- Blog filters ---------- */
   const filters=$('.filters');
   if(filters){
-    const posts=$$('.posts .post[data-cat]');
+    const posts=$$('.posts .post[data-cat], .pfg [data-cat]'), grid=$('.pfg');
     $$('button',filters).forEach(b=>b.addEventListener('click',()=>{
       $$('button',filters).forEach(x=>x.classList.remove('is-active')); b.classList.add('is-active');
-      const f=b.dataset.filter; posts.forEach(p=>{ p.style.display=(f==='all'||p.dataset.cat.split(',').includes(f))?'':'none'; });
+      const f=b.dataset.filter; if(grid) grid.classList.toggle('is-filtered',f!=='all'); posts.forEach(p=>{ p.style.display=(f==='all'||p.dataset.cat.split(',').includes(f))?'':'none'; });
     }));
   }
 

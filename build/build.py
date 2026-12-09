@@ -604,58 +604,47 @@ def about():
 
 # ============================ PORTFOLIO ============================
 def portfolio():
-    """The portfolio as a magazine: a masthead with an 'In this issue' contents list, then each home as an editorial
-    spread. Four spread layouts take turns (full-width cover, photo left, photo right, two photos side by side)."""
+    """The portfolio as a magazine contents page, laid out like the journal: a masthead, type filters, the cover
+    story across the full width, then every other home in a four-column grid. Two tiles run double-width with the
+    story printed over the photo, so the grid reads like a magazine page rather than a catalogue."""
     r = ""
-    LAYOUTS = ["cover", "left", "right", "duo"]
-    def pics(p):
-        seen, out = set(), []
-        for s_ in [p.get("cover"), p.get("portrait")] + [i["src"] for i in p["images"]]:
-            if s_ and s_ not in seen: seen.add(s_); out.append(s_)
-        return out
-    def meta(p):
-        bits = [p.get("type", ""), p.get("place", ""), p.get("year", "")]
-        if p.get("area") and p["area"] != "TBC": bits.append(p["area"])
-        return " · ".join(E(b) for b in bits if b)
-    def fig(src, cls, alt, eager=False, big=True):
-        return (f'<figure class="mag__fig {cls}" data-clip><img src="{U(src if big else thumb(src), r)}" alt="{E(alt)}"'
-                f'{"" if eager else " loading=\"lazy\""}></figure>')
-    toc = "".join(f'<li><a href="#{p["slug"]}"><span class="mag__toc-n">{i+1:02d}</span><b>{E(p["name"])}</b><em>{E(p["place"])}</em></a></li>'
-                  for i, p in enumerate(PROJ))
-    spreads = []
-    for i, p in enumerate(PROJ):
-        lay = LAYOUTS[i % len(LAYOUTS)]; ph = pics(p); n = f"{i+1:02d}"
-        href = f'projects/{p["slug"]}.html'
-        a, b = ph[0], (ph[1] if len(ph) > 1 else ph[0])
-        folio = (f'<div class="mag__folio"><span>No. {n}</span><span>{E(p.get("type", ""))}</span>'
-                 f'<span>{E(p["place"])} · {E(p["year"])}</span></div>')
-        title = f'<div class="mag__title"><span class="mag__n">{n}</span><h2 class="mag__name"><a href="{href}">{E(p["name"])}</a></h2></div>'
-        story = (f'<p class="mag__quote">{E(p.get("tagline", ""))}</p>'
-                 f'<p class="mag__meta">{meta(p)}</p>'
-                 f'<a class="mag__go" href="{href}">{T("portfolio.read")} {ICON_ARROW}</a>')
-        if lay == "cover":
-            inner = (f'<a class="mag__lead" href="{href}">{fig(a, "mag__fig--wide", p["name"], eager=i == 0)}</a>'
-                     f'<div class="mag__row"><div data-reveal>{title}</div><div class="mag__text" data-reveal>{story}</div></div>')
-        elif lay == "duo":
-            inner = (f'<div class="mag__duo"><a href="{href}">{fig(a, "mag__fig--land", p["name"])}</a>'
-                     f'<a href="{href}">{fig(b, "mag__fig--tall", p["name"], big=False)}</a></div>'
-                     f'<div class="mag__row"><div data-reveal>{title}</div><div class="mag__text" data-reveal>{story}</div></div>')
-        else:
-            inner = (f'<div class="mag__spread mag__spread--{lay}"><a class="mag__main" href="{href}">{fig(a, "mag__fig--land", p["name"])}</a>'
-                     f'<div class="mag__side"><div data-reveal>{title}</div><div class="mag__text" data-reveal>{story}</div>'
-                     f'<a class="mag__small" href="{href}">{fig(b, "mag__fig--tall", p["name"], big=False)}</a></div></div>')
-        spreads.append(f'<article class="mag__feature mag__feature--{lay}" id="{p["slug"]}">{folio}{inner}</article>')
+    WIDE = {1, 6}   # grid positions that span two columns
+    def kind(p):
+        t = p.get("type", "").lower()
+        return "hdb" if ("hdb" in t or "bto" in t) else "condo" if "condo" in t else "landed"
+    def short(p):
+        return p.get("type", "").replace("Residential · ", "")
+    def card(i, p):
+        n = f"{i+1:02d}"; href = f'projects/{p["slug"]}.html'
+        cls = "pfc pfc--cover" if i == 0 else ("pfc pfc--wide" if i in WIDE else "pfc")
+        img = p.get("cover") or p.get("portrait") or ""
+        src = U(img if (i == 0 or i in WIDE) else thumb(img), r)
+        kicker = "Cover story" if i == 0 else f"No. {n}"
+        lazy = "" if i == 0 else ' loading="lazy"'
+        go = f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span>' if i == 0 else ""
+        return (f'<a class="{cls}" href="{href}" data-cat="{kind(p)}" data-reveal>'
+                f'<figure class="pfc__media"><img src="{src}" alt="{E(p["name"])}, {E(p["place"])}"{lazy}></figure>'
+                f'<div class="pfc__text">'
+                f'<div class="pfc__kick"><span>{kicker}</span><span>{E(short(p))}</span></div>'
+                f'<div class="pfc__head"><span class="pfc__n">{n}</span><h2 class="pfc__name">{E(p["name"])}</h2></div>'
+                f'<p class="pfc__quote">{E(p.get("tagline", ""))}</p>'
+                f'<div class="pfc__meta"><span>{E(p["place"])}</span><span>{E(p.get("year", ""))}</span></div>'
+                f'{go}</div></a>')
+    cards = "".join(card(i, p) for i, p in enumerate(PROJ))
+    filters = [("all", "All homes"), ("hdb", "HDB & BTO"), ("condo", "Condominium"), ("landed", "Landed")]
+    fb = "".join(f'<button data-filter="{k}" class="{"is-active" if k == "all" else ""}">{v}</button>'
+                 for k, v in filters if k == "all" or any(kind(p) == k for p in PROJ))
     body = f'''
-<section class="mag">
+<section class="mag pfm">
   <header class="mag__top container">
     <div class="mag__mast"><span>{T("portfolio.issue")}</span><span>{len(PROJ)} {T("portfolio.homes")}</span></div>
     <h1 class="mag__h1">{T("portfolio.title")}<i>.</i></h1>
-    <div class="mag__intro">
+    <div class="pfm__bar">
       <p class="mag__lede" data-reveal>{T("portfolio.lede")}</p>
-      <nav class="mag__toc" aria-label="{T("portfolio.toc")}"><span class="eyebrow">{T("portfolio.toc")}</span><ol>{toc}</ol></nav>
+      <div class="filters">{fb}</div>
     </div>
   </header>
-  <div class="container mag__body">{"".join(spreads)}</div>
+  <div class="container"><div class="pfg">{cards}</div></div>
 </section>
 '''
     return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag")
