@@ -410,7 +410,9 @@ COPY = {
     "about.proc_eyebrow": "The process", "about.proc_title": "Four stages,\none team.",
     "about.faq_eyebrow": "FAQ", "about.faq_title": "Questions\nwe get asked.",
     # portfolio
-    "portfolio.title": "Our Portfolio", "portfolio.scroll": "Scroll to explore", "portfolio.homes": "homes", "portfolio.hint": "Click & drag",
+    "portfolio.title": "Our Portfolio", "portfolio.issue": "M2D Portfolio · Homes 2022–2026", "portfolio.toc": "In this issue", "portfolio.read": "Read the story",
+    "portfolio.lede": "Eleven Singapore homes, each designed by our studio and built by our own carpentry workshop. Turn the pages, then step inside.",
+    "portfolio.scroll": "Scroll to explore", "portfolio.homes": "homes", "portfolio.hint": "Click & drag",
     # blog
     "blog.eyebrow": "Journal", "blog.title": "Blog",
     "blog.lede": "Stay updated with the latest trends. Whether you are a design enthusiast or a homeowner looking for fresh ideas, you will find practical content to bring your vision to life.",

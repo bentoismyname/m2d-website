@@ -604,29 +604,61 @@ def about():
 
 # ============================ PORTFOLIO ============================
 def portfolio():
+    """The portfolio as a magazine: a masthead with an 'In this issue' contents list, then each home as an editorial
+    spread. Four spread layouts take turns (full-width cover, photo left, photo right, two photos side by side)."""
     r = ""
-    items = []
-    # one photo per project in the portfolio (its first photo); the full set lives on each project page
-    for p in PROJ:
-        first = p["images"][0]["src"]
-        items.append(dict(src=thumb(first), r=ratio(first), name=p["name"], place=p["place"], year=p["year"], slug=p["slug"], tone=p.get("tone") or "#FFFFFF"))
-    cards = "".join(f'''<a class="pf__item" href="projects/{it["slug"]}.html" data-r="{it["r"]}" data-i="{i}" data-tone="{E(it["tone"])}">
-      <img src="{U(it["src"], r)}" alt="{E(it["name"])}" draggable="false" loading="eager">
-      <span class="pf__cap"><b>{E(it["name"])}</b><span>{E(it["place"])} · {E(it["year"])}</span></span>
-    </a>''' for i, it in enumerate(items))
+    LAYOUTS = ["cover", "left", "right", "duo"]
+    def pics(p):
+        seen, out = set(), []
+        for s_ in [p.get("cover"), p.get("portrait")] + [i["src"] for i in p["images"]]:
+            if s_ and s_ not in seen: seen.add(s_); out.append(s_)
+        return out
+    def meta(p):
+        bits = [p.get("type", ""), p.get("place", ""), p.get("year", "")]
+        if p.get("area") and p["area"] != "TBC": bits.append(p["area"])
+        return " · ".join(E(b) for b in bits if b)
+    def fig(src, cls, alt, eager=False, big=True):
+        return (f'<figure class="mag__fig {cls}" data-clip><img src="{U(src if big else thumb(src), r)}" alt="{E(alt)}"'
+                f'{"" if eager else " loading=\"lazy\""}></figure>')
+    toc = "".join(f'<li><a href="#{p["slug"]}"><span class="mag__toc-n">{i+1:02d}</span><b>{E(p["name"])}</b><em>{E(p["place"])}</em></a></li>'
+                  for i, p in enumerate(PROJ))
+    spreads = []
+    for i, p in enumerate(PROJ):
+        lay = LAYOUTS[i % len(LAYOUTS)]; ph = pics(p); n = f"{i+1:02d}"
+        href = f'projects/{p["slug"]}.html'
+        a, b = ph[0], (ph[1] if len(ph) > 1 else ph[0])
+        folio = (f'<div class="mag__folio"><span>No. {n}</span><span>{E(p.get("type", ""))}</span>'
+                 f'<span>{E(p["place"])} · {E(p["year"])}</span></div>')
+        title = f'<div class="mag__title"><span class="mag__n">{n}</span><h2 class="mag__name"><a href="{href}">{E(p["name"])}</a></h2></div>'
+        story = (f'<p class="mag__quote">{E(p.get("tagline", ""))}</p>'
+                 f'<p class="mag__meta">{meta(p)}</p>'
+                 f'<a class="mag__go" href="{href}">{T("portfolio.read")} {ICON_ARROW}</a>')
+        if lay == "cover":
+            inner = (f'<a class="mag__lead" href="{href}">{fig(a, "mag__fig--wide", p["name"], eager=i == 0)}</a>'
+                     f'<div class="mag__row"><div data-reveal>{title}</div><div class="mag__text" data-reveal>{story}</div></div>')
+        elif lay == "duo":
+            inner = (f'<div class="mag__duo"><a href="{href}">{fig(a, "mag__fig--land", p["name"])}</a>'
+                     f'<a href="{href}">{fig(b, "mag__fig--tall", p["name"], big=False)}</a></div>'
+                     f'<div class="mag__row"><div data-reveal>{title}</div><div class="mag__text" data-reveal>{story}</div></div>')
+        else:
+            inner = (f'<div class="mag__spread mag__spread--{lay}"><a class="mag__main" href="{href}">{fig(a, "mag__fig--land", p["name"])}</a>'
+                     f'<div class="mag__side"><div data-reveal>{title}</div><div class="mag__text" data-reveal>{story}</div>'
+                     f'<a class="mag__small" href="{href}">{fig(b, "mag__fig--tall", p["name"], big=False)}</a></div></div>')
+        spreads.append(f'<article class="mag__feature mag__feature--{lay}" id="{p["slug"]}">{folio}{inner}</article>')
     body = f'''
-<section class="pf" data-total="{len(items)}">
-  <div class="pf__ui pf__ui--tl">
-    <button class="pf__switch" type="button" aria-pressed="false"><span class="pf__sw-track"><i></i></span><span class="pf__sw-label" data-strip="Gallery view" data-gallery="Strip view">Gallery view</span></button>
-  </div>
-  <div class="pf__ui pf__ui--bl"><b>{T("portfolio.scroll")}</b><span>{len(PROJ)} {T("portfolio.homes")}</span><i class="pf__bar"><em></em></i></div>
-  <div class="pf__ui pf__ui--bc"><h1>{T("portfolio.title")}<span>·</span></h1></div>
-  <div class="pf__ui pf__ui--br"><span class="pf__cur">01</span> / {len(items):02d}</div>
-  <div class="pf__hint">{T("portfolio.hint")}</div>
-  <div class="pf__world">{cards}</div>
+<section class="mag">
+  <header class="mag__top container">
+    <div class="mag__mast"><span>{T("portfolio.issue")}</span><span>{len(PROJ)} {T("portfolio.homes")}</span></div>
+    <h1 class="mag__h1">{T("portfolio.title")}<i>.</i></h1>
+    <div class="mag__intro">
+      <p class="mag__lede" data-reveal>{T("portfolio.lede")}</p>
+      <nav class="mag__toc" aria-label="{T("portfolio.toc")}"><span class="eyebrow">{T("portfolio.toc")}</span><ol>{toc}</ol></nav>
+    </div>
+  </header>
+  <div class="container mag__body">{"".join(spreads)}</div>
 </section>
 '''
-    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), extra_body=f'<script src="assets/js/portfolio.js?v={VER}"></script>', body_class="is-portfolio")
+    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag")
 
 def project(idx):
     p = PROJ[idx]; r = "../"
