@@ -735,8 +735,13 @@ def project(idx):
     prev = PROJ[(idx - 1) % len(PROJ)]; nxt = PROJ[(idx + 1) % len(PROJ)]
     tour = FLEXI_PROJECT_VIDEOS.get(p["slug"])
     video_link = f'<p><a class="link" href="{E(tour)}">Watch {E(p["name"])} on YouTube {ICON_ARROW}</a></p>' if tour else ""
+    guide = next((post for post in POSTS if post["slug"] == FLEXI["guide"]), None)
+    guide_link = ""
+    if guide and p["slug"] in FLEXI["project_notes"]:
+        guide_link = f'<p><a class="link" href="{r}blog/{guide["slug"]}.html">Read the 2-room Flexi layout guide {ICON_ARROW}</a></p>'
     nav = f'''<section class="container" style="margin-top:clamp(56px,8vw,120px)">
 {video_link}
+{guide_link}
   <div class="proj-nav">
     <a href="{prev["slug"]}.html"><span>Previous</span><b>{E(prev["name"])}</b></a>
     <a href="{nxt["slug"]}.html"><span>Next</span><b>{E(nxt["name"])}</b></a>
