@@ -668,6 +668,8 @@ def project(idx):
     credits = "".join(f'<dt>{E(c.get("k", ""))}</dt><dd>{E(c.get("v", ""))}</dd>' for c in p["credits"])
     paras = p["paras"]
     facts = E(" · ".join(value for value in (p["type"], p["area"]) if value and value != "TBC"))
+    place_date = E(" · ".join(filter(None, (p["place"], p["year"]))))
+    name_date = E(" · ".join(filter(None, (p["name"], p["year"]))))
     prev = PROJ[(idx - 1) % len(PROJ)]; nxt = PROJ[(idx + 1) % len(PROJ)]
     nav = f'''<section class="container" style="margin-top:clamp(56px,8vw,120px)">
   <div class="proj-nav">
@@ -716,7 +718,7 @@ def project(idx):
   <div class="container">
     <div class="proj-hero__top">
       <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p></div>
-      <div class="meta">{E(p["place"])} · {E(p["year"])}<br>{facts}</div>
+      <div class="meta">{place_date}<br>{facts}</div>
     </div>
   </div>
   <div class="container proj-hero__coverwrap"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
@@ -737,7 +739,7 @@ def project(idx):
         body = f'''
 <section class="pa">
   <div class="pa__side">
-    <span class="eyebrow no-line">{E(p["name"])} · {E(p["year"])}</span>
+    <span class="eyebrow no-line">{name_date}</span>
     <h1 class="pa__title">{E(p["place"])}</h1>
     <p>{E(p["tagline"])}</p>
     <div class="meta">{facts}</div>
@@ -752,7 +754,7 @@ def project(idx):
         return shell(title, body, r, desc=p["tagline"], body_class="is-reveal")
 
     if layout == "horizontal":
-        panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{E(p["name"])} · {E(p["year"])}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div></div>'''
+        panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{name_date}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div></div>'''
         k = 0
         for i, n in enumerate(g):
             if i % 3 == 0 and k < len(paras):
@@ -785,7 +787,7 @@ def project(idx):
   <div class="container">
     <div class="proj-hero__top">
       <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p></div>
-      <div class="meta">{E(p["place"])} · {E(p["year"])}<br>{facts}</div>
+      <div class="meta">{place_date}<br>{facts}</div>
     </div>
   </div>
   <div class="container" style="margin-top:clamp(28px,4vw,60px)"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>

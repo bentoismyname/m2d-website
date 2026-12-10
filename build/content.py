@@ -169,6 +169,16 @@ PROJECTS = [
              "The kitchen begins at a rounded arch. Beyond it, flush cabinetry follows the narrow passage towards a black-framed window. A recessed washbasin and arched mirror pick up the shape of the opening, while daylight draws a sharp diagonal across the cabinet fronts. Here, the same pale palette that looks warm under the counter lights takes on a brighter, crisper character.",
          ],
          gallery=["02","01","05","06","07","03","04"]),
+    dict(slug="solenne", name="Solenne", place="614 Tampines North Drive 1", year="", type="Residential · 4-Room HDB",
+         area="1040 sqft · 97 sqm", rooms="4-Room", folder="solenne", cover="assets/img/solenne/01.jpg", portrait="assets/img/solenne/02.jpg",
+         tagline="A ring of light, curved joinery and a window-softened palette give this Tampines North flat a warmth that carries from room to room.",
+         credits=[],
+         paras=[
+             "Look up first. A ring of warm light traces a circular recess in the living room ceiling, echoing the sweep of the sofa below. The timber-toned floor and low, pale coffee table leave the window as the other focal point. With the sheers drawn, daylight spreads across the upholstery and picks out the difference between smooth surfaces and woven fabrics.",
+             "The same rounded edges turn up at the kitchen threshold. A low counter curves into the passage, while a rounded corner in the glazed opening gives a view through to the cooktop. Nearby, an upholstered banquette wraps around a round pedestal table, making a dining nook out of the edge of the hallway. A pendant draws the light closer to the table.",
+             "In the bathroom, a globe pendant hangs beside a tall mirror, casting warm light across a veined panel. Ribbed glass introduces a finer pattern in the foreground. The details are smaller here, but the pairing is familiar from the living room: a simple shape and a light that makes the surrounding textures easier to see.",
+         ],
+         gallery=["01","02","03","04","05","06","07","08","09"]),
 ]
 
 VIDEOS = [
