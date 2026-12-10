@@ -48,8 +48,8 @@ SERVICES = [
 ]
 
 PROJECTS = [
-    dict(slug="hotel-at-home", name="Hotel at Home", place="Anchorvale", year="2023", type="Residential · 1-Room BTO",
-         area="640 sqft · 56 sqm", rooms="1 Room · 1 Bath", folder="hotel", cover="assets/img/hotel/05.jpg", portrait="assets/img/hotel/04.jpg",
+    dict(slug="hotel-at-home", name="Hotel at Home", place="Anchorvale", year="2023", type="Residential · 2-Room HDB BTO",
+         area="480 sqft · 45 sqm", rooms="2-Room · 1 Bath", folder="hotel", cover="assets/img/hotel/05.jpg", portrait="assets/img/hotel/04.jpg",
          tagline="Walnut panelling, a curved sofa and warm pools of light give an Anchorvale home the after-hours ease of a hotel lounge.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Building & construction","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","Benjamin Toh Jun Jie")],
          paras=[
@@ -88,8 +88,8 @@ PROJECTS = [
              "The bathroom carries the same thinking into a smaller space. Clean lines and dedicated storage make daily essentials easy to put away and find again. It’s a modest detail, and perhaps the clearest expression of the project’s idea of minimalism. The home feels calm because the things it needs have been accounted for.",
          ],
          gallery=["01","02","03","06","05","04","09","07","10","08"]),
-    dict(slug="urban-fusion", name="Urban Fusion", place="6 Pari Dedap Walk", year="2026", type="Residential · Semi-industrial",
-         area="1040 sqft · 97 sqm", rooms="3 Rooms · 2 Baths", folder="urban", cover="assets/img/urban/04.jpg", portrait="assets/img/urban/06.jpg",
+    dict(slug="urban-fusion", name="Urban Fusion", place="6 Pari Dedap Walk", year="2026", type="Residential · 3-Bedroom Condominium",
+         area="1240 sqft · 115 sqm", rooms="3 Bedrooms · 2 Baths", folder="urban", cover="assets/img/urban/04.jpg", portrait="assets/img/urban/06.jpg",
          tagline="Reclaimed timber and factory-inspired lighting bring an industrial edge to a home furnished for evenings in.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","Benjamin Toh Jun Jie")],
          paras=[
@@ -98,13 +98,13 @@ PROJECTS = [
              "The bathroom pares the palette back to neutral wall and floor finishes. The industrial character comes through in those surfaces, leaving the room straightforward to use every day. It’s a quieter expression of the same design, suited to a room where the finishes have to do the work.",
          ],
          gallery=["04","01","06","07","09","03","02","08","05","10"]),
-    dict(slug="chaseki", name="Chaseki", place="Hillview Rise", year="2024", type="Residential · Condominium",
-         area="546 sqft · 50 sqm", rooms="1 Room + 1 Study · 1 Bath", folder="chaseki", cover="assets/img/chaseki/09.jpg", portrait="assets/img/chaseki/06.jpg",
+    dict(slug="chaseki", name="Chaseki", place="Hillview Rise", year="2024", type="Residential · 1-Bedroom + Study Condominium",
+         area="490 sqft · 46 sqm", rooms="1 Bedroom + 1 Study · 1 Bath", folder="chaseki", cover="assets/img/chaseki/09.jpg", portrait="assets/img/chaseki/06.jpg",
          tagline="Filtered light, concealed doors and softly sculpted panelling give this compact Hillview home a sense of ease.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","Benjamin Toh Jun Jie")],
          paras=[
              "At Chaseki, the draped windows set the tone. Daylight settles across beige walls and upholstery, picking out the folds of a throw and the gentle edges of the furniture. The close palette makes those small differences in texture more apparent. Even within a single room, the beige shifts with the light.",
-             "Built-in storage helps keep the main room clear of everyday belongings. Concealed doors continue the wall surface, reducing the number of lines visible from the living area. In a home of 546 square feet, those details have an outsized effect on how the room reads and how easily it settles at the end of the day.",
+             "Built-in storage helps keep the main room clear of everyday belongings. Concealed doors continue the wall surface, reducing the number of lines visible from the living area. In a home of 490 square feet, those details have an outsized effect on how the room reads and how easily it settles at the end of the day.",
              "The study gives the restrained palette more depth with concave panels. Light catches their edges and leaves soft shadows in the recesses, giving the wall a pattern that changes with the angle of view. Panelling in the bathroom brings that attention to surface into another small room.",
          ],
          gallery=["09","01","03","05","02","07","06","04","08"]),
@@ -119,8 +119,8 @@ PROJECTS = [
              "In the bedroom, fluted panelling gives the headboard wall a finer rhythm and conceals the wardrobe doors within it. The kitchen and bathroom shift to white and pale stone. Those lighter rooms leave an impression of the oak that lingers even after you’ve walked away from it.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
-    dict(slug="fu", name="Fú", place="27 West Coast", year="2026", type="Residential · Condominium",
-         area="TBC", rooms="TBC", folder="westcoast", cover="assets/img/westcoast/01.jpg", portrait="assets/img/westcoast/11.jpg",
+    dict(slug="fu", name="Fú", place="27 West Coast", year="2026", type="Residential · 3-Bedroom Condominium",
+         area="1240 sqft · 115 sqm", rooms="3 Bedrooms", folder="westcoast", cover="assets/img/westcoast/01.jpg", portrait="assets/img/westcoast/11.jpg",
          tagline="Two road bikes and a long dining table share the main room of a West Coast condominium shaped around the people who live there.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","M2D Interior")],
          paras=[
@@ -129,8 +129,8 @@ PROJECTS = [
              "Sliding panels bring the kitchen into line with the rest of the interior when it’s closed. In the bathrooms, travertine-look porcelain continues the muted palette, with a lit niche and a rain shower adding smaller points of interest. The most memorable details belong to the homeowners, from the bikes on the wall to the character that gives the home its name.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
-    dict(slug="nimbus", name="Nimbus", place="443 Punggol", year="2025", type="Residential · 4-Room HDB BTO",
-         area="TBC", rooms="4-Room · 2 Baths", folder="punggol", cover="assets/img/punggol/01.jpg", portrait="assets/img/punggol/10.jpg",
+    dict(slug="nimbus", name="Nimbus", place="443 Punggol", year="2025", type="Residential · 5-Room HDB BTO",
+         area="1180 sqft · 110 sqm", rooms="5-Room · 2 Baths", folder="punggol", cover="assets/img/punggol/01.jpg", portrait="assets/img/punggol/10.jpg",
          tagline="A timber screen filters the first view into a Punggol flat where even the television ledge has a soft edge.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","M2D Interior")],
          paras=[
@@ -139,8 +139,8 @@ PROJECTS = [
              "The dining area has a deeper register. A black table and chairs sit beneath woven rattan pendants, bringing more weight to this part of the flat. The bedrooms return to white, with fluted headboards and warm wall lighting. That progression gives each room its own atmosphere while keeping the pace of the home unhurried.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
-    dict(slug="sonata", name="Sonata", place="48 Strathmore Avenue", year="2026", type="Residential · HDB",
-         area="TBC", rooms="TBC", folder="strathmore", cover="assets/img/strathmore/01.jpg", portrait="assets/img/strathmore/07.jpg",
+    dict(slug="sonata", name="Sonata", place="48 Strathmore Avenue", year="2026", type="Residential · 4-Room HDB",
+         area="1080 sqft · 100 sqm", rooms="4-Room", folder="strathmore", cover="assets/img/strathmore/01.jpg", portrait="assets/img/strathmore/07.jpg",
          tagline="A piano alcove, a live-edge dining table and pale herringbone flooring give a Strathmore Avenue resale flat a new rhythm.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","M2D Interior")],
          paras=[
@@ -150,7 +150,7 @@ PROJECTS = [
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
     dict(slug="rattan", name="Rattan", place="128 Bedok North Street 2", year="2025", type="Residential · 3-Room HDB",
-         area="TBC", rooms="3-Room · 1 Bath", folder="bedok", cover="assets/img/bedok/01.jpg", portrait="assets/img/bedok/04.jpg",
+         area="780 sqft · 72 sqm", rooms="3-Room · 1 Bath", folder="bedok", cover="assets/img/bedok/01.jpg", portrait="assets/img/bedok/04.jpg",
          tagline="Checkerboard tiles announce the entrance, while two oversized woven pendants give the kitchen its place at the centre of a three-room flat.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","M2D Interior")],
          paras=[
