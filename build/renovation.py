@@ -46,7 +46,7 @@ SERVICES = {
             ("New and resale condos", "For a new condo, review which developer finishes and fittings suit your plans. For a resale unit, assess the existing kitchen, bathrooms and built-ins to decide which items to keep or replace."),
         ],
         "planning": "Bring your floor plan and the condo management’s renovation guidelines to your consultation. We can use them to plan the scope, account for access and work-hour restrictions, and discuss the sequence of your renovation.",
-        "projects": ("chaseki", "japandi-spirit", "urban-fusion"),
+        "projects": ("tessera", "chaseki", "japandi-spirit", "urban-fusion"),
         "guide": "small-condo-design-tips-furniture-strategies-storage-solutions-and-visual-flow",
     },
     "landed-interior-design": {

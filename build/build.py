@@ -106,6 +106,7 @@ def load_content():
         if isinstance(cms.get("projects"), list): projects = cms["projects"]
         if isinstance(cms.get("posts"), list): posts = cms["posts"]
     # projects: tidy up, drop hidden ones and any without photos
+    tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
     clean = []
     for p in projects:
         imgs = [i if isinstance(i, dict) else dict(src=i, caption="") for i in (p.get("images") or [])]
@@ -114,6 +115,11 @@ def load_content():
         q = dict(p); q["images"] = imgs
         q["slug"] = _slug(p.get("slug") or p.get("name")) or "project"
         for k in ("name", "place", "year", "type", "area", "rooms", "tagline"): q[k] = str(p.get(k) or "")
+        if q["slug"] == "tessera":
+            for key in ("type", "area", "rooms"):
+                q[key] = q[key] or tessera[key]
+            if q["tagline"] in ("", "A grid of timber panels wraps the dining room, where a glass-block counter catches the light and a long bench invites you to stay."):
+                q["tagline"] = tessera["tagline"]
         q["paras"] = [x for x in (p.get("paras") or []) if str(x).strip()] or [q["tagline"] or q["name"]]
         q["credits"] = [c if isinstance(c, dict) else dict(k=c[0], v=c[1]) for c in (p.get("credits") or [])]
         q["layout"] = p.get("layout") if p.get("layout") in LAYOUTS else "editorial"
@@ -882,7 +888,7 @@ def renovation_page(slug, service):
     r = "../"
     sections = "".join(f"<h2>{E(title)}</h2><p>{E(text)}</p>" for title, text in service["sections"])
     projects = {p["slug"]: p for p in PROJ}
-    examples = "".join(f'''<li><a href="{r}projects/{key}.html">{E(projects[key]["name"])} · {E(projects[key]["place"])}</a></li>'''
+    examples = "".join(f'''<li><a href="{r}projects/{key}.html">{E(" · ".join(filter(None, (projects[key]["name"], projects[key]["place"]))))}</a></li>'''
                        for key in service["projects"] if key in projects)
     project_block = f"<h2>Explore renovation projects</h2><ul>{examples}</ul>" if examples else ""
     guide = next((p for p in POSTS if p["slug"] == service["guide"]), None)

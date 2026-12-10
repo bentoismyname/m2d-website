@@ -244,9 +244,9 @@ PROJECTS = [
              "The bathrooms give two readings of the same attention to light. Deep blue above the speckled surface produces a stronger contrast beside the coffee nook. At the long vanity, the blinds cast narrow bands of daylight across the fronts, bringing interest to an otherwise simple run.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
-    dict(slug="tessera", name="Tessera", place="", year="", type="", area="", rooms="",
+    dict(slug="tessera", name="Tessera", place="", year="", type="Residential · Dual-key 2+1 condo", area="1,660 sqft", rooms="Converted to 3 bedrooms",
          folder="tessera", cover="assets/img/tessera/10.jpg", portrait="assets/img/tessera/01.jpg",
-         tagline="A grid of timber panels wraps the dining room, where a glass-block counter catches the light and a long bench invites you to stay.",
+         tagline="A 1,660 sq ft dual-key 2+1 condo converted into a three-bedroom home, with timber panelling and a glass-block dining counter.",
          credits=[],
          paras=[
              "The dining room sets the rhythm at Tessera. Thin dark lines divide the timber panelling into rectangles, then follow its gentle turn at the corner. A long table and an upholstered bench sit over grey patterned flooring that traces the dining area. Along one edge, the counter spans a panel of textured glass blocks, a detail that feels lighter than the timber around it.",
