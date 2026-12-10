@@ -168,7 +168,7 @@
       "permanent": true
     },
     {
-      "source": "/services/:s+",
+      "source": "/services/:slug((?!(?:bto-interior-design|hdb-resale-renovation)(?:\\.html)?/?$).+)",
       "destination": "/services",
       "permanent": true
     }

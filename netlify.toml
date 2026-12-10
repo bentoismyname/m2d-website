@@ -231,6 +231,16 @@
   status = 301
 
 [[redirects]]
+  from = "/services/bto-interior-design"
+  to = "/services/bto-interior-design.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/hdb-resale-renovation"
+  to = "/services/hdb-resale-renovation.html"
+  status = 200
+
+[[redirects]]
   from = "/services/*"
   to = "/services"
   status = 301

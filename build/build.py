@@ -10,11 +10,13 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
 import os, json, re, html, sys, time, datetime, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
+from renovation import SERVICES
 from press import PRESS as _PRESS, AWARDS as _AWARDS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
 VER = str(int(time.time()))  # cache-bust css/js on every build
+PUBLIC_ORIGIN = C.SITE["url"].rstrip("/")
 SG_TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).date().isoformat()
 
 # ============================ CONTENT MODEL ============================
@@ -91,6 +93,13 @@ def load_content():
         for key in ("services.title", "services.lede", "seo.desc.services"):
             if re.search(r"four|\bworkshop\b", d["copy"][key], re.I):
                 d["copy"][key] = C.COPY[key]
+        for key in ("seo.desc.home", "seo.desc.about", "seo.desc.portfolio", "seo.desc.blog", "seo.desc.contact", "seo.desc.services"):
+            if not str(d["copy"][key]).strip() or d["copy"][key] == C.COPY["seo.default_desc"]:
+                d["copy"][key] = C.COPY[key]
+        if re.match(r"^(?:three|four) divisions", d["copy"]["services.title"], re.I):
+            d["copy"]["services.title"] = C.COPY["services.title"]
+        if d["copy"]["about.ph_title"] == "Our design philosophy":
+            d["copy"]["about.ph_title"] = C.COPY["about.ph_title"]
         for story in d["story"]:
             if re.search(r"four divisions|interior design workshop", story.get("title", "") + " " + story.get("text", ""), re.I):
                 story.update(title=C.STORY[-1]["title"], text=C.STORY[-1]["text"])
@@ -190,7 +199,7 @@ ICON_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 GOOGLE_LOGO = '<span class="rv__g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google</span>'
 STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.3L12 18l-6.6 3.8 1.8-7.3L1.5 9.6 9 9z"/></svg>'
 
-def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class=""):
+def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path):
     nav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV if h != "contact.html")
     mnav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV)
     hcls = "header header--transparent" if transparent else "header"
@@ -202,6 +211,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <script>try{{if(sessionStorage.getItem('m2d-intro')==='1'&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen')}}catch(e){{}}</script>
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc or COPY.get('seo.default_desc', ''))}">
+<link rel="canonical" href="{E(PUBLIC_ORIGIN + path)}">
 <link rel="icon" href="{root}assets/img/logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -486,7 +496,7 @@ def home():
 
 {cta(r)}
 '''
-    return shell(COPY.get("seo.title.home", ""), body, r, transparent=True, desc=COPY.get("seo.desc.home", ""))
+    return shell(COPY.get("seo.title.home", ""), body, r, transparent=True, desc=COPY.get("seo.desc.home", ""), path="/")
 
 # ============================ ABOUT ============================
 def about():
@@ -532,7 +542,7 @@ def about():
     <span class="ao__label">{T("about.label")}</span>
     <div class="ao__panel">
       <span class="eyebrow">{T("about.ph_eyebrow")}</span>
-      <h2>{T("about.ph_title")}</h2>
+      <h1>{T("about.ph_title")}</h1>
       <p class="body">{T("about.ph_p1")}</p>
       <p class="body">{T("about.ph_p2")}</p>
       <div class="dots"><i></i><i></i><i></i><i></i></div>
@@ -610,7 +620,7 @@ def about():
 </section>
 {cta(r, "cta.about")}
 '''
-    return shell(COPY.get("seo.title.about", ""), body, r, desc=COPY.get("seo.desc.about", ""))
+    return shell(COPY.get("seo.title.about", ""), body, r, desc=COPY.get("seo.desc.about", ""), path="/about")
 
 # ============================ PORTFOLIO ============================
 def portfolio():
@@ -659,7 +669,7 @@ def portfolio():
   <div class="container"><div class="pfg">{cards}</div></div>
 </section>
 '''
-    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag")
+    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag", path="/portfolio")
 
 def project(idx):
     p = PROJ[idx]; r = "../"
@@ -736,7 +746,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-collage")
+        return shell(title, body, r, desc=p["tagline"], body_class="is-collage", path=f'/projects/{p["slug"]}')
 
     if layout == "reveal":
         main_n = g[0]; corners_n = (g[1:5] + g[1:5])[:4]; rest = g[5:] if len(g) > 5 else g[1:]
@@ -760,7 +770,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-reveal")
+        return shell(title, body, r, desc=p["tagline"], body_class="is-reveal", path=f'/projects/{p["slug"]}')
 
     if layout == "horizontal":
         panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{name_date}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div></div>'''
@@ -780,7 +790,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal")
+        return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal", path=f'/projects/{p["slug"]}')
 
     # Editorial pages use the same story rows, with the cover shown only in the hero.
     cover_idx = next((i for i, photo in enumerate(g) if photo["src"] == p["cover"]), None)
@@ -800,11 +810,17 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-    return shell(title, body, r, desc=p["tagline"])
+    return shell(title, body, r, desc=p["tagline"], path=f'/projects/{p["slug"]}')
 
 # ============================ SERVICES ============================
 def services_page():
     r = ""
+    cards = "".join(f'''<a class="renovation-card" href="services/{slug}.html">
+      <img src="{U(service["image"])}" alt="" loading="lazy">
+      <h3 class="h-md">{E(service["name"])}</h3>
+      <p class="body">{E(service["summary"])}</p>
+      <span class="link" aria-hidden="true">Explore {E(service["name"])} {ICON_ARROW}</span>
+    </a>''' for slug, service in SERVICES.items())
     body = f'''
 <section class="chero">
   <div class="chero__bg"><img src="{P("services.hero", r)}" alt=""></div>
@@ -817,9 +833,54 @@ def services_page():
 <section class="svc-page">
   <div class="svc-grid">{svc_panels(r)}</div>
 </section>
+<section class="section" id="hdb-renovation">
+  <div class="container">
+    <div class="sec-head"><h2 class="h-lg">HDB renovation by home type</h2></div>
+    <div class="renovation-grid">{cards}</div>
+  </div>
+</section>
 {cta(r, "cta.home")}
 '''
-    return shell(COPY.get("seo.title.services", ""), body, r, desc=COPY.get("seo.desc.services", ""))
+    return shell(COPY.get("seo.title.services", ""), body, r, desc=COPY.get("seo.desc.services", ""), path="/services")
+
+def renovation_page(slug, service):
+    r = "../"
+    sections = "".join(f"<h2>{E(title)}</h2><p>{E(text)}</p>" for title, text in service["sections"])
+    projects = {p["slug"]: p for p in PROJ}
+    examples = "".join(f'''<li><a href="{r}projects/{key}.html">{E(projects[key]["name"])} · {E(projects[key]["place"])}</a></li>'''
+                       for key in service["projects"] if key in projects)
+    project_block = f"<h2>Explore HDB projects</h2><ul>{examples}</ul>" if examples else ""
+    guide = next((p for p in POSTS if p["slug"] == service["guide"]), None)
+    guide_link = f'''<p><a href="{r}blog/{guide["slug"]}.html">{E(guide["title"])}</a></p>''' if guide else ""
+    other_slug, other = next((key, item) for key, item in SERVICES.items() if key != slug)
+    body = f'''
+<section class="chero renovation-detail">
+  <div class="chero__bg"><img src="{U(service["image"], r)}" alt=""></div>
+  <div class="container chero__in">
+    <a class="eyebrow" href="{r}services.html#hdb-renovation">Services / HDB renovation</a>
+    <h1 class="display">{E(service["heading"])}</h1>
+    <p class="lede">{E(service["intro"])}</p>
+  </div>
+</section>
+<section class="section renovation-detail">
+  <div class="container article">
+    <div class="article__body">
+      {sections}
+      <h2>Planning your renovation</h2>
+      <p>{E(service["planning"])}</p>
+      {guide_link}
+      {project_block}
+    </div>
+    <div class="article__foot">
+      <a class="link" href="{r}services/{other_slug}.html">{E(other["name"])} {ICON_ARROW}</a>
+      <a class="link" href="{r}contact.html">Discuss your renovation {ICON_ARROW}</a>
+    </div>
+  </div>
+</section>
+'''
+    return shell(f'{service["heading"]} Singapore · M2 Decor', body, r,
+                 desc=service["description"], path=f"/services/{slug}")
+
 
 # ============================ BLOG ============================
 def blog():
@@ -843,7 +904,7 @@ def blog():
 </section>
 {cta(r, "cta.blog")}
 '''
-    return shell(COPY.get("seo.title.blog", ""), body, r, desc=COPY.get("seo.desc.blog", ""))
+    return shell(COPY.get("seo.title.blog", ""), body, r, desc=COPY.get("seo.desc.blog", ""), path="/blog")
 
 def post_page(p):
     r = "../"
@@ -854,6 +915,8 @@ def post_page(p):
     body_html = body_html.replace('src="/assets/', f'src="{r}assets/').replace('href="/', f'href="{r}')
     related = [x for x in POSTS if x["slug"] != p["slug"] and set(cats_for(x)) & set(cats_for(p))][:3] or [x for x in POSTS if x["slug"] != p["slug"]][:3]
     rel = "".join(post_card(x, r) for x in related)
+    service_link = next((f'''<p>Planning your own project? Explore our <a href="{r}services/{slug}.html">{E(service["name"])} service</a>.</p>'''
+                         for slug, service in SERVICES.items() if service["guide"] == p["slug"]), "")
     body = f'''
 <article class="page-hero" style="padding-bottom:0">
   <div class="container article">
@@ -861,14 +924,14 @@ def post_page(p):
     <h1 class="h-xl" style="margin-top:18px;text-transform:none;letter-spacing:0;font-size:clamp(30px,4.2vw,58px)">{E(p["title"])}</h1>
     <div class="article__meta"><span>{fmt_date(p["date"])}</span><span>{read_time(p)}</span><span>M2D Journal</span></div>
     <div class="article__hero" data-clip><img src="{U(cover_of(p), r)}" alt=""></div>
-    <div class="article__body">{body_html}</div>
+    <div class="article__body">{body_html}{service_link}</div>
     <div class="article__foot"><a class="link" href="{r}blog.html">{ICON_L} Back to journal</a><a class="link" href="{r}contact.html">Talk to us {ICON_ARROW}</a></div>
   </div>
 </article>
 <section class="section"><div class="container"><div class="sec-head"><span class="eyebrow">Keep reading</span></div><div class="posts">{rel}</div></div></section>
 {cta(r)}
 '''
-    return shell(p.get("seo_title") or f'{p["title"]} · M2D Journal', body, r, desc=p.get("seo_desc") or p["desc"])
+    return shell(p.get("seo_title") or f'{p["title"]} · M2D Journal', body, r, desc=p.get("seo_desc") or p["desc"], path=f'/blog/{p["slug"]}')
 
 # ============================ CONTACT ============================
 def contact():
@@ -908,7 +971,7 @@ def contact():
 </section>
 <div class="map"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=M2%20Decor%20Pte%20Ltd&ll=1.454737,103.7983522&z=17&hl=en&output=embed" title="M2 Decor Pte Ltd on Google Maps"></iframe></div>
 '''
-    return shell(COPY.get("seo.title.contact", ""), body, r, desc=COPY.get("seo.desc.contact", ""), body_class="is-contact")
+    return shell(COPY.get("seo.title.contact", ""), body, r, desc=COPY.get("seo.desc.contact", ""), body_class="is-contact", path="/contact")
 
 # ============================ WRITE ============================
 def w(path, s):
@@ -928,12 +991,16 @@ def site_assets():
 
 def write_sitemap():
     """sitemap.xml + robots.txt so Google finds every page on the live address."""
-    base = (D["site"].get("url") or "https://m2decor.com").rstrip("/")
+    base = PUBLIC_ORIGIN
     today = SG_TODAY
     urls = [("/", today, "1.0"), ("/about", today, "0.8"), ("/services", today, "0.9"), ("/portfolio", today, "0.9"), ("/blog", today, "0.8"), ("/contact", today, "0.7")]
+    urls += [(f"/services/{slug}", "", "0.9") for slug in SERVICES]
     urls += [(f"/projects/{p['slug']}", today, "0.8") for p in PROJ]
     urls += [(f"/blog/{p['slug']}", str(p.get("date") or today)[:10], "0.6") for p in POSTS]
-    xml = "".join(f"<url><loc>{base}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>" for u, d, pr in urls)
+    xml = "".join(
+        f"<url><loc>{base}{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + f"<priority>{pr}</priority></url>"
+        for u, d, pr in urls
+    )
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>\n')
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /id/\nDisallow: /my/\n\nSitemap: {base}/sitemap.xml\n")
     print(f"wrote sitemap.xml ({len(urls)} pages) + robots.txt")
@@ -956,6 +1023,7 @@ def prune(folder, keep):
 
 if __name__ == "__main__":
     w("index.html", home()); w("about.html", about()); w("portfolio.html", portfolio()); w("blog.html", blog()); w("contact.html", contact()); w("services.html", services_page())
+    for slug, service in SERVICES.items(): w(f"services/{slug}.html", renovation_page(slug, service))
     for i in range(len(PROJ)): w(f"projects/{PROJ[i]['slug']}.html", project(i))
     for p in POSTS: w(f"blog/{p['slug']}.html", post_page(p))
     prune("projects", {f"{p['slug']}.html" for p in PROJ}); prune("blog", {f"{p['slug']}.html" for p in POSTS})

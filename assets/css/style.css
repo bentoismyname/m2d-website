@@ -665,7 +665,7 @@ body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 .ao__hint--c{left:50%;transform:translateX(-50%)}
 .ao__hint--r{right:var(--gutter)}
 .ao__panel{position:absolute;left:50vw;top:0;width:50vw;height:100vh;background:#ECEAE6;transform:translateY(100%);padding:calc(var(--header-h) + 10px) clamp(28px,4vw,72px) 40px;display:flex;flex-direction:column;gap:22px;overflow:hidden;z-index:2}
-.ao__panel h2{font-size:clamp(28px,3.2vw,52px);font-weight:300;line-height:1.02;text-transform:none;letter-spacing:-.02em;max-width:9em}
+.ao__panel h1{font-size:clamp(28px,3.2vw,52px);font-weight:300;line-height:1.02;text-transform:none;letter-spacing:-.02em;max-width:9em}
 .ao__panel .body{max-width:420px;text-align:left;font-size:13px}
 .ao__panel .dots{position:absolute;right:28px;top:48%;display:flex;flex-direction:column;gap:12px}
 .ao__panel .dots i{width:5px;height:5px;border-radius:50%;background:#C9C3BB}
@@ -1159,7 +1159,7 @@ html.static .posts .post[data-reveal]{opacity:1;transform:none}
   .ao--m .ao__corner--tl{left:-7%;top:-.5em;font-size:clamp(40px,13vw,64px)}
   .ao--m .ao__corner--br{right:-6%;bottom:-.6em;font-size:clamp(20px,6vw,30px)}
   .ao--m .ao__panel{position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;height:auto;max-height:100svh;padding:30px var(--gutter) 34px;gap:14px;background:#ECEAE6;z-index:5}
-  .ao--m .ao__panel h2{font-size:clamp(26px,7.4vw,36px)}
+  .ao--m .ao__panel h1{font-size:clamp(26px,7.4vw,36px)}
   .ao--m .ao__panel .body{font-size:12.5px;line-height:1.6;max-width:none}
   .ao--m .ao__cap{margin-top:2px}
 }
@@ -1583,3 +1583,14 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
 [data-clip] > img[src*="/cadence/"] {
   transform: none;
 }
+
+
+/* HDB renovation services */
+.renovation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,64px)}
+.renovation-card{display:block;color:inherit;border-top:1px solid var(--line);padding-top:20px}
+.renovation-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.renovation-card :is(h3,p){margin:14px 0}
+.renovation-detail .chero__in{max-width:100%}
+.renovation-detail .display{max-width:19ch}
+.renovation-detail .article__body{margin-bottom:32px}
+@media(max-width:640px){.renovation-grid{grid-template-columns:1fr}}
