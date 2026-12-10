@@ -116,6 +116,11 @@
   status = 301
 
 [[redirects]]
+  from = "/post/2-room-flexi-interior-design-ideas"
+  to = "/blog/2-room-flexi-interior-design-ideas"
+  status = 301
+
+[[redirects]]
   from = "/post/5-room-bto-interior-design-ideas-that-balance-space-style-and-function"
   to = "/blog/5-room-bto-interior-design-ideas-that-balance-space-style-and-function"
   status = 301

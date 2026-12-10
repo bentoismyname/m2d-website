@@ -6,6 +6,7 @@ FLEXI_PATH = f"{BTO_SLUG}/{FLEXI_SLUG}"
 
 FLEXI_PROJECT_VIDEOS = {
     "hotel-at-home": "https://www.youtube.com/watch?v=qZxBEMZ4Q_k",
+    "sienna-lounge": "https://www.youtube.com/watch?v=V_uxxEhO0s8",
 }
 
 FLEXI = {
@@ -22,6 +23,7 @@ FLEXI = {
     "projects": ("aura", "hotel-at-home"),
     "guide": "2-room-flexi-interior-design-ideas",
     "project_notes": {
+        "sienna-lounge": "A 490 sq ft 2-room Flexi with a curved tiled counter, a flush-panelled hallway and layered lighting.",
         "aura": "A 48 sqm 2-room Flexi project in Sengkang, with a curved counter, a narrow kitchen lined with flush cabinetry and a wall that doubles as a projector screen.",
         "hotel-at-home": "A compact 2-room BTO in Anchorvale, with different ceiling heights to define the shared spaces and layered lighting for the living room and bedroom.",
     },

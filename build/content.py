@@ -257,6 +257,20 @@ PROJECTS = [
              "The joinery has several scales of lighting. The open shelf holds a small pool of light, the strip below the television stretches farther, and the round wall fixture gives the dining end a single point of focus. Each makes a different texture easier to read.",
          ],
          gallery=["10","01","07","13","05","04","06","09","11","03","02","08","12"]),
+    dict(slug="sienna-lounge", name="Sienna Lounge", place="", year="",
+         type="Residential · 2-Room Flexi HDB", area="490 sqft", rooms="2-Room Flexi",
+         folder="sienna-lounge", cover="assets/img/sienna-lounge/sienna-lounge-01.jpg",
+         portrait="assets/img/sienna-lounge/sienna-lounge-04.jpg",
+         tagline="A terracotta wall and curved tiled counter bring the warmth of a lounge to this 490 sq ft 2-room Flexi flat.",
+         credits=[],
+         paras=[
+             "In the living room, a terracotta wall runs behind a grey sofa and a small side table. Daylight comes in through the dark blinds, while a floor lamp and a strip of light along the ceiling give the wall a softer glow in the evening.",
+             "The bar counter sits beside the lounge. Narrow terracotta tiles follow the front and turn beneath the pale worktop. A cane-backed stool tucks along one side, and a narrow glazed cabinet puts bottles and glassware within reach.",
+             "Pale herringbone flooring leads past a wall of flush grey panels. The fine dark seams carry across the door and surrounding panels. Beside the bathroom entrance, reeded panelling gives the wall a different texture without changing the palette.",
+             "In the kitchen, a line of dark base cabinets runs alongside the washer. Lighting below the cabinetry follows the floor, while the pale wall and worktop keep the narrow space bright.",
+             "Terracotta returns beside the bed, where a small globe sconce lights the bedside table. Sheer curtains filter daylight from the other side of the room. In the bathroom, the same colour appears as a narrow band of tile beside the shower and under the mirrored cabinet.",
+         ],
+         gallery=[f"sienna-lounge-{i:02d}" for i in range(1, 19)]),
 ]
 
 VIDEOS = [
@@ -454,6 +468,8 @@ PROJECT_LAYOUT = {   # "collage": write-up beside photo mosaics that fly in from
     "chaseki": "collage", "hozon": "collage", "nimbus": "collage", "oak-and-ember": "collage", "rattan": "collage",
 }
 # background tone for the reveal card page (one per project; falls back to warm sand)
+PROJECT_LAYOUT["sienna-lounge"] = "collage"
+
 PROJECT_TONE = {}  # all project pages stay white
 # optional short captions per photo number, e.g. {"hozon": {"01": "Dining · built-in bench"}}
 PROJECT_CAPTIONS = {}
