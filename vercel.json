@@ -143,7 +143,7 @@
       "permanent": true
     },
     {
-      "source": "/projects/:slug((?!(?:aura|cadence|chaseki|embrace\\-serenity|fu|hotel\\-at\\-home|hozon|japandi\\-spirit|nimbus|oak\\-and\\-ember|rattan|solenne|sonata|urban\\-fusion|vesper)(?:$|/))[^./]+)",
+      "source": "/projects/:slug((?!(?:aura|cadence|chaseki|embrace\\-serenity|fu|hotel\\-at\\-home|hozon|japandi\\-spirit|nimbus|oak\\-and\\-ember|rattan|solenne|sonata|tessera|urban\\-fusion|vesper)(?:$|/))[^./]+)",
       "destination": "/portfolio",
       "permanent": true
     },

@@ -199,6 +199,16 @@ PROJECTS = [
              "In the bedroom, a timber-edged headboard follows a wide curve around the bedside table, with a reading light tucked into the panel. The palette shifts around the home. Warm-lit shelves frame a coffee nook beside a bathroom with deep blue tile and terrazzo-like flecks, while a long, pale vanity catches the changing daylight in another bathroom.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
+    dict(slug="tessera", name="Tessera", place="", year="", type="", area="", rooms="",
+         folder="tessera", cover="assets/img/tessera/10.jpg", portrait="assets/img/tessera/01.jpg",
+         tagline="A grid of timber panels wraps the dining room, where a glass-block counter catches the light and a long bench invites you to stay.",
+         credits=[],
+         paras=[
+             "The dining room sets the rhythm at Tessera. Thin dark lines divide the timber panelling into rectangles, then follow its gentle turn at the corner. A long table and an upholstered bench sit over grey patterned flooring that traces the dining area. Along one edge, the counter spans a panel of textured glass blocks, a detail that feels lighter than the timber around it.",
+             "The living room follows the same palette at a softer pace. Sheer curtains diffuse the daylight across a rounded chair and low sofa, while a warm strip beneath the television picks out the joinery. A recessed shelf beside the dining counter puts smaller objects in their own pool of light. From the wide view, the counter reads as a threshold between the two rooms, with a clear view through in both directions.",
+             "The kitchen continues the timber tones in a tighter space. Light beneath the upper cupboards falls across the worktop, and a ribbed translucent panel gives the doorway a softer edge. Little details hold the palette together, from the round wall light above the dining cabinetry to the timber fan in the living room. At close range, grain, veining and the rippled glass give each surface a distinct character.",
+         ],
+         gallery=["10","01","07","13","05","04","06","09","11","03","02","08","12"]),
 ]
 
 VIDEOS = [

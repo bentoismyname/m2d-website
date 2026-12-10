@@ -621,6 +621,7 @@ def portfolio():
     WIDE = {1, 6}   # grid positions that span two columns
     def kind(p):
         t = p.get("type", "").lower()
+        if not t: return ""
         return "hdb" if ("hdb" in t or "bto" in t) else "condo" if "condo" in t else "landed"
     def short(p):
         return p.get("type", "").replace("Residential · ", "")
@@ -630,10 +631,11 @@ def portfolio():
         img = p.get("cover") or p.get("portrait") or ""
         src = U(img if (i == 0 or i in WIDE) else thumb(img), r)
         kicker = "<span>Cover story</span>" if i == 0 else ""
+        alt = E(", ".join(filter(None, (p["name"], p["place"]))))
         lazy = "" if i == 0 else ' loading="lazy"'
         go = f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span>' if i == 0 else ""
         return (f'<a class="{cls}" href="{href}" data-cat="{kind(p)}" data-reveal>'
-                f'<figure class="pfc__media"><img src="{src}" alt="{E(p["name"])}, {E(p["place"])}"{lazy}></figure>'
+                f'<figure class="pfc__media"><img src="{src}" alt="{alt}"{lazy}></figure>'
                 f'<div class="pfc__text">'
                 f'<div class="pfc__kick">{kicker}<span>{E(short(p))}</span></div>'
                 f'<div class="pfc__head"><h2 class="pfc__name">{E(p["name"])}</h2></div>'
@@ -670,6 +672,7 @@ def project(idx):
     facts = E(" · ".join(value for value in (p["type"], p["area"]) if value and value != "TBC"))
     place_date = E(" · ".join(filter(None, (p["place"], p["year"]))))
     name_date = E(" · ".join(filter(None, (p["name"], p["year"]))))
+    meta = f'      <div class="meta">{"<br>".join(filter(None, (place_date, facts)))}</div>' if place_date or facts else ""
     prev = PROJ[(idx - 1) % len(PROJ)]; nxt = PROJ[(idx + 1) % len(PROJ)]
     nav = f'''<section class="container" style="margin-top:clamp(56px,8vw,120px)">
   <div class="proj-nav">
@@ -718,7 +721,7 @@ def project(idx):
   <div class="container">
     <div class="proj-hero__top">
       <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p></div>
-      <div class="meta">{place_date}<br>{facts}</div>
+{meta}
     </div>
   </div>
   <div class="container proj-hero__coverwrap"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
@@ -787,7 +790,7 @@ def project(idx):
   <div class="container">
     <div class="proj-hero__top">
       <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p></div>
-      <div class="meta">{place_date}<br>{facts}</div>
+{meta}
     </div>
   </div>
   <div class="container" style="margin-top:clamp(28px,4vw,60px)"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
