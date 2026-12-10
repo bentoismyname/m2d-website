@@ -693,29 +693,35 @@ def project(idx):
         return out, photos[n:]
     title = f'{p["name"]} · M2D Portfolio'
 
-    if layout == "collage":
-        # write-up beside a tight mosaic of photos; the photos fly in from the corners. Text and mosaic swap sides each block.
-        PATTERNS = {5: "e", 4: "a", 3: "b", 2: "d", 1: "s"}
-        def mosaic(photos):
-            cls = PATTERNS[len(photos)]
-            tiles = "".join(f'<figure class="mz__t"><img src="{src(n)}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy"></figure>' for n in photos)
-            return f'<div class="mz mz--{cls}" data-mz>{tiles}</div>'
-        photos = list(g); blocks = ""; i = 0
-        while photos:
-            left_paras = max(1, len(paras) - i)
-            n = max(2, min(5, round(len(photos) / left_paras)))   # share the photos out across the paragraphs
-            n = min(n, len(photos))
-            if len(photos) - n == 1: n = min(5, len(photos))     # never leave a single photo on its own
-            take, photos = photos[:n], photos[n:]
-            text = paras[i] if i < len(paras) else ""
-            if i == len(paras) - 1 and i < len(paras): text = text   # last paragraph
+    def story_blocks(photos, *, animate=True):
+        """Spread story paragraphs and photos across the same alternating rows."""
+        patterns = {5: "e", 4: "a", 3: "b", 2: "d", 1: "s"}
+        if not photos:
+            return "".join(f'<div class="cl__block cl__block--textonly"><div class="cl__text"><p class="body">{E(t)}</p></div></div>' for t in paras)
+        count = max(min(len(paras), len(photos)), (len(photos) + 4) // 5)
+        photo_count, extra_photos = divmod(len(photos), count)
+        text_count, extra_texts = divmod(len(paras), count)
+        photo_start = text_start = 0
+        blocks = []
+        for i in range(count):
+            size = photo_count + (i < extra_photos)
+            length = text_count + (i < extra_texts)
+            group = photos[photo_start:photo_start + size]
+            paragraphs = paras[text_start:text_start + length]
+            photo_start += size
+            text_start += length
+            alt = E(", ".join(filter(None, (p["name"], p["place"]))))
+            tiles = "".join(f'<figure class="mz__t"><img src="{src(n)}" alt="{alt}" loading="lazy"></figure>' for n in group)
+            motion = " data-mz" if animate else ""
+            mosaic = f'<div class="mz mz--{patterns[size]}"{motion}>{tiles}</div>'
             side = "cl__block--r" if i % 2 else ""
-            txt = f'<div class="cl__text" data-reveal><p class="body">{E(text)}</p></div>' if text else ""
-            blocks += f'<div class="cl__block {side}{" cl__block--solo" if not text else ""}">{txt}{mosaic(take)}</div>'
-            i += 1
-        # paragraphs left over (more text than mosaics): plain text blocks at the end
-        for t in paras[i:]:
-            blocks += f'<div class="cl__block cl__block--textonly"><div class="cl__text" data-reveal><p class="body">{E(t)}</p></div></div>'
+            copy = "".join(f'<p class="body">{E(t)}</p>' for t in paragraphs)
+            text = f'<div class="cl__text" data-reveal>{copy}</div>' if copy else ""
+            blocks.append(f'<div class="cl__block {side}{" cl__block--solo" if not text else ""}">{text}{mosaic}</div>')
+        return "".join(blocks)
+
+    if layout == "collage":
+        blocks = story_blocks(g)
         body = f'''
 <section class="proj-hero proj-hero--collage">
   <div class="container">
@@ -776,15 +782,10 @@ def project(idx):
 '''
         return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal")
 
-    # editorial (vertical magazine grid)
-    def im(n, cls): return f'<figure class="{cls}" data-clip><img src="{src(n)}" alt="{E(p["name"])}" loading="lazy"></figure>'
-    rows, rest = text_rows(g[1:])
-    gallery = ""
-    layouts = ["g-l", "g-r", "g-half g-offset", "g-half", "g-full", "g-l2", "g-r2", "g-half", "g-half g-offset", "g-full"]
-    for i, n in enumerate(rest):
-        cls = layouts[i % len(layouts)]
-        if i == len(rest) - 1 and cls.split()[0] in ("g-l", "g-l2", "g-half"): cls = "g-full"
-        gallery += im(n, cls)
+    # Editorial pages use the same story rows, with the cover shown only in the hero.
+    cover_idx = next((i for i, photo in enumerate(g) if photo["src"] == p["cover"]), None)
+    photos = g if cover_idx is None else g[:cover_idx] + g[cover_idx + 1:]
+    blocks = story_blocks(photos, animate=False)
     body = f'''
 <section class="proj-hero">
   <div class="container">
@@ -795,8 +796,7 @@ def project(idx):
   </div>
   <div class="container" style="margin-top:clamp(28px,4vw,60px)"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
 </section>
-<section id="story" class="container pa__rows">{rows}</section>
-<section class="container"><div class="proj-gallery">{gallery}</div></section>
+<div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
 {nav}
 {cta(r, "cta.project")}
 '''
