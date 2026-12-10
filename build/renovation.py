@@ -49,4 +49,20 @@ SERVICES = {
         "projects": ("chaseki", "japandi-spirit", "urban-fusion"),
         "guide": "small-condo-design-tips-furniture-strategies-storage-solutions-and-visual-flow",
     },
+    "landed-interior-design": {
+        "name": "Landed house renovation",
+        "heading": "Landed House Renovation",
+        "description": "Plan your landed house renovation in Singapore with M2 Decor. Explore interior design, layout changes and in-house carpentry for terrace and semi-detached homes.",
+        "summary": "Plan room layouts, finishes and custom carpentry across the floors of your terrace, semi-detached or detached home.",
+        "intro": "M2 Decor designs and renovates landed house interiors in Singapore. Our design and build team plans spaces across floors, coordinates interior works and makes custom carpentry in our own workshop.",
+        "image": "assets/img/blog/f2da98c335.jpg",
+        "sections": [
+            ("Terrace houses", "Plan the route from the entrance to the kitchen and back of the house. In a narrow terrace, lighting, furniture placement and built-in storage can define each room while keeping a clear path through the home."),
+            ("Semi-detached and detached houses", "Plan shared and private spaces across floors. Start with daily routines, then decide how the stairs, hallways and entrances should connect the kitchen, family rooms and bedrooms."),
+            ("Renovating an older landed home", "Assess the existing finishes, electrical and plumbing layouts, and built-ins before deciding what to retain. Floor area, site condition, the number of rooms and the extent of layout changes will shape the quote and timeline."),
+        ],
+        "planning": "Share floor plans for each level, photos of the existing house and your priorities. At the consultation we can discuss the scope, from finishes and carpentry to a whole-home interior renovation, and identify items that need a separate assessment.",
+        "projects": (),
+        "guide": "5-zoning-tips-for-narrow-terrace-house-designs",
+    },
 }
