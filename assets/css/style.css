@@ -831,7 +831,7 @@ body.is-portfolio.pf-dark .header__logo img{filter:brightness(0) invert(1)}
 .marquee__track{animation-duration:48s}
 
 /* ---------- Home services: four columns that drop in, colour overlay on hover ---------- */
-.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .svc{position:relative;display:block;min-height:min(78vh,760px);overflow:hidden;background:var(--stone);color:#fff;border-right:1px solid rgba(255,255,255,.35)}
 .svc:last-child{border-right:0}
 .svc[data-clip]{transition-duration:1.4s}
@@ -856,8 +856,8 @@ body.is-portfolio.pf-dark .header__logo img{filter:brightness(0) invert(1)}
 .svc:hover .svc__text{transform:translateY(-50%)}
 .svc:hover .svc__name{text-shadow:none}
 .svc__logo,.svc__text,.svc__more,.svc__name{z-index:2}
-@media (max-width:1000px){.svc-grid{grid-template-columns:repeat(2,1fr)}.svc{min-height:60vh;border-bottom:1px solid rgba(255,255,255,.35)}.svc:nth-child(2){border-right:0}}
-@media (max-width:600px){.svc-grid{grid-template-columns:1fr}.svc{min-height:70vh;border-right:0}
+@media (max-width:1000px){.svc{min-height:60vh;border-bottom:1px solid rgba(255,255,255,.35)}}
+@media (max-width:760px){.svc-grid{grid-template-columns:1fr}.svc{min-height:70vh;border-right:0}
   /* no hover on touch: show overlay content on tap */
   .svc:focus .svc__tint,.svc:active .svc__tint{opacity:.86}.svc:focus .svc__logo,.svc:focus .svc__text,.svc:focus .svc__more{opacity:1;transform:none}}
 

@@ -87,6 +87,13 @@ def load_content():
                 if k in FIXED:   # keep the layout's item count: missing items fall back to the defaults
                     v = [v[i] if i < len(v) and v[i] else d[k][i] for i in range(FIXED[k])]
                 d[k] = v
+        # Retire the old division copy even when a published CMS snapshot still contains it.
+        for key in ("services.title", "services.lede", "seo.desc.services"):
+            if re.search(r"four|\bworkshop\b", d["copy"][key], re.I):
+                d["copy"][key] = C.COPY[key]
+        for story in d["story"]:
+            if re.search(r"four divisions|interior design workshop", story.get("title", "") + " " + story.get("text", ""), re.I):
+                story.update(title=C.STORY[-1]["title"], text=C.STORY[-1]["text"])
         if isinstance(cms.get("projects"), list): projects = cms["projects"]
         if isinstance(cms.get("posts"), list): posts = cms["posts"]
     # projects: tidy up, drop hidden ones and any without photos
@@ -122,6 +129,8 @@ SITE, COPY, PHOTOS = D["site"], D["copy"], D["photos"]
 NAV = C.NAV
 DIV_COLOURS = [c for n, c in C.DIVISIONS]
 SVC_COLOURS = [c["colour"] for c in C.SERVICE_COLS]
+# Keep the Workshop slot in the CMS so it can be restored with its existing content.
+WORKSHOP_COLOUR = next(c["colour"] for c in C.SERVICE_COLS if c["key"] == "workshop")
 RATIOS = json.load(open(os.path.join(ROOT, "build", "ratios.json")))
 
 # ---------- text and photo helpers ----------
@@ -233,7 +242,7 @@ def footer(root):
         if not href: return f'<span>{inner}</span>'
         ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
         return f'<a href="{href}"{ext}>{inner}</a>'
-    divs = "".join(div(d, c, h) for d, c, h in zip(D["divisions"], DIV_COLOURS, div_links))
+    divs = "".join(div(d, c, h) for d, c, h in zip(D["divisions"], DIV_COLOURS, div_links) if c != WORKSHOP_COLOUR)
     return f'''<footer class="footer">
   <div class="container">
     <div class="footer__top">
@@ -311,10 +320,11 @@ def home_projects():
 
 # ============================ SERVICE PANELS (home + services page) ============================
 def svc_panels(r, home=False):
-    """The four colour panels. A panel links to its own page once it has a link (CMS: Pages > Home > Services);
+    """The public division panels. A panel links to its own page once it has a link (CMS: Pages > Home > Services);
     on the home page a panel without one goes to the Services page."""
     out = ""
     for c, col in zip(D["services"], SVC_COLOURS):
+        if col == WORKSHOP_COLOUR: continue
         link = (c.get("link") or "").strip() or ("services.html" if home else "")
         tag, attrs = ("a", f' href="{U(link, r)}"') if link else ("div", "")
         more = f'<span class="svc__more">{T("home.svc_more")} {ICON_ARROW}</span>' if link else ""
@@ -481,7 +491,7 @@ def home():
 # ============================ ABOUT ============================
 def about():
     r = ""
-    divs = "".join(f'<div class="story__div" style="background:{c}"><img src="assets/img/logo.png" alt="M2D"><span>{E(d["name"])}</span></div>' for d, c in zip(D["divisions"], DIV_COLOURS))
+    divs = "".join(f'<div class="story__div" style="background:{c}"><img src="assets/img/logo.png" alt="M2D"><span>{E(d["name"])}</span></div>' for d, c in zip(D["divisions"], DIV_COLOURS) if c != WORKSHOP_COLOUR)
     story_rows = ""
     for s in D["story"]:
         media = f'<div class="story__divs">{divs}</div>' if s.get("divs") or not s.get("img") else f'<div class="mag__frame{" mag__frame--wide" if s.get("wide") else ""}"><img src="{U(s["img"], r)}" alt="" loading="lazy"></div>'

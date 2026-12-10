@@ -216,8 +216,8 @@ STORY = [
          text="Two generations in one workshop. The first ran the fabrication and the crews; the second grew up on site, learned the trade from the ground up and brought design into the conversation. The company name honours that lineage: M Square Decor, the renovation and carpentry arm, and M2D Interior, the design studio."),
     dict(year="2015", n="03", title="Changing homes, changing lives", img="assets/img/about/story-consult.jpg", wide=True,
          text="Since 2015 we have focused on Singapore residential design and renovation, treating each home like a consultation rather than a sale. Over 200 households later, we are a trusted design-and-build firm with in-house carpentry, M&E and masonry, and a CaseTrust, HDB and BCA accredited team."),
-    dict(year="Today", n="04", title="One team, four divisions", img="assets/img/home/07.jpg",
-         text="M2D has grown into four divisions under one roof: Interior Design & Consultancy, Renovation & Carpentry, the Interior Design Workshop and Handyman & Home Repair. Different colours, one standard of work."),
+    dict(year="Today", n="04", title="One team, three divisions", img="assets/img/home/07.jpg",
+         text="M2D has grown into three divisions under one roof: Interior Design & Consultancy, Renovation & Carpentry and Handyman & Home Repair. Different colours, one standard of work."),
 ]
 
 DIVISIONS = [("Interior Design & Consultancy","#E37F32"),("Renovation & Carpentry","#6B4A14"),("Interior Design Workshop","#B3422D"),("Handyman & Home Repair","#1F4A3C")]
@@ -355,9 +355,9 @@ COPY = {
     "seo.title.contact": "Contact us · M2D Interior Design & Consultancy",
     "seo.desc.home": "", "seo.desc.about": "", "seo.desc.portfolio": "", "seo.desc.blog": "", "seo.desc.contact": "",
     "seo.title.services": "Services · M2D Interior Design, Renovation & Carpentry Singapore",
-    "seo.desc.services": "Interior design and consultancy, renovation with in-house carpentry, a bespoke workshop and handyman repairs. Four M2D divisions under one roof in Singapore.",
-    "services.eyebrow": "Services", "services.title": "Four divisions,\none roof",
-    "services.lede": "Design, renovation and carpentry by our own crew, a workshop that builds what the design needs, and a handyman team that stays after the handover.",
+    "seo.desc.services": "Interior design and consultancy, renovation with in-house carpentry, and handyman repairs. Three M2D divisions under one roof in Singapore.",
+    "services.eyebrow": "Services", "services.title": "Three divisions,\none roof",
+    "services.lede": "Design, renovation and carpentry by our own crew, plus a handyman team that stays after the handover.",
     "nav.enquire": "Contact us",
     "footer.text": "Interior design and turnkey renovation for Singapore homes, with our own carpentry workshop since 2001. CaseTrust accredited · HDB & BCA licensed.",
     "footer.h_info": "Information", "footer.h_projects": "Projects", "footer.h_enquire": "Contact us",
