@@ -1303,6 +1303,11 @@ html.static .posts .post[data-reveal]{opacity:1;transform:none}
 .mz{display:grid;gap:6px;width:100%}
 .mz__t{margin:0;overflow:hidden;background:var(--stone);position:relative;will-change:transform,opacity}
 .mz__t img{width:100%;height:100%;object-fit:cover;display:block}
+/* Urban Fusion: match the earlier gallery photos to the newer warm-neutral set. */
+.mz__t img[src$="/urban/04.jpg"]{filter:brightness(1.17) contrast(.93) saturate(.86) sepia(.08)}
+.mz__t img[src$="/urban/07.jpg"]{filter:brightness(1.15) contrast(.92) saturate(.86)}
+.mz__t img[src$="/urban/03.jpg"]{filter:brightness(1.12) contrast(.94) saturate(.84) sepia(.16)}
+.mz__t img[src$="/urban/05.jpg"]{filter:brightness(1.1) contrast(.94) saturate(.85)}
 /* 4 photos: tall left, two small top right, wide bottom right */
 .mz--a{grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}
 .mz--a .mz__t:nth-child(1){grid-column:1;grid-row:1/3}
