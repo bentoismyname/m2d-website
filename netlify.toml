@@ -251,6 +251,11 @@
   status = 200
 
 [[redirects]]
+  from = "/services/bto-interior-design/2-room-flexi-renovation"
+  to = "/services/bto-interior-design/2-room-flexi-renovation.html"
+  status = 200
+
+[[redirects]]
   from = "/services/*"
   to = "/services"
   status = 301

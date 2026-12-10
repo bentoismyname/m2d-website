@@ -10,7 +10,7 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
 import os, json, re, html, sys, time, datetime, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
-from renovation import SERVICES
+from renovation import BTO_SLUG, FLEXI, FLEXI_PATH, SERVICES
 from press import PRESS as _PRESS, AWARDS as _AWARDS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -885,23 +885,38 @@ def services_page():
     return shell(COPY.get("seo.title.services", ""), body, r, desc=COPY.get("seo.desc.services", ""), path="/services")
 
 def renovation_page(slug, service):
-    r = "../"
+    is_flexi = slug == FLEXI_PATH
+    r = "../../" if is_flexi else "../"
     sections = "".join(f"<h2>{E(title)}</h2><p>{E(text)}</p>" for title, text in service["sections"])
     projects = {p["slug"]: p for p in PROJ}
-    examples = "".join(f'''<li><a href="{r}projects/{key}.html">{E(" · ".join(filter(None, (projects[key]["name"], projects[key]["place"]))))}</a></li>'''
-                       for key in service["projects"] if key in projects)
-    project_block = f"<h2>Explore renovation projects</h2><ul>{examples}</ul>" if examples else ""
-    guide = next((p for p in POSTS if p["slug"] == service["guide"]), None)
+    examples = []
+    for key in service["projects"]:
+        if key not in projects:
+            continue
+        project = projects[key]
+        name = E(" · ".join(filter(None, (project["name"], project["place"]))))
+        note = service.get("project_notes", {}).get(key)
+        detail = f"<p>{E(note)}</p>" if note else ""
+        examples.append(f'<li><a href="{r}projects/{key}.html">{name}</a>{detail}</li>')
+    project_block = f"<h2>Explore renovation projects</h2><ul>{''.join(examples)}</ul>" if examples else ""
+    guide = next((p for p in POSTS if p["slug"] == service.get("guide")), None)
     guide_link = f'''<p><a href="{r}blog/{guide["slug"]}.html">{E(guide["title"])}</a></p>''' if guide else ""
+    parent_link = f"services/{BTO_SLUG}.html" if is_flexi else "services.html#hdb-renovation"
+    parent_label = "BTO renovation" if is_flexi else "Services / Renovation by home type"
+    flexi_link = ""
+    if slug == BTO_SLUG:
+        flexi_link = f'''<h2>2-room Flexi BTO</h2>
+      <p>Plan a compact kitchen, storage and a flexible living area around your floor plan.</p>
+      <p><a href="{r}services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation</a></p>'''
     related_services = "".join(
         f'<a class="link" href="{r}services/{key}.html">{E(item["name"])} {ICON_ARROW}</a>'
-        for key, item in SERVICES.items() if key != slug
+        for key, item in SERVICES.items() if key != slug and (not is_flexi or key == BTO_SLUG)
     )
     body = f'''
 <section class="chero renovation-detail">
   <div class="chero__bg"><img src="{U(service["image"], r)}" alt=""></div>
   <div class="container chero__in">
-    <a class="eyebrow" href="{r}services.html#hdb-renovation">Services / Renovation by home type</a>
+    <a class="eyebrow" href="{r}{parent_link}">{parent_label}</a>
     <h1 class="display">{E(service["heading"])}</h1>
     <p class="lede">{E(service["intro"])}</p>
   </div>
@@ -909,6 +924,7 @@ def renovation_page(slug, service):
 <section class="section renovation-detail">
   <div class="container article">
     <div class="article__body">
+      {flexi_link}
       {sections}
       <h2>Planning your renovation</h2>
       <p>{E(service["planning"])}</p>
@@ -1038,7 +1054,7 @@ def write_sitemap():
     base = PUBLIC_ORIGIN
     today = SG_TODAY
     urls = [("/", today, "1.0"), ("/about", today, "0.8"), ("/services", today, "0.9"), ("/portfolio", today, "0.9"), ("/blog", today, "0.8"), ("/contact", today, "0.7")]
-    urls += [(f"/services/{slug}", "", "0.9") for slug in SERVICES]
+    urls += [(f"/services/{slug}", "", "0.9") for slug in (*SERVICES, FLEXI_PATH)]
     urls += [(f"/projects/{p['slug']}", today, "0.8") for p in PROJ]
     urls += [(f"/blog/{p['slug']}", str(p.get("date") or today)[:10], "0.6") for p in POSTS]
     xml = "".join(
@@ -1068,6 +1084,7 @@ def prune(folder, keep):
 if __name__ == "__main__":
     w("index.html", home()); w("about.html", about()); w("portfolio.html", portfolio()); w("blog.html", blog()); w("contact.html", contact()); w("services.html", services_page())
     for slug, service in SERVICES.items(): w(f"services/{slug}.html", renovation_page(slug, service))
+    w(f"services/{FLEXI_PATH}.html", renovation_page(FLEXI_PATH, FLEXI))
     for i in range(len(PROJ)): w(f"projects/{PROJ[i]['slug']}.html", project(i))
     for p in POSTS: w(f"blog/{p['slug']}.html", post_page(p))
     prune("projects", {f"{p['slug']}.html" for p in PROJ}); prune("blog", {f"{p['slug']}.html" for p in POSTS})

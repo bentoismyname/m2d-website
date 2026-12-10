@@ -7,7 +7,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "build"))
 
-from renovation import SERVICES
+from renovation import FLEXI_PATH, SERVICES
 
 PAGES = {
     "/aboutm2d": "/about.html", "/contactus": "/contact.html", "/projects": "/portfolio.html", "/blog": "/blog.html",
@@ -46,7 +46,7 @@ def vercel_rules():
         # any other old project address that isn't one of our pages -> the portfolio
         {"source": "/projects/:slug((?!(?:" + ours + ")(?:$|/))[^./]+)", "destination": "/portfolio", "permanent": True},
     ]
-    service_slugs = "|".join(SERVICES)
+    service_slugs = "|".join((*SERVICES, FLEXI_PATH))
     posts = our_posts()
     if posts:
         rules.append({"source": "/post/:slug(" + "|".join(re.escape(p) for p in posts) + ")", "destination": "/blog/:slug", "permanent": True})
@@ -65,7 +65,7 @@ def netlify_block():
     r("/projects/solis-*", "/projects/oak-and-ember")
     for p in our_posts(): r(f"/post/{p}", f"/blog/{p}")
     for f in ("/post/*", "/blog/categories/*", "/blog/page/*"): r(f, "/blog")
-    for slug in SERVICES: r(f"/services/{slug}", f"/services/{slug}.html", 200)
+    for slug in (*SERVICES, FLEXI_PATH): r(f"/services/{slug}", f"/services/{slug}.html", 200)
     r("/services/*", "/services")
     r("/projects/*", "/portfolio")   # Netlify only uses this when no real page matches
     out.append("# REDIRECTS END")

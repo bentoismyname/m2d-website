@@ -1,10 +1,33 @@
-"""Public HDB renovation services and their clean URL slugs."""
+"""Public renovation services and their clean URL slugs."""
+
+BTO_SLUG = "bto-interior-design"
+FLEXI_SLUG = "2-room-flexi-renovation"
+FLEXI_PATH = f"{BTO_SLUG}/{FLEXI_SLUG}"
+
+FLEXI = {
+    "heading": "2-Room Flexi Renovation",
+    "description": "Plan your 2-room Flexi renovation in Singapore with M2 Decor. Explore layouts, in-house carpentry and compact HDB project examples from Sengkang and Anchorvale.",
+    "intro": "M2 Decor designs and renovates 2-room Flexi flats in Singapore. We plan the kitchen, living area, bedroom and built-in storage around how you use the flat, then make the cabinetry in our own workshop.",
+    "image": "assets/img/aura/02.jpg",
+    "sections": [
+        ("Start with your flat’s floor plan", "HDB brochures show examples with 36 and 46 sqm of internal floor area. Check your own floor plan and measure the flat before choosing furniture or cabinet depths. We look at door swings, appliance clearances and the routes you use most often."),
+        ("Make room for the routines that matter", "Decide where you will eat, work and relax before fixing the furniture layout. If your plan has a flexible area, we can help you choose whether to use it for dining, a study or occasional guests."),
+        ("Build storage where you use it", "Plan kitchen storage around what you cook and wardrobe storage around what you wear. We design the built-ins alongside lighting and power points so each part works with the layout."),
+    ],
+    "planning": "Bring your HDB floor plan, any selected finishes and a rough budget. Tell us whether you need space to work from home, host guests or move around more comfortably. We can discuss where to invest in carpentry and what is worth retaining.",
+    "projects": ("aura", "hotel-at-home"),
+    "project_notes": {
+        "aura": "A 48 sqm 2-room Flexi project in Sengkang, with a curved counter, a narrow kitchen lined with flush cabinetry and a wall that doubles as a projector screen.",
+        "hotel-at-home": "A compact 2-room BTO in Anchorvale, with different ceiling heights to define the shared spaces and layered lighting for the living room and bedroom.",
+    },
+}
+
 
 SERVICES = {
-    "bto-interior-design": {
+    BTO_SLUG: {
         "name": "BTO renovation",
         "heading": "BTO Interior Design & Renovation",
-        "description": "Plan your BTO renovation in Singapore with M2 Decor. Explore practical layouts, finishes and in-house carpentry for 3-, 4- and 5-room HDB flats.",
+        "description": "Plan your BTO renovation in Singapore with M2 Decor. Explore practical layouts, finishes and in-house carpentry for 2-room Flexi and 3- to 5-room HDB flats.",
         "summary": "Plan your first home around daily routines, storage and the finishes you want to live with.",
         "intro": "From key collection to handover, M2 Decor plans and renovates BTO flats in Singapore with one design and build team and our own carpentry workshop.",
         "image": "assets/img/serenity/06.jpg",

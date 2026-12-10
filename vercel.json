@@ -168,7 +168,7 @@
       "permanent": true
     },
     {
-      "source": "/services/:slug((?!(?:bto-interior-design|hdb-resale-renovation|condo-interior-design|landed-interior-design)(?:\\.html)?/?$).+)",
+      "source": "/services/:slug((?!(?:bto-interior-design|hdb-resale-renovation|condo-interior-design|landed-interior-design|bto-interior-design/2-room-flexi-renovation)(?:\\.html)?/?$).+)",
       "destination": "/services",
       "permanent": true
     }
