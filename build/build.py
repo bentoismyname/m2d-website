@@ -10,7 +10,7 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
 import os, json, re, html, sys, time, datetime, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
-from renovation import BTO_SLUG, FLEXI, FLEXI_PATH, SERVICES
+from renovation import BTO_SLUG, FLEXI, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, SERVICES
 from press import PRESS as _PRESS, AWARDS as _AWARDS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67,7 +67,7 @@ def _default_projects():
 def _default_posts():
     rows = json.load(open(os.path.join(ROOT, "build", "posts.json"), encoding="utf-8"))
     return [dict(slug=p["slug"], title=p["title"], desc=p["desc"], date=p["date"], cover=p.get("cover", ""), body=p["body"],
-                 words=p.get("words"), status="published", cats=[], seo_title="", seo_desc="") for p in rows]
+                 words=p.get("words"), status="published", cats=p.get("cats", []), seo_title="", seo_desc="") for p in rows]
 
 def _words(body):
     return len(re.sub(r"<[^>]+>", " ", body or "").split())
@@ -104,7 +104,11 @@ def load_content():
             if re.search(r"four divisions|interior design workshop", story.get("title", "") + " " + story.get("text", ""), re.I):
                 story.update(title=C.STORY[-1]["title"], text=C.STORY[-1]["text"])
         if isinstance(cms.get("projects"), list): projects = cms["projects"]
-        if isinstance(cms.get("posts"), list): posts = cms["posts"]
+        if isinstance(cms.get("posts"), list):
+            flexi_guide = next(p for p in posts if p["slug"] == FLEXI["guide"])
+            posts = cms["posts"]
+            if not any(_slug(p.get("slug") or p.get("title")) == flexi_guide["slug"] for p in posts):
+                posts = [*posts, flexi_guide]
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
     clean = []
@@ -725,7 +729,10 @@ def project(idx):
     name_date = E(" · ".join(filter(None, (p["name"], p["year"]))))
     meta = f'      <div class="meta">{"<br>".join(filter(None, (place_date, facts)))}</div>' if place_date or facts else ""
     prev = PROJ[(idx - 1) % len(PROJ)]; nxt = PROJ[(idx + 1) % len(PROJ)]
+    tour = FLEXI_PROJECT_VIDEOS.get(p["slug"])
+    video_link = f'<p><a class="link" href="{E(tour)}">Watch {E(p["name"])} on YouTube {ICON_ARROW}</a></p>' if tour else ""
     nav = f'''<section class="container" style="margin-top:clamp(56px,8vw,120px)">
+{video_link}
   <div class="proj-nav">
     <a href="{prev["slug"]}.html"><span>Previous</span><b>{E(prev["name"])}</b></a>
     <a href="{nxt["slug"]}.html"><span>Next</span><b>{E(nxt["name"])}</b></a>
@@ -889,15 +896,22 @@ def renovation_page(slug, service):
     r = "../../" if is_flexi else "../"
     sections = "".join(f"<h2>{E(title)}</h2><p>{E(text)}</p>" for title, text in service["sections"])
     projects = {p["slug"]: p for p in PROJ}
+    project_keys = service["projects"]
+    if is_flexi:
+        flexi_projects = (key for key, project in projects.items()
+                          if re.search(r"\b2[\s-]*room\s+flexi\b", project["type"], re.I))
+        project_keys = dict.fromkeys((*project_keys, *flexi_projects))
     examples = []
-    for key in service["projects"]:
+    for key in project_keys:
         if key not in projects:
             continue
         project = projects[key]
         name = E(" · ".join(filter(None, (project["name"], project["place"]))))
         note = service.get("project_notes", {}).get(key)
         detail = f"<p>{E(note)}</p>" if note else ""
-        examples.append(f'<li><a href="{r}projects/{key}.html">{name}</a>{detail}</li>')
+        tour = FLEXI_PROJECT_VIDEOS.get(key) if is_flexi else None
+        video_link = f'<p><a href="{E(tour)}">Watch {E(project["name"])} on YouTube</a></p>' if tour else ""
+        examples.append(f'<li><a href="{r}projects/{key}.html">{name}</a>{detail}{video_link}</li>')
     project_block = f"<h2>Explore renovation projects</h2><ul>{''.join(examples)}</ul>" if examples else ""
     guide = next((p for p in POSTS if p["slug"] == service.get("guide")), None)
     guide_link = f'''<p><a href="{r}blog/{guide["slug"]}.html">{E(guide["title"])}</a></p>''' if guide else ""

@@ -4,6 +4,10 @@ BTO_SLUG = "bto-interior-design"
 FLEXI_SLUG = "2-room-flexi-renovation"
 FLEXI_PATH = f"{BTO_SLUG}/{FLEXI_SLUG}"
 
+FLEXI_PROJECT_VIDEOS = {
+    "hotel-at-home": "https://www.youtube.com/watch?v=qZxBEMZ4Q_k",
+}
+
 FLEXI = {
     "heading": "2-Room Flexi Renovation",
     "description": "Plan your 2-room Flexi renovation in Singapore with M2 Decor. Explore layouts, in-house carpentry and compact HDB project examples from Sengkang and Anchorvale.",
@@ -16,6 +20,7 @@ FLEXI = {
     ],
     "planning": "Bring your HDB floor plan, any selected finishes and a rough budget. Tell us whether you need space to work from home, host guests or move around more comfortably. We can discuss where to invest in carpentry and what is worth retaining.",
     "projects": ("aura", "hotel-at-home"),
+    "guide": "2-room-flexi-interior-design-ideas",
     "project_notes": {
         "aura": "A 48 sqm 2-room Flexi project in Sengkang, with a curved counter, a narrow kitchen lined with flush cabinetry and a wall that doubles as a projector screen.",
         "hotel-at-home": "A compact 2-room BTO in Anchorvale, with different ceiling heights to define the shared spaces and layered lighting for the living room and bedroom.",
