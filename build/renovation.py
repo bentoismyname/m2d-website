@@ -33,4 +33,20 @@ SERVICES = {
         "projects": ("rattan", "sonata"),
         "guide": "what-goes-into-a-4-room-hdb-resale-renovation",
     },
+    "condo-interior-design": {
+        "name": "Condo renovation",
+        "heading": "Condo Interior Design & Renovation",
+        "description": "Plan your condo renovation in Singapore with M2 Decor. Explore practical layouts, finishes and in-house carpentry for compact condos and family homes.",
+        "summary": "Make better use of your condo’s floor plan with space planning, tailored storage and finishes.",
+        "intro": "M2 Decor designs and renovates condos in Singapore, from compact apartments to larger family homes. Our design and build team plans the layout, coordinates site work and makes custom carpentry in our own workshop.",
+        "image": "assets/img/chaseki/09.jpg",
+        "sections": [
+            ("Compact condos", "Keep circulation clear, and use fitted storage around awkward corners or structural columns. Plan furniture dimensions early so the living and dining areas can work together."),
+            ("Family condos", "Define zones for cooking, dining, work and quiet time. Position lighting and power points around those routines and plan storage where it’s used."),
+            ("New and resale condos", "For a new condo, review which developer finishes and fittings suit your plans. For a resale unit, assess the existing kitchen, bathrooms and built-ins to decide which items to keep or replace."),
+        ],
+        "planning": "Bring your floor plan and the condo management’s renovation guidelines to your consultation. We can use them to plan the scope, account for access and work-hour restrictions, and discuss the sequence of your renovation.",
+        "projects": ("chaseki", "japandi-spirit", "urban-fusion"),
+        "guide": "small-condo-design-tips-furniture-strategies-storage-solutions-and-visual-flow",
+    },
 }

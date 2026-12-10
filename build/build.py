@@ -870,7 +870,7 @@ def services_page():
 </section>
 <section class="section" id="hdb-renovation">
   <div class="container">
-    <div class="sec-head"><h2 class="h-lg">HDB renovation by home type</h2></div>
+    <div class="sec-head"><h2 class="h-lg">Renovation by home type</h2></div>
     <div class="renovation-grid">{cards}</div>
   </div>
 </section>
@@ -884,15 +884,18 @@ def renovation_page(slug, service):
     projects = {p["slug"]: p for p in PROJ}
     examples = "".join(f'''<li><a href="{r}projects/{key}.html">{E(projects[key]["name"])} · {E(projects[key]["place"])}</a></li>'''
                        for key in service["projects"] if key in projects)
-    project_block = f"<h2>Explore HDB projects</h2><ul>{examples}</ul>" if examples else ""
+    project_block = f"<h2>Explore renovation projects</h2><ul>{examples}</ul>" if examples else ""
     guide = next((p for p in POSTS if p["slug"] == service["guide"]), None)
     guide_link = f'''<p><a href="{r}blog/{guide["slug"]}.html">{E(guide["title"])}</a></p>''' if guide else ""
-    other_slug, other = next((key, item) for key, item in SERVICES.items() if key != slug)
+    related_services = "".join(
+        f'<a class="link" href="{r}services/{key}.html">{E(item["name"])} {ICON_ARROW}</a>'
+        for key, item in SERVICES.items() if key != slug
+    )
     body = f'''
 <section class="chero renovation-detail">
   <div class="chero__bg"><img src="{U(service["image"], r)}" alt=""></div>
   <div class="container chero__in">
-    <a class="eyebrow" href="{r}services.html#hdb-renovation">Services / HDB renovation</a>
+    <a class="eyebrow" href="{r}services.html#hdb-renovation">Services / Renovation by home type</a>
     <h1 class="display">{E(service["heading"])}</h1>
     <p class="lede">{E(service["intro"])}</p>
   </div>
@@ -907,7 +910,7 @@ def renovation_page(slug, service):
       {project_block}
     </div>
     <div class="article__foot">
-      <a class="link" href="{r}services/{other_slug}.html">{E(other["name"])} {ICON_ARROW}</a>
+      <nav class="renovation-related" aria-label="Other renovation services">{related_services}</nav>
       <a class="link" href="{r}contact.html">Discuss your renovation {ICON_ARROW}</a>
     </div>
   </div>

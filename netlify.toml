@@ -241,6 +241,11 @@
   status = 200
 
 [[redirects]]
+  from = "/services/condo-interior-design"
+  to = "/services/condo-interior-design.html"
+  status = 200
+
+[[redirects]]
   from = "/services/*"
   to = "/services"
   status = 301
