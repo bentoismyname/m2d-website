@@ -159,6 +159,16 @@ PROJECTS = [
              "The bathroom takes up that play between pattern and shape with a curved, fluted white vanity beneath a round brass mirror. A fluted headboard panel and a ring-shaped wall light carry the idea into the bedroom in a quieter form. From the bold checks at the door to the single ring of light, the details become gentler as the rooms become more private.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10"]),
+    dict(slug="aura", name="Aura", place="Sengkang West Avenue", year="2024", type="Residential · 2-Room Flexi",
+         area="48 sqm", rooms="2-Room Flexi", folder="aura", cover="assets/img/aura/02.jpg", portrait="assets/img/aura/05.jpg",
+         tagline="An illuminated counter, a single arch and a wall that doubles as a cinema screen bring a quiet glow to a 48 sqm Sengkang flat.",
+         credits=[],
+         paras=[
+             "The curved counter is the first thing to catch the light. A fine line of illumination follows the underside of its veined top, tracing the curve as it turns into the room. In this 2-Room Flexi flat, a palette of ivory and sand lets that one piece set the tone, with enough variation in the surfaces to keep the room from feeling uniform.",
+             "Across the room, full-height curtains and a softly rounded headboard bring texture to the sleeping area. A low glow picks out the base of the open wardrobe, and a slim strip of light runs across the ceiling. When the projector is on, a plain wall becomes the screen. The room can change its purpose for the evening with the furniture exactly where it was.",
+             "The kitchen begins at a rounded arch. Beyond it, flush cabinetry follows the narrow passage towards a black-framed window. A recessed washbasin and arched mirror pick up the shape of the opening, while daylight draws a sharp diagonal across the cabinet fronts. Here, the same pale palette that looks warm under the counter lights takes on a brighter, crisper character.",
+         ],
+         gallery=["02","01","05","06","07","03","04"]),
 ]
 
 VIDEOS = [
@@ -434,7 +444,7 @@ COPY = {
     "about.faq_eyebrow": "FAQ", "about.faq_title": "Questions\nwe get asked.",
     # portfolio
     "portfolio.title": "Our Portfolio", "portfolio.issue": "M2D Portfolio · Homes 2022–2026", "portfolio.toc": "In this issue", "portfolio.read": "Read the story",
-    "portfolio.lede": "Eleven Singapore homes, each designed by our studio and built by our own carpentry workshop. Turn the pages, then step inside.",
+    "portfolio.lede": "Singapore homes, each designed by our studio and built by our own carpentry workshop. Turn the pages, then step inside.",
     "portfolio.scroll": "Scroll to explore", "portfolio.homes": "homes", "portfolio.hint": "Click & drag",
     # blog
     "blog.eyebrow": "Journal", "blog.title": "Blog",
