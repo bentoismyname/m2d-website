@@ -179,6 +179,16 @@ PROJECTS = [
              "In the bathroom, a globe pendant hangs beside a tall mirror, casting warm light across a veined panel. Ribbed glass introduces a finer pattern in the foreground. The details are smaller here, but the pairing is familiar from the living room: a simple shape and a light that makes the surrounding textures easier to see.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09"]),
+    dict(slug="vesper", name="Vesper", place="75 Circuit Road", year="", type="Residential · 4-Room HDB BTO",
+         area="1020 sqft · 95 sqm", rooms="4-Room", folder="vesper", cover="assets/img/vesper/01.jpg", portrait="assets/img/vesper/02.jpg",
+         tagline="Dark timber tones and a line of warm light give this Circuit Road flat the ease of a room ready for dinner.",
+         credits=[],
+         paras=[
+             "The oval dining table sits where the kitchen and living room meet. Its warm grain catches the light from a small metal lamp, while cream chairs soften the dark joinery behind it. Cove lighting traces the ceiling above both spaces. From the table, the view carries straight through to a tan leather sofa and the window beyond.",
+             "In the kitchen, the dark cabinetry has a sharper profile. A pale worktop turns softly at the outer corner of the peninsula, and under-cabinet lighting draws out the veining of the backsplash. Black-framed reeded glass blurs the view beyond the kitchen while picking up the vertical grain of the cabinet fronts.",
+             "At the entrance, the mood is more playful. An illuminated timber pegboard holds little collectibles above a built-in bench, bringing a flash of colour into the darker frame. A narrow display shelf beside the living room picks up the same idea on a smaller scale. Both details give favourite objects a place where they can be seen and changed over time.",
+         ],
+         gallery=["01","02","03","04","05","06","07","08","09","10"]),
 ]
 
 VIDEOS = [
