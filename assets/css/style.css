@@ -1576,21 +1576,6 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
   .pfm__bar .filters{gap:8px 14px}.pfm__bar .filters button{font-size:10px;letter-spacing:.14em}
 }
 
-/* Cadence: keep pale finishes below clipping and preserve texture in the shadows. */
-img[src*="/cadence/"], img[src^="assets/img/cadence/"] {
-  filter: brightness(.90) contrast(1.05) saturate(.94);
-}
-img[src$="/cadence/04.jpg"], img[src$="/cadence/05.jpg"],
-img[src$="/cadence/11.jpg"], img[src$="/cadence/12.jpg"] {
-  filter: brightness(.85) contrast(1.03) saturate(.94);
-}
-img[src$="/cadence/06.jpg"], img[src$="/cadence/07.jpg"] {
-  filter: brightness(.93) contrast(1.03) saturate(.88);
-}
-img[src$="/cadence/10.jpg"] {
-  filter: brightness(.96) contrast(1.02) saturate(.94);
-}
-
 /* Show Cadence photos even before scroll-reveal scripting runs. */
 [data-clip]:has(> img[src*="/cadence/"]) {
   clip-path: none;
