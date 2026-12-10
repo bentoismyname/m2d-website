@@ -619,14 +619,14 @@ def portfolio():
         cls = "pfc pfc--cover" if i == 0 else ("pfc pfc--wide" if i in WIDE else "pfc")
         img = p.get("cover") or p.get("portrait") or ""
         src = U(img if (i == 0 or i in WIDE) else thumb(img), r)
-        kicker = "Cover story" if i == 0 else f"No. {n}"
+        kicker = "<span>Cover story</span>" if i == 0 else ""
         lazy = "" if i == 0 else ' loading="lazy"'
         go = f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span>' if i == 0 else ""
         return (f'<a class="{cls}" href="{href}" data-cat="{kind(p)}" data-reveal>'
                 f'<figure class="pfc__media"><img src="{src}" alt="{E(p["name"])}, {E(p["place"])}"{lazy}></figure>'
                 f'<div class="pfc__text">'
-                f'<div class="pfc__kick"><span>{kicker}</span><span>{E(short(p))}</span></div>'
-                f'<div class="pfc__head"><span class="pfc__n">{n}</span><h2 class="pfc__name">{E(p["name"])}</h2></div>'
+                f'<div class="pfc__kick">{kicker}<span>{E(short(p))}</span></div>'
+                f'<div class="pfc__head"><h2 class="pfc__name">{E(p["name"])}</h2></div>'
                 f'<p class="pfc__quote">{E(p.get("tagline", ""))}</p>'
                 f'<div class="pfc__meta"><span>{E(p["place"])}</span><span>{E(p.get("year", ""))}</span></div>'
                 f'{go}</div></a>')
