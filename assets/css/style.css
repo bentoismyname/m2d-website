@@ -1575,3 +1575,18 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
   .pfm__bar{align-items:flex-start}
   .pfm__bar .filters{gap:8px 14px}.pfm__bar .filters button{font-size:10px;letter-spacing:.14em}
 }
+
+/* Cadence: a warm-neutral grade, with separate corrections for mixed lighting. */
+img[src*="/cadence/"], img[src^="assets/img/cadence/"] {
+  filter: brightness(1.05) contrast(.97) saturate(.9) sepia(.04);
+}
+img[src$="/cadence/04.jpg"], img[src$="/cadence/08.jpg"],
+img[src$="/cadence/09.jpg"], img[src$="/cadence/11.jpg"], img[src$="/cadence/12.jpg"] {
+  filter: brightness(1.06) contrast(.96) saturate(.9) sepia(.10);
+}
+img[src$="/cadence/05.jpg"], img[src$="/cadence/06.jpg"], img[src$="/cadence/07.jpg"] {
+  filter: brightness(1.03) contrast(.96) saturate(.78);
+}
+img[src$="/cadence/10.jpg"] {
+  filter: brightness(1.12) contrast(.94) saturate(.87) sepia(.05);
+}

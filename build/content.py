@@ -189,6 +189,16 @@ PROJECTS = [
              "At the entrance, the mood is more playful. An illuminated timber pegboard holds little collectibles above a built-in bench, bringing a flash of colour into the darker frame. A narrow display shelf beside the living room picks up the same idea on a smaller scale. Both details give favourite objects a place where they can be seen and changed over time.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10"]),
+    dict(slug="cadence", name="Cadence", place="735 Jurong West Street 75", year="", type="Residential · 4-Room HDB",
+         area="1140 sqft · 106 sqm", rooms="4-Room", folder="cadence", cover="assets/img/cadence/01.jpg", portrait="assets/img/cadence/03.jpg",
+         tagline="A chessboard, a turntable and a timber screen give this Jurong West flat a rhythm of its own.",
+         credits=[],
+         paras=[
+             "A long timber table sets the pace at Cadence. Cane-backed chairs soften the black frames, and a slim pendant follows the length of the tabletop. The chessboard and small lamp bring the light down to the scale of a game. Along the same wall, pale upper cupboards and timber-toned drawers extend the dining palette into the kitchen.",
+             "Beyond the table, a curved sofa frames a corner for listening to records. A timber slat screen filters the view towards the window seat, with the spacing between the slats changing how much of the nook you see. Under the bench, a strip of warm light picks out the joinery and gives the window its own atmosphere after dark.",
+             "In the bedroom, a timber-edged headboard follows a wide curve around the bedside table, with a reading light tucked into the panel. The palette shifts around the home. Warm-lit shelves frame a coffee nook beside a bathroom with deep blue tile and terrazzo-like flecks, while a long, pale vanity catches the changing daylight in another bathroom.",
+         ],
+         gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
 ]
 
 VIDEOS = [
