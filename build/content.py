@@ -97,7 +97,7 @@ PROJECTS = [
              "Greys and whites give the stronger material details some breathing room. Muted earth tones pick up the warmth in the wood, and the factory-inspired lights introduce a more utilitarian silhouette among the furnishings. Against the darker, rougher elements, the textiles feel especially soft.",
              "The bathroom pares the palette back to neutral wall and floor finishes. The industrial character comes through in those surfaces, leaving the room straightforward to use every day. It’s a quieter expression of the same design, suited to a room where the finishes have to do the work.",
          ],
-         gallery=["11","12","13","14"]),
+         gallery=["11","12","04","07","13","14","03","05"]),
     dict(slug="chaseki", name="Chaseki", place="Hillview Rise", year="2024", type="Residential · 1-Bedroom + Study Condominium",
          area="490 sqft · 46 sqm", rooms="1 Bedroom + 1 Study · 1 Bath", folder="chaseki", cover="assets/img/chaseki/09.jpg", portrait="assets/img/chaseki/06.jpg",
          tagline="Filtered light, concealed doors and softly sculpted panelling give this compact Hillview home a sense of ease.",
