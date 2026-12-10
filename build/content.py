@@ -89,7 +89,7 @@ PROJECTS = [
          ],
          gallery=["01","02","03","06","05","04","09","07","10","08"]),
     dict(slug="urban-fusion", name="Urban Fusion", place="6 Pari Dedap Walk", year="2026", type="Residential · 3-Bedroom Condominium",
-         area="1240 sqft · 115 sqm", rooms="3 Bedrooms · 2 Baths", folder="urban", cover="assets/img/urban/04.jpg", portrait="assets/img/urban/06.jpg",
+         area="1240 sqft · 115 sqm", rooms="3 Bedrooms · 2 Baths", folder="urban", cover="assets/img/urban/11.jpg", portrait="assets/img/urban/14.jpg",
          tagline="Reclaimed timber and factory-inspired lighting bring an industrial edge to a home furnished for evenings in.",
          credits=[("Design team","Benjamin Toh Jun Jie"),("Construction & build","M2D Carpentry"),("3D illustrations","M2D Interior & Consultancy"),("Photographer","Benjamin Toh Jun Jie")],
          paras=[
@@ -97,7 +97,7 @@ PROJECTS = [
              "Greys and whites give the stronger material details some breathing room. Muted earth tones pick up the warmth in the wood, and the factory-inspired lights introduce a more utilitarian silhouette among the furnishings. Against the darker, rougher elements, the textiles feel especially soft.",
              "The bathroom pares the palette back to neutral wall and floor finishes. The industrial character comes through in those surfaces, leaving the room straightforward to use every day. It’s a quieter expression of the same design, suited to a room where the finishes have to do the work.",
          ],
-         gallery=["04","01","06","07","09","03","02","08","05","10"]),
+         gallery=["11","12","13","14"]),
     dict(slug="chaseki", name="Chaseki", place="Hillview Rise", year="2024", type="Residential · 1-Bedroom + Study Condominium",
          area="490 sqft · 46 sqm", rooms="1 Bedroom + 1 Study · 1 Bath", folder="chaseki", cover="assets/img/chaseki/09.jpg", portrait="assets/img/chaseki/06.jpg",
          tagline="Filtered light, concealed doors and softly sculpted panelling give this compact Hillview home a sense of ease.",
