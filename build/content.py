@@ -522,7 +522,245 @@ PROJECT_LAYOUT.update({"sienna-lounge": "collage", "linen-cove": "collage", "qui
 
 PROJECT_TONE = {}  # all project pages stay white
 # optional short captions per photo number, e.g. {"hozon": {"01": "Dining · built-in bench"}}
-PROJECT_CAPTIONS = {}
+PROJECT_CAPTIONS = {
+    "hotel-at-home": {
+        "05": "A curved sofa softens the wall of dark walnut.",
+        "02": "Vertical walnut fluting runs behind the work surface.",
+        "04": "An open rail and low drawers put everyday items within reach.",
+        "01": "The rounded mirror lifts the compact vanity wall.",
+        "03": "A ledge meets the dark veining above the basin."
+    },
+    "japandi-spirit": {
+        "07": "Pale flooring draws the eye from the media wall to the windows.",
+        "02": "A round ottoman softens the straight lines of the television wall.",
+        "03": "A built-in settee frees up the open side of the dining table.",
+        "01": "A low sofa gathers cushions beneath the filtered window light.",
+        "05": "The upholstered bench follows the wall beneath the artwork.",
+        "04": "A long mirror carries light along the bathroom vanity.",
+        "06": "The timber table sits between the bench and full-height windows."
+    },
+    "embrace-serenity": {
+        "06": "Light grazes the curve of the charcoal wall beside the sofa.",
+        "02": "A rounded partition softens the view along the timber floor.",
+        "01": "Textured cushions and a black floor lamp share a corner.",
+        "04": "A lit kitchen niche sets small objects against the dark cabinetry.",
+        "07": "Patterned tiles trace a path through the dark kitchen.",
+        "05": "Under-cabinet light brings out the depth of the green fronts.",
+        "03": "A warm strip picks out the edge of the television ledge."
+    },
+    "hozon": {
+        "01": "A broad timber table anchors the pale, open dining area.",
+        "02": "Narrow timber slats give the joinery a finer rhythm.",
+        "03": "Pale timber cabinetry frames a lit recess around the hob.",
+        "06": "Dining chairs tuck around the table beneath a row of spotlights.",
+        "05": "The chair’s curved timber frame sits against the straight table edge.",
+        "04": "A lit recess gives the corridor a visible end point.",
+        "09": "Full-height timber fronts keep the kitchen wall visually continuous.",
+        "07": "A framed artwork sits in a softly illuminated wall recess.",
+        "10": "An open niche creates a pause between the full-height panels.",
+        "08": "The pale floor continues past the timber wall into the passage."
+    },
+    "urban-fusion": {
+        "11": "A fluted dining pedestal stands beside the curved upholstered banquette.",
+        "12": "The tripod lamp brings an industrial silhouette to the dining room.",
+        "04": "A softly lit panelled wall frames the pale sofa.",
+        "07": "A pale counter brings a lighter surface into the dark entrance.",
+        "13": "A line of ceiling light washes the full-height headboard panels.",
+        "14": "Flush wardrobe doors give the bedside corner a clean outline.",
+        "03": "A round mirror and lit recess sit against fluted timber.",
+        "05": "Clear shower glazing keeps the warm wall finishes visible."
+    },
+    "chaseki": {
+        "09": "The rounded counter sits between the sofa and kitchen.",
+        "01": "A continuous ceiling light guides the view towards the curtains.",
+        "03": "Cove light frames the ceiling above the enclosed study.",
+        "05": "A rounded worktop softens the transition into the kitchen.",
+        "02": "A recessed light picks out the edge of the ceiling.",
+        "07": "Vertical fluting meets a narrow shelf for small objects.",
+        "06": "Dark vertical panelling gives the bathroom a textured surface.",
+        "04": "Curtains soften the light at the end of the living room.",
+        "08": "The pale counter links the darker kitchen fronts to the lounge."
+    },
+    "oak-and-ember": {
+        "01": "A line of cove light runs along the oak-toned media wall.",
+        "02": "Lit display shelves mark the edge of the television recess.",
+        "03": "The dining table sits between tall joinery and the kitchen.",
+        "04": "Full-height wardrobe fronts run almost to the bedroom window.",
+        "05": "Low furnishings keep the dusk view open across the lounge.",
+        "06": "The television surround and open shelving share one continuous frame.",
+        "07": "The oak cabinet run connects the dining and living areas.",
+        "08": "Pale cabinetry and a lit backsplash brighten the compact kitchen.",
+        "09": "A long vanity meets the darker bathroom wall beneath the window.",
+        "10": "Fluted timber and a circular wall light define the bedside corner.",
+        "11": "Ceiling lighting picks out the clean edge of the tall cabinetry.",
+        "12": "Full-height glazing brings the city view into the living room."
+    },
+    "fu": {
+        "01": "The long dining table and curved sofa share the window light.",
+        "02": "The calligraphy scroll anchors the sideboard at the dining end.",
+        "03": "Road bikes sit on a full-height pegboard above the sofa.",
+        "04": "The stone dining table faces the bicycle display across the room.",
+        "05": "Sliding panels frame the opening to the pale timber kitchen.",
+        "06": "A low timber ledge runs beside the bed.",
+        "07": "Paired bedside lights bring the glow down to bed level.",
+        "08": "A long mirror and warm strip light frame the vanity.",
+        "09": "Stone-look finishes continue from the vanity into the shower.",
+        "10": "The pale backsplash carries a fine texture behind the hob.",
+        "11": "A curved cream sofa softens the grid of the bicycle wall.",
+        "12": "The long view links the bicycle frames to the calligraphy scroll."
+    },
+    "nimbus": {
+        "01": "A soft-edged media ledge runs opposite the curved sofa.",
+        "02": "Rounded ottomans and modular seating echo the sofa’s curve.",
+        "03": "Timber slats give the entrance bench a partial screen.",
+        "04": "A pale wall relief adds detail across from the slatted entrance.",
+        "05": "The slatted screen frames the route towards the darker dining table.",
+        "06": "A black dining set gives the pale room a stronger outline.",
+        "07": "A recessed display and timber slats mark the edge of the entry.",
+        "08": "Full curtains soften the light behind the rounded sofa.",
+        "09": "A curved opening gives a broader view of the sitting area.",
+        "10": "A fluted headboard wall gives the pale bedroom vertical detail.",
+        "11": "A circular wall light marks the corner above the vanity.",
+        "12": "A strip of light beneath the mirror illuminates the basin."
+    },
+    "sonata": {
+        "01": "Herringbone flooring leads from the dining bench towards the windows.",
+        "02": "Flush white cabinetry runs between the dining seat and piano alcove.",
+        "03": "The pedestal table leaves open floor around the built-in bench.",
+        "04": "The live-edge tabletop interrupts the straight lines of the cabinetry.",
+        "05": "A wall-mounted television keeps the living-room floor clear.",
+        "06": "The timber table sits on the sightline to the entrance.",
+        "07": "A potted olive tree marks the entrance beside the pale door.",
+        "08": "A lit vanity recess adds warmth beside the shower screen.",
+        "09": "Vertical texture catches the light below the mirrored cabinets.",
+        "10": "Timber-toned drawer fronts run beneath the lit kitchen backsplash.",
+        "11": "A framed print sits above the padded dining bench.",
+        "12": "Ceiling light follows the long wall through the open plan."
+    },
+    "rattan": {
+        "01": "Two woven pendants hang over the pale island worktop.",
+        "02": "Low-level lighting traces the run of kitchen cabinetry.",
+        "03": "Bar stools turn the island into a place to sit.",
+        "04": "A round mirror sits above the fluted vanity front.",
+        "05": "A ring wall light gives the bedside ledge a soft glow.",
+        "06": "Checkerboard tile draws a clear boundary at the entry.",
+        "07": "Full-height cabinets frame the bench above the patterned floor.",
+        "08": "Simple white doors leave the checkerboard to define the threshold.",
+        "09": "The tile pattern continues beside the timber-toned cabinet fronts.",
+        "10": "A woven pendant marks the island along the window sightline."
+    },
+    "aura": {
+        "02": "The illuminated curved counter sits within view of the bed.",
+        "01": "Lighting follows the veined top around its rounded edge.",
+        "05": "Full-height curtains and a curved headboard soften the sleeping area.",
+        "06": "The projection wall turns the counter area into a viewing spot.",
+        "07": "A ceiling strip and low counter light work at different heights.",
+        "03": "A broad arch frames the narrow kitchen passage.",
+        "04": "Window light draws a sharp diagonal across the flush cabinets."
+    },
+    "solenne": {
+        "01": "A circular ceiling recess echoes the sweep of the sofa.",
+        "02": "The low rounded table leaves the living-room window in view.",
+        "03": "Rounded cupboard ends soften the edge of the dining passage.",
+        "04": "Circular pulls pick out the seams in the tall cupboards.",
+        "05": "A rounded glazed opening gives a view through to the cooktop.",
+        "06": "An upholstered banquette wraps around the pedestal table.",
+        "07": "The dining bench tucks beside the passage without closing it off.",
+        "08": "Ribbed glass filters the warm light beside the bathroom mirror.",
+        "09": "A globe pendant grazes the veined panel next to the basin."
+    },
+    "vesper": {
+        "01": "The oval dining table sits just beyond the dark kitchen peninsula.",
+        "02": "A round wall light warms the timber panelling beside the table.",
+        "03": "Cove light leads the eye from the dining table to the lounge.",
+        "04": "Dark joinery and a pale television wall define neighbouring zones.",
+        "05": "A pale worktop outlines the rounded corner of the peninsula.",
+        "06": "Reeded glass softens the view beyond the kitchen sink.",
+        "07": "Cream chairs lighten the dining nook against the dark cabinets.",
+        "08": "A lit pegboard puts small collectibles within reach of the entry bench.",
+        "09": "A narrow display shelf fits between timber and pale wall panels.",
+        "10": "Cove lighting wraps around the oval table and dark kitchen."
+    },
+    "cadence": {
+        "01": "The dining table and curved sofa share one open room.",
+        "02": "A slim pendant follows the length of the timber table.",
+        "03": "Cane-backed chairs soften the black frames beneath the timber top.",
+        "04": "A terracotta-toned print centres the wall behind the chessboard.",
+        "05": "A small lamp brings the light down to the scale of a game.",
+        "06": "A timber screen partly conceals the lit window seat.",
+        "07": "A more open slat angle brings the window nook into view.",
+        "08": "The window seat sits beyond the slats and rounded sofa arm.",
+        "09": "The timber-edged headboard curves around the bedside ledge.",
+        "10": "Lit coffee shelves sit beside deep blue tile and speckled surfaces.",
+        "11": "Light from the blinds falls in bands along the vanity fronts.",
+        "12": "Low afternoon light brings out the pale vanity’s veining."
+    },
+    "tessera": {
+        "10": "The upholstered bench faces a grid of timber wall panels.",
+        "01": "Glass blocks form a textured support beneath the pale counter.",
+        "07": "Dark panel seams frame the view along the dining table.",
+        "13": "A small dome lamp brings the timber grid into softer light.",
+        "05": "A timber fan sits above the pale lounge and recessed display.",
+        "04": "Sheer curtains diffuse the light beside the low television ledge.",
+        "06": "A concealed strip warms the shelf beneath the television.",
+        "09": "Light catches the rippled glass under the counter.",
+        "11": "Rounded timber joinery softens the edge of the living area.",
+        "03": "A ribbed translucent panel softens the view into the kitchen.",
+        "02": "Open shelving keeps the counter and window in view.",
+        "08": "A round wall light sits beneath the fine lines of the ceiling grille.",
+        "12": "A lit recess stands out against the patterned wall surface."
+    },
+    "sienna-lounge": {
+        "sienna-lounge-01": "A curved tiled counter sits between terracotta wall and grey sofa.",
+        "sienna-lounge-02": "A floor lamp adds a warm point of light near the blinds.",
+        "sienna-lounge-03": "Narrow terracotta tiles follow the counter’s curved front.",
+        "sienna-lounge-04": "Cove lighting draws a line across the terracotta wall.",
+        "sienna-lounge-05": "A rounded side table sits between the sofa and window.",
+        "sienna-lounge-06": "A cane-backed stool tucks beneath the pale bar top.",
+        "sienna-lounge-07": "Pale herringbone flooring offsets the darker lounge palette.",
+        "sienna-lounge-08": "A globe lamp warms the corner where sofa meets blinds.",
+        "sienna-lounge-09": "A slender glazed cabinet puts bottles within reach of the counter.",
+        "sienna-lounge-10": "Fine seams carry across the doorway and surrounding grey panels.",
+        "sienna-lounge-11": "A low light picks out the flush joinery along the passage.",
+        "sienna-lounge-12": "Tall panelling draws the eye along the herringbone floor.",
+        "sienna-lounge-13": "Reeded detail introduces a new texture beside the bathroom entrance.",
+        "sienna-lounge-14": "A soft wash of light breaks across the plain grey wall.",
+        "sienna-lounge-15": "Low-level lighting traces the kitchen cabinets beside the washer.",
+        "sienna-lounge-16": "Sheer curtains diffuse the light across the upholstered bed.",
+        "sienna-lounge-17": "A globe sconce lights the terracotta wall at the bedside.",
+        "sienna-lounge-18": "Terracotta tile carries into the narrow space beneath the bathroom mirror."
+    },
+    "linen-cove": {
+        "linen-cove-01": "A low timber console sits opposite the long beige sofa.",
+        "linen-cove-02": "The rounded coffee table softens the seating area by the sheers.",
+        "linen-cove-03": "Lighting beneath the console leads the eye towards the dining nook.",
+        "linen-cove-04": "Tall joinery wraps a rounded corner beside the recessed coffee counter.",
+        "linen-cove-05": "Three pendants mark the dining area in front of the coffee recess.",
+        "linen-cove-06": "Light beneath the curved timber console picks out its ribbed face.",
+        "linen-cove-07": "A floor lamp adds a smaller pool of light beside the sofa.",
+        "linen-cove-08": "Full-width sheer curtains soften the window light across the lounge.",
+        "linen-cove-09": "A rounded coffee table sits low against the long sofa.",
+        "linen-cove-10": "The washer and dryer sit at the end of the kitchen run.",
+        "linen-cove-11": "Clear shower glazing preserves the view across the bathroom finishes.",
+        "linen-cove-12": "Ribbed timber brings vertical texture to the pale bathroom.",
+        "linen-cove-13": "Timber cabinetry sits above the tiled wall beside the shower.",
+        "linen-cove-14": "A small illuminated recess gives toiletries a place near the basin.",
+        "linen-cove-15": "A round mirror provides a soft outline above the timber vanity.",
+        "linen-cove-16": "A black-framed shower screen stands beside the round mirror.",
+        "linen-cove-17": "The vanity recess carries a warm line of light beneath the mirror."
+    },
+    "quiet-passage": {
+        "quiet-passage-01": "Pale flooring carries the view from the kitchen towards the dining table.",
+        "quiet-passage-02": "A ceiling strip traces the panelled wall beside the dining table.",
+        "quiet-passage-03": "The pale cabinet fronts keep the kitchen opening visually quiet.",
+        "quiet-passage-04": "A curved change in flooring marks the kitchen threshold.",
+        "quiet-passage-05": "Under-cabinet lighting defines the hob and the preparation surface.",
+        "quiet-passage-06": "Flush panels continue past the dining area towards the window.",
+        "quiet-passage-07": "The kitchen sits just beyond the continuous wall of cabinetry.",
+        "quiet-passage-08": "A thin line of light marks the door in the bedroom passage.",
+        "quiet-passage-09": "The cabinet faces lead towards the passage window."
+    }
+}
 
 
 # ============================================================================================

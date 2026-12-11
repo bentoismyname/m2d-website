@@ -117,12 +117,22 @@ def load_content():
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
     clean = []
+    built_in_captions = {
+        (p["slug"], photo["src"]): photo["caption"]
+        for p in _default_projects()
+        for photo in p["images"]
+        if photo["caption"]
+    }
     for p in projects:
         imgs = [i if isinstance(i, dict) else dict(src=i, caption="") for i in (p.get("images") or [])]
         imgs = [i for i in imgs if i.get("src")]
         if not imgs or p.get("enabled") is False: continue
         q = dict(p); q["images"] = imgs
         q["slug"] = _slug(p.get("slug") or p.get("name")) or "project"
+        q["images"] = [
+            dict(photo, caption=photo.get("caption") or built_in_captions.get((q["slug"], photo["src"].lstrip("/")), ""))
+            for photo in imgs
+        ]
         for k in ("name", "place", "year", "type", "area", "rooms", "tagline"): q[k] = str(p.get(k) or "")
         if q["slug"] == "tessera":
             for key in ("type", "area", "rooms"):
@@ -726,8 +736,12 @@ def project(idx):
     p = PROJ[idx]; r = "../"
     g = p["images"]
     layout = p["layout"]
-    def cap(n, i): return n.get("caption") or f'{p["name"]} · {i+1:02d}'
     def src(n): return U(n["src"], r)
+    def caption(n):
+        text = str(n.get("caption") or "").strip()
+        return f'<figcaption class="project-photo-caption">{E(text)}</figcaption>' if text else ""
+    cover_note = next((str(n.get("caption") or "").strip() for n in g if n["src"] == p["cover"]), "")
+    cover_caption = f'<p class="container project-cover-caption">{E(cover_note)}</p>' if cover_note else ""
     credits = "".join(f'<dt>{E(c.get("k", ""))}</dt><dd>{E(c.get("v", ""))}</dd>' for c in p["credits"])
     paras = p["paras"]
     facts = E(" · ".join(value for value in (p["type"], p["area"]) if value and value != "TBC"))
@@ -766,7 +780,7 @@ def project(idx):
         out = ""
         for i in range(n):
             side = "pa__row--r" if i % 2 else ""
-            out += f'<div class="pa__row {side}"><figure data-clip><img src="{src(photos[i])}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy"></figure><div class="pa__row-txt" data-reveal><p class="body">{E(texts[i])}</p></div></div>'
+            out += f'<div class="pa__row {side}"><figure data-clip><img src="{src(photos[i])}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy">{caption(photos[i])}</figure><div class="pa__row-txt" data-reveal><p class="body">{E(texts[i])}</p></div></div>'
         return out, photos[n:]
     title = f'{p["name"]} · M2D Portfolio'
 
@@ -797,7 +811,7 @@ def project(idx):
             photo_start += size
             text_start += length
             alt = E(", ".join(filter(None, (p["name"], p["place"]))))
-            tiles = "".join(f'<figure class="mz__t"><img src="{src(n)}" alt="{alt}" loading="lazy"></figure>' for n in group)
+            tiles = "".join(f'<figure class="mz__t"><img src="{src(n)}" alt="{alt}" loading="lazy">{caption(n)}</figure>' for n in group)
             motion = " data-mz" if animate else ""
             mosaic = f'<div class="mz mz--{patterns[size]}"{motion}>{tiles}</div>'
             side = "cl__block--r" if i % 2 else ""
@@ -817,6 +831,7 @@ def project(idx):
   </div>
   <div class="container proj-hero__coverwrap"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
 </section>
+{cover_caption}
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
 {nav}
 {cta(r, "cta.project")}
@@ -825,11 +840,11 @@ def project(idx):
 
     if layout == "reveal":
         main_n = g[0]; corners_n = (g[1:5] + g[1:5])[:4]; rest = g[5:] if len(g) > 5 else g[1:]
-        spread = "".join(f'<figure class="pa__ph pa__ph--{i+1}"><img src="{src(n)}" alt=""></figure>' for i, n in enumerate(corners_n))
+        spread = "".join(f'<figure class="pa__ph pa__ph--{i+1}"><img src="{src(n)}" alt="">{caption(n)}</figure>' for i, n in enumerate(corners_n))
         rows, left = text_rows(rest)
         for i, n in enumerate(left):
             side = "pa__row--r" if (i + len(paras)) % 2 else ""
-            rows += f'<div class="pa__row pa__row--solo {side}"><figure data-clip><img src="{src(n)}" alt="{E(p["name"])}" loading="lazy"></figure></div>'
+            rows += f'<div class="pa__row pa__row--solo {side}"><figure data-clip><img src="{src(n)}" alt="{E(p["name"])}" loading="lazy">{caption(n)}</figure></div>'
         body = f'''
 <section class="pa">
   <div class="pa__side">
@@ -838,7 +853,7 @@ def project(idx):
     <p>{E(p["tagline"])}</p>
     <div class="meta">{facts}</div>
   </div>
-  <figure class="pa__main"><img src="{src(main_n)}" alt="{E(p["name"])}"></figure>
+  <figure class="pa__main"><img src="{src(main_n)}" alt="{E(p["name"])}">{caption(main_n)}</figure>
   {spread}
 </section>
 <section id="story" class="container pa__rows">{rows}</section>
@@ -855,7 +870,7 @@ def project(idx):
                 panels += f'<div class="hs__panel hs__panel--txt"><p class="body">{E(paras[k])}</p></div>'; k += 1
             tall = "hs__panel--tall" if i % 3 == 1 else ""
             first = " hs__panel--first" if i == 0 else ""
-            panels += f'<div class="hs__panel hs__panel--img {tall}{first}"><figure><img src="{src(n)}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy"></figure></div>'
+            panels += f'<div class="hs__panel hs__panel--img {tall}{first}"><figure><img src="{src(n)}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy">{caption(n)}</figure></div>'
         panels += f'<div class="hs__panel hs__panel--end"><a class="hs__next" href="{nxt["slug"]}.html"><span>Next project</span><b>{E(nxt["name"])}</b></a></div>'
         body = f'''
 <section class="hs">
@@ -881,6 +896,7 @@ def project(idx):
   </div>
   <div class="container" style="margin-top:clamp(28px,4vw,60px)"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
 </section>
+{cover_caption}
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
 {nav}
 {cta(r, "cta.project")}

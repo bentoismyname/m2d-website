@@ -1598,3 +1598,21 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
 .renovation-detail .article__body{margin-bottom:32px}
 .renovation-related{display:flex;flex-wrap:wrap;gap:14px 24px}
 @media(max-width:760px){.renovation-grid{grid-template-columns:1fr}}
+
+/* Portfolio photo notes sit beneath the image, outside the crop. */
+.project-photo-caption,.project-cover-caption{
+  color:var(--ink-2);font-size:13px;line-height:1.45;font-weight:400;
+  letter-spacing:0;text-transform:none;text-align:left;
+}
+.project-photo-caption{padding:8px 10px}
+.project-cover-caption{margin:10px auto 16px}
+.mz__t:has(.project-photo-caption){display:flex;flex-direction:column;min-width:0;min-height:0}
+.mz__t:has(.project-photo-caption) img{flex:1 1 0;min-height:0;height:0}
+.mz__t .project-photo-caption{flex:none}
+@media (min-width:901px){.is-collage .project-cover-caption{display:none}}
+@media (max-width:520px){
+  .mz--a,.mz--b,.mz--e{display:flex;flex-direction:column;aspect-ratio:auto}
+  .mz--a .mz__t:has(.project-photo-caption) img,
+  .mz--b .mz__t:has(.project-photo-caption) img,
+  .mz--e .mz__t:has(.project-photo-caption) img{flex:none;height:auto;aspect-ratio:4/3}
+}
