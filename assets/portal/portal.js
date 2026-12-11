@@ -213,20 +213,20 @@ let loginState = { email: "", sent: false, err: "", busy: false };
 function renderLogin() {
   const L = loginState;
   if (MODE === "client") {
-    app.innerHTML = `<div class="card login"><h1>Your renovation, live.</h1>
-      <p>${L.sent ? `We've emailed <b>${esc(L.email)}</b>. Tap the login link in that email, or if it shows a 6-digit code, enter it below.` : "Enter the email you gave your M2D designer and we'll send you a login email."}</p>
+    app.innerHTML = `<div class="card login"><h1>${L.sent ? "Check your inbox" : "Welcome to M2D"}</h1>
+      <p>${L.sent ? `We sent sign-in instructions to <b>${esc(L.email)}</b>. Follow the link in your email or enter the code below.` : "Sign in to My Renovation with the email address you shared with your M2D designer."}</p>
       <form id="loginForm">${L.sent
-        ? `<label class="fld code">Login code (if your email shows one)<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></label>`
+        ? `<label class="fld code">Sign-in code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></label>`
         : `<label class="fld">Email<input name="email" type="email" autocomplete="email" required value="${esc(L.email)}" autofocus></label>`}
         ${L.err ? `<div class="err">${esc(L.err)}</div>` : ""}
         <div class="row-end">${L.sent ? `<button class="link" type="button" id="resend">Use a different email</button>` : `<span class="hint">No password needed.</span>`}
-        <button class="btn primary" type="submit" ${L.busy ? "disabled" : ""}><span class="dot"></span>${L.sent ? "Log in" : "Send login email"}</button></div></form></div>`;
+        <button class="btn primary" type="submit" ${L.busy ? "disabled" : ""}><span class="dot"></span>${L.sent ? "Sign in" : "Email me sign-in instructions"}</button></div></form></div>`;
   } else {
-    app.innerHTML = `<div class="card login"><h1>M2D staff login</h1><p>Designers and site staff sign in here. Homeowners use <a href="../my/">m2decor.com/my</a>.</p>
+    app.innerHTML = `<div class="card login"><h1>Welcome to M2D Staff</h1><p>Sign in with your M2D staff account. Homeowners can sign in to <a href="../my/">My Renovation</a>.</p>
       <form id="loginForm"><label class="fld">Email<input name="email" type="email" autocomplete="username" required value="${esc(L.email)}"></label>
         <label class="fld">Password<input name="password" type="password" autocomplete="current-password" required></label>
         ${L.err ? `<div class="err">${esc(L.err)}</div>` : ""}
-        <div class="row-end"><span class="hint">Forgot it? Ask Benjamin to reset it.</span><button class="btn primary" type="submit" ${L.busy ? "disabled" : ""}><span class="dot"></span>Log in</button></div></form></div>`;
+        <div class="row-end"><span class="hint">Need help signing in? Contact your portal administrator.</span><button class="btn primary" type="submit" ${L.busy ? "disabled" : ""}><span class="dot"></span>Sign in</button></div></form></div>`;
   }
 }
 
@@ -565,7 +565,17 @@ document.addEventListener("submit", async e => {
         const { error } = await API.signInStaff(loginState.email, String(fd.get("password"))); if (error) throw error;
         loginState = { email: "", sent: false, err: "", busy: false }; return go();
       }
-    } catch (er) { loginState.err = /invalid|credentials/i.test(er.message) ? "That sign-in could not be verified." : /rate|limit/i.test(er.message) ? "Too many attempts. Please wait a few minutes and try again." : er.message; }
+    } catch (error) {
+      if (error.status === 429 || /rate limit/i.test(error.message)) {
+        loginState.err = "Too many attempts. Please wait a few minutes and try again.";
+      } else if (MODE === "staff") {
+        loginState.err = "We couldn’t sign you in. Check your M2D email and password and try again.";
+      } else if (loginState.sent) {
+        loginState.err = "We couldn’t verify that code. Check the code in your latest email.";
+      } else {
+        loginState.err = "We couldn’t send sign-in instructions. Check that you entered the email you shared with M2D, or contact your designer.";
+      }
+    }
     loginState.busy = false; return renderLogin();
   }
   if (f.id === "staffForm") { e.preventDefault(); const fd = new FormData(f); try { const r = await API.admin("create", { name: fd.get("name"), email: fd.get("email"), role: fd.get("role"), password: fd.get("password") }); teamState.adding = false; teamState.err = ""; staffList = []; await renderTeam(); toast(r.message || "Account created"); } catch (er) { teamState.err = er.message; await renderTeam(); } return; }
