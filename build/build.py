@@ -290,6 +290,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="{root}assets/js/main.js?v={VER}"></script>
+<script src="{root}assets/js/floor-plan-tracking.js?v={VER}"></script>
 {extra_body}
 </body>
 </html>'''
@@ -964,7 +965,7 @@ def renovation_page(slug, service):
     floor_plan_link = ""
     featured_example = ""
     if is_flexi:
-        floor_plan_link = f'''<div><a class="btn btn--orange" href="https://wa.me/{SITE["phone_raw"]}">Share your floor plan {ICON_ARROW}</a></div>'''
+        floor_plan_link = f'''<div><a class="btn btn--orange" href="https://wa.me/{SITE["phone_raw"]}" data-floor-plan-whatsapp>Share your floor plan {ICON_ARROW}</a></div>'''
         if "sienna-lounge" in projects:
             featured_example = f'''<h2>Sienna Lounge, a 490 sq ft Flexi flat</h2>
       <p>At <a href="{r}projects/sienna-lounge.html">Sienna Lounge</a>, we placed a curved tiled counter beside the sofa. It gives the homeowner a dining spot without taking up space with a separate table.</p>'''
