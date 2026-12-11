@@ -271,6 +271,33 @@ PROJECTS = [
              "Terracotta returns beside the bed, where a small globe sconce lights the bedside table. Sheer curtains filter daylight from the other side of the room. In the bathroom, the same colour appears as a narrow band of tile beside the shower and under the mirrored cabinet.",
          ],
          gallery=[f"sienna-lounge-{i:02d}" for i in range(1, 19)]),
+    dict(slug="linen-cove", name="Linen Cove", place="", year="",
+         type="Residential · 2-Room Flexi HDB", area="", rooms="2-Room Flexi",
+         folder="linen-cove", cover="assets/img/linen-cove/linen-cove-01.jpg",
+         portrait="assets/img/linen-cove/linen-cove-07.jpg",
+         tagline="Sheer curtains, pale timber and rounded joinery bring a softer edge to this 2-room Flexi flat.",
+         credits=[],
+         paras=[
+             "In the living room, a long beige sofa faces a wall-mounted TV and a low timber console. The curved end of the console repeats the rounded shape of the coffee table. Light from below the console brings out the timber ribs and keeps the floor visually open.",
+             "From the entrance, a tall cabinet turns a rounded corner into the dining area. A recessed counter gives the coffee machine a place of its own, with storage above and below. Three pendants over the table give the dining area a separate pool of light.",
+             "Sheer curtains soften the daylight across the full width of the living room window. A floor lamp beside the sofa and small lights on the table and console let the room shift to lower light in the evening.",
+             "In the kitchen, pale timber fronts sit below a clear stretch of worktop and light upper cabinets. The washer and dryer have a place at the end of the run, keeping the cooktop and preparation area together.",
+             "The bathroom repeats the timber detailing in the cabinet fronts and vanity. A lit niche keeps small items close at hand, while a clear shower screen lets the wall and floor finishes remain visible across the room.",
+         ],
+         gallery=[f"linen-cove-{i:02d}" for i in range(1, 18)]),
+    dict(slug="quiet-passage", name="Quiet Passage", place="Bishan", year="",
+         type="Residential · 2-Room Flexi HDB", area="490 sqft", rooms="2-Room Flexi",
+         folder="quiet-passage", cover="assets/img/quiet-passage/quiet-passage-01.jpg",
+         portrait="assets/img/quiet-passage/quiet-passage-06.jpg",
+         tagline="A hidden bedroom door and a wardrobe in the living area make space for the homeowner’s daily routine in this 490 sq ft Bishan flat.",
+         credits=[],
+         paras=[
+             "In this Bishan flat, the wardrobe sits in the living area. One of the flush panels conceals the door to the bedroom. Moving clothes storage out of the bedroom brings it closer to the bathroom and leaves the sleeping area with less to fit around.",
+             "A dining table sits along the path to the window, with the TV on a wall of pale panels. The timber-look floor carries through the open area. A strip of light at the ceiling follows the long wall and picks out the panel joints.",
+             "A curved change in floor finish marks the edge of the kitchen. Pale timber cabinets wrap around the worktop, and lighting under the upper cabinets keeps the hob and preparation area visible.",
+             "In the bedroom passage, the cabinet faces continue towards a narrow window. The walkthrough shows how the wardrobe door works and how the layout connects the places the homeowner uses on arriving home.",
+         ],
+         gallery=[f"quiet-passage-{i:02d}" for i in range(1, 10)]),
 ]
 
 VIDEOS = [
@@ -468,7 +495,7 @@ PROJECT_LAYOUT = {   # "collage": write-up beside photo mosaics that fly in from
     "chaseki": "collage", "hozon": "collage", "nimbus": "collage", "oak-and-ember": "collage", "rattan": "collage",
 }
 # background tone for the reveal card page (one per project; falls back to warm sand)
-PROJECT_LAYOUT["sienna-lounge"] = "collage"
+PROJECT_LAYOUT.update({"sienna-lounge": "collage", "linen-cove": "collage", "quiet-passage": "collage"})
 
 PROJECT_TONE = {}  # all project pages stay white
 # optional short captions per photo number, e.g. {"hozon": {"01": "Dining · built-in bench"}}

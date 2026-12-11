@@ -104,10 +104,11 @@ def load_content():
             if re.search(r"four divisions|interior design workshop", story.get("title", "") + " " + story.get("text", ""), re.I):
                 story.update(title=C.STORY[-1]["title"], text=C.STORY[-1]["text"])
         if isinstance(cms.get("projects"), list):
-            sienna = next(p for p in projects if p["slug"] == "sienna-lounge")
-            projects = cms["projects"]
-            if not any(_slug(p.get("slug") or p.get("name")) == sienna["slug"] for p in projects):
-                projects = [*projects, sienna]
+            cms_projects = cms["projects"]
+            cms_slugs = {_slug(project.get("slug") or project.get("name")) for project in cms_projects}
+            local_projects = ("sienna-lounge", "linen-cove", "quiet-passage")
+            projects = [*cms_projects, *(project for project in projects
+                                        if project["slug"] in local_projects and project["slug"] not in cms_slugs)]
         if isinstance(cms.get("posts"), list):
             cms_posts = cms["posts"]
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
