@@ -12,7 +12,7 @@ FLEXI_PROJECT_VIDEOS = {
 FLEXI = {
     "heading": "2-Room Flexi Renovation",
     "description": "Plan your 2-room Flexi renovation in Singapore with M2 Decor. Explore layouts, in-house carpentry and compact HDB project examples from Sengkang and Anchorvale.",
-    "intro": "M2 Decor designs and renovates 2-room Flexi flats in Singapore. We plan the kitchen, living area, bedroom and built-in storage around how you use the flat, then make the cabinetry in our own workshop.",
+    "intro": "M2 Decor designs and renovates 2-room Flexi flats in Singapore. We plan your layout, kitchen and lighting, design built-in storage, and make the carpentry in our own workshop.",
     "image": "assets/img/aura/02.jpg",
     "sections": [
         ("Start with your flat’s floor plan", "HDB brochures show examples with 36 and 46 sqm of internal floor area. Check your own floor plan and measure the flat before choosing furniture or cabinet depths. We look at door swings, appliance clearances and the routes you use most often."),

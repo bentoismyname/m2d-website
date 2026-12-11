@@ -939,6 +939,13 @@ def renovation_page(slug, service):
         f'<a class="link" href="{r}services/{key}.html">{E(item["name"])} {ICON_ARROW}</a>'
         for key, item in SERVICES.items() if key != slug and (not is_flexi or key == BTO_SLUG)
     )
+    floor_plan_link = ""
+    featured_example = ""
+    if is_flexi:
+        floor_plan_link = f'''<div><a class="btn btn--orange" href="https://wa.me/{SITE["phone_raw"]}">Share your floor plan {ICON_ARROW}</a></div>'''
+        if "sienna-lounge" in projects:
+            featured_example = f'''<h2>Sienna Lounge, a 490 sq ft Flexi flat</h2>
+      <p>At <a href="{r}projects/sienna-lounge.html">Sienna Lounge</a>, we placed a curved tiled counter beside the sofa. It gives the homeowner a dining spot without taking up space with a separate table.</p>'''
     body = f'''
 <section class="chero renovation-detail">
   <div class="chero__bg"><img src="{U(service["image"], r)}" alt=""></div>
@@ -946,12 +953,14 @@ def renovation_page(slug, service):
     <a class="eyebrow" href="{r}{parent_link}">{parent_label}</a>
     <h1 class="display">{E(service["heading"])}</h1>
     <p class="lede">{E(service["intro"])}</p>
+{floor_plan_link}
   </div>
 </section>
 <section class="section renovation-detail">
   <div class="container article">
     <div class="article__body">
       {flexi_link}
+      {featured_example}
       {sections}
       <h2>Planning your renovation</h2>
       <p>{E(service["planning"])}</p>
