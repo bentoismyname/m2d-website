@@ -15,7 +15,7 @@ for p in PAGES:
     shutil.copy2(os.path.join(ROOT, p), DIST)
 for f in FOLDERS:
     shutil.copytree(os.path.join(ROOT, f), os.path.join(DIST, f), ignore=lambda d, names: [n for n in names if n in SKIP])
-for extra in ("robots.txt", "sitemap.xml", "favicon.ico"):
+for extra in ("robots.txt", "sitemap.xml", "favicon.ico", "googlec88802cce4d849f0.html"):
     if os.path.exists(os.path.join(ROOT, extra)): shutil.copy2(os.path.join(ROOT, extra), DIST)
 # The live site runs with clean addresses (vercel.json "cleanUrls"), so links drop ".html":
 # about.html -> about, ../index.html -> ../, projects/hozon.html#x -> projects/hozon#x
