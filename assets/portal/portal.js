@@ -1,3 +1,5 @@
+import { PHASES, insertWork, selectedWork } from "./work-scope.mjs";
+
 /* M2D client portal
    Staff page (/id) and homeowner page (/my) share this file. The model, screens and wording come from Benjamin's
    Renovation Progress Tracker; only the storage and login layers changed: Supabase (shared with the website CMS)
@@ -8,15 +10,6 @@ const MODE = window.M2D_PORTAL_MODE === "client" ? "client" : "staff";
 const CFG = window.M2D_PORTAL_CONFIG || window.M2D_CMS || {};
 
 // ---------- shared model (unchanged from the tracker) ----------
-const PHASES = [
-  ["prelim", "Preliminaries", [["design", "Design & quotation"], ["permits", "Permits & approvals"]]],
-  ["foundation", "Foundation stage", [["hacking", "Hacking & demolition"], ["me", "M&E works", ["Aircon", "Electricals", "Plumbing"]],
-    ["plaster", "Plastering of walls"], ["ceiling", "False ceiling & partition works"], ["wet", "Masonry, waterproofing & tiling"], ["paint", "Painting works"]]],
-  ["fittings", "Fittings", [["windows", "Windows", ["Measurement", "Installation"]], ["maindoor", "Main door & gate", ["Measurement", "Installation"]],
-    ["doors", "Doors", ["Measurement", "Installation"]], ["carpentry", "Carpentry works", ["Measurement", "Installation"]], ["stone", "Stone works", ["Measurement", "Installation"]],
-    ["glass", "Glass works", ["Measurement", "Installation"]], ["fittings", "Lights, sanitary & appliances"]]],
-  ["finishing", "Finishing", [["clean", "Final cleaning"], ["handover", "Handover"]]]
-];
 const PHASE_OF = Object.fromEntries(PHASES.flatMap(([ph, , list]) => list.map(([k]) => [k, ph])));
 const STATUS = { todo: "Not started", doing: "In progress", done: "Done", delayed: "Delayed" };
 const STAGE_FIELDS = ["status", "tStart", "tEnd", "aStart", "aEnd", "notes", "name"];
@@ -33,7 +26,10 @@ function newProject(f) {
   const now = new Date().toISOString();
   return { id: uid(), name: f.name, address: f.address || "", clientName: f.clientName || "", clientEmail: (f.clientEmail || "").toLowerCase().trim(),
     designerName: f.designerName || "", designerEmail: (f.designerEmail || "").toLowerCase().trim(), designerId: f.designerId || null, staffIds: f.staffIds || [], createdAt: now, updatedAt: now,
-    stages: PHASES.flatMap(([ph, , list]) => list.map(([k, n, parts]) => { const st = newStage(k, n, ph, parts); st.skip = (f.skip || []).includes(k); return st; })),
+    stages: selectedWork(PHASES, f.work || new Set(PHASES.flatMap(([, , items]) =>
+      items.filter(([, , , standard]) => standard).map(([id]) => id))))
+      .filter(({ id }) => !(f.skip || []).includes(id))
+      .map(({ id, name, phase, parts }) => newStage(id, name, phase, parts)),
     checklist: DEFAULT_CHECKLIST.map(t => ({ id: uid() + Math.random().toString(36).slice(2, 4), text: t, done: false, at: "", by: "" })) };
 }
 function applyStagePatch(p, stageId, patch) {
@@ -109,6 +105,15 @@ const DemoAPI = {
   get: async id => { const p = normalize(demoGet().projects[id]); if (!p || !canView(p, DEMO_USERS[demoRole])) throw new Error("Not found"); return p; },
   create: async f => { const db = demoGet(); const u = DEMO_USERS[demoRole]; const p = newProject({ ...f, designerName: f.designerName || u.name, designerEmail: f.designerEmail || u.email, designerId: f.designerId || u.id }); db.projects[p.id] = p; demoPut(db); return p; },
   save: async p => { const db = demoGet(); db.projects[p.id] = p; demoPut(db); return p; },
+  async saveScope(project, stages) {
+    const db = demoGet();
+    const stored = db.projects[project.id];
+    if (!stored || stored.updatedAt !== project.updatedAt) throw new Error("The project changed. Try adding work again.");
+    const updated = { ...stored, stages, updatedAt: new Date().toISOString() };
+    db.projects[project.id] = updated;
+    if (!demoSave(db)) throw new Error("The work scope could not be saved.");
+    return updated;
+  },
   addPhoto: async (id, stageId, dataUrl) => { const db = demoGet(); const p = db.projects[id]; const s = p.stages.find(x => x.id === stageId); const pid = uid(); db.photos[pid] = dataUrl; s.photos.push({ id: pid, at: new Date().toISOString() }); p.updatedAt = new Date().toISOString(); if (!demoSave(db)) { delete db.photos[pid]; s.photos.pop(); } memDB = db; return p; },
   removePhoto: async (id, stageId, photoId) => { const db = demoGet(); const p = db.projects[id]; const s = p.stages.find(x => x.id === stageId); s.photos = s.photos.filter(x => x.id !== photoId); delete db.photos[photoId]; p.updatedAt = new Date().toISOString(); demoPut(db); return p; },
   photoUrl: async (id, photoId) => demoGet().photos[photoId] || "",
@@ -143,6 +148,13 @@ const SupaAPI = {
   async save(p) {
     const { data, error } = await this.client.from("projects").update({ stages: p.stages, checklist: p.checklist, name: p.name, address: p.address, client_name: p.clientName, client_email: p.clientEmail, staff_ids: p.staffIds || [], designer_id: p.designerId, designer_name: p.designerName, designer_email: p.designerEmail }).eq("id", p.id).select("*").single();
     if (error) throw new Error(error.message); return rowToProject(data);
+  },
+  async saveScope(project, stages) {
+    const { data, error } = await this.client.from("projects").update({ stages })
+      .eq("id", project.id).eq("updated_at", project.updatedAt).select("*").maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("The project changed. Try adding work again.");
+    return rowToProject(data);
   },
   async addPhoto(id, stageId, dataUrl) {
     const blob = await (await fetch(dataUrl)).blob();
@@ -247,13 +259,14 @@ async function renderHome() {
       <label class="fld">Homeowner email<input name="clientEmail" type="email" required placeholder="They log in with this email"></label>
       ${me.role === "admin" ? `<label class="fld">Designer<select name="designer"><option value="">Myself</option>${staffList.filter(u => u.role !== "supervisor" && u.id !== me.id).map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label>` : ""}
       </div>
-      <div class="pick"><div class="fld" style="margin-bottom:6px">Stages that apply <span class="hint" style="text-transform:none;letter-spacing:0">· untick what this project doesn't need</span></div>
-      ${PHASES.map(([id, name, list]) => `<div class="pick-row"><span class="pick-ph">${esc(name)}</span><div class="parts">${list.map(([k, n]) => `<label class="part ok"><input type="checkbox" name="use" value="${k}" checked><span>${esc(n)}</span></label>`).join("")}</div></div>`).join("")}</div>
+      ${scopeHTML()}
       <div class="row-end"><span class="hint">${LIVE ? "An administrator can invite homeowners from the Homeowner access tab." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
     <div class="plist">${list.length ? list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(p => { const g = progress(p); return `<button class="card pcard" type="button" data-open-project="${esc(p.id)}">
       <strong>${esc(p.name)}</strong><span class="meta">${esc(staff ? p.clientName : p.designerName ? "Designer: " + p.designerName : "")} · updated ${ago(p.updatedAt)}</span>
       <div class="bar"><i style="width:${g.pct}%"></i></div><span class="now">${esc(nowPhase(p))} · ${esc(nowStage(p))}</span></button>`; }).join("")
       : `<p class="empty">${staff ? (canCreate(me) ? "No projects yet. Create your first one." : "No projects are assigned to you yet.") : "No project is linked to this email yet. Please check with your M2D designer."}</p>`}</div>`;
+  const scope = $(".scope");
+  if (scope) updateScope(scope);
 }
 
 // ---------- team (admin) ----------
@@ -318,8 +331,39 @@ ${parts.length ? `<div class="parts">${parts.map(pt => `<span class="part${pt.do
       <span class="st-name"><strong>${esc(s.name)}</strong><small id="sub_${s.id}">${esc(datesLine)}${extra ? ` · <span class="has">${esc(extra)}</span>` : ""}</small></span>
       <span class="chip">${STATUS[s.status]}</span></button>${body}</li>`;
 }
+function scopeHTML(existing = null) {
+  const onSchedule = new Map((existing || []).map(stage => [stage.id, stage]));
+  return `<div class="scope">
+    <div class="scope-top"><div><h2>Work scope</h2><p class="hint">${existing ? "Choose work to add to the schedule." : "Select the work that applies to this project."}</p></div>
+    <label class="fld">Find work<input type="search" data-scope-search placeholder="Search stages and checkpoints"></label></div>
+    ${PHASES.map(([phase, label, entries]) => `<details class="scope-phase" ${phase === "foundation" ? "open" : ""}>
+      <summary>${esc(label)} <span class="hint" data-scope-count></span></summary>
+      <div class="scope-entries">${entries.map(([id, name, parts, standard]) => `<div class="scope-entry" data-scope-entry>
+        <label class="scope-choice"><input type="checkbox" name="use" value="${esc(id)}"
+          ${onSchedule.has(id) ? "checked disabled" : !existing && standard ? "checked" : ""}>
+          <span>${esc(name)}${onSchedule.has(id) ? ` <small class="hint">${onSchedule.get(id).skip ? "Not applicable" : "On schedule"}</small>` : ""}</span>
+        </label>
+        ${parts.length ? `<p class="hint">${parts.map(esc).join(" · ")}</p>` : ""}
+      </div>`).join("")}</div></details>`).join("")}
+    <p class="hint" data-scope-empty hidden>No matching work.</p></div>`;
+}
+function updateScope(root) {
+  const query = root.querySelector("[data-scope-search]").value.trim().toLowerCase();
+  let found = false;
+  for (const phase of root.querySelectorAll(".scope-phase")) {
+    const entries = [...phase.querySelectorAll("[data-scope-entry]")];
+    const inputs = entries.map(entry => entry.querySelector("input"));
+    phase.querySelector("[data-scope-count]").textContent = inputs.filter(input => input.checked).length + " selected";
+    for (const entry of entries) entry.hidden = !entry.textContent.toLowerCase().includes(query);
+    phase.hidden = entries.every(entry => entry.hidden);
+    if (query && !phase.hidden) phase.open = true;
+    found ||= !phase.hidden;
+  }
+  root.querySelector("[data-scope-empty]").hidden = found;
+}
+
 function tabsHTML() {
-  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ["timeline", "Timeline"], ["checklist", "Site checklist"], ["appliances", "My checklists"], ...(LIVE && me.role === "admin" ? [["homeowners", "Homeowner access"]] : [])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
+  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ...(editable() ? [["scope", "Work scope"]] : []), ["timeline", "Timeline"], ["checklist", "Site checklist"], ["appliances", "My checklists"], ...(LIVE && me.role === "admin" ? [["homeowners", "Homeowner access"]] : [])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
 }
 function checklistHTML(p, edit) {
   const items = p.checklist, d = items.filter(x => x.done).length, pct = items.length ? Math.round(d / items.length * 100) : 0;
@@ -403,11 +447,13 @@ async function renderProject(fresh) {
         <div class="fact"><div class="l">Target handover</div><div class="v">${hd ? new Date(hd + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" }) : "To be confirmed"}</div></div>
         <div class="fact"><div class="l">${edit ? "Homeowner" : "Your designer"}</div><div class="v">${esc(edit ? p.clientName : p.designerName || "M2D")}</div></div>
       </div></section>
-    ${tabsHTML()}${tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : tab === "appliances" ? '<section class="card cl" id="applianceChecklist"></section>' : tab === "homeowners" ? '<section class="card cl" id="homeownerAccess"></section>' : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
+    ${tabsHTML()}${tab === "scope" && edit ? `<form class="card form" id="workScopeForm">${scopeHTML(p.stages)}<button class="btn primary" type="submit">Add selected work</button></form>` : tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : tab === "appliances" ? '<section class="card cl" id="applianceChecklist"></section>' : tab === "homeowners" ? '<section class="card cl" id="homeownerAccess"></section>' : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
       const d = l.filter(x => x.status === "done").length;
       return `<section class="phase"><div class="ph-head"><span class="ph-n">${n + 1}</span><h3>${esc(name)}</h3><span class="ph-c">${!l.length ? "Not applicable" : d === l.length ? "Complete" : d + " of " + l.length + " done"}</span></div>
         <ol class="stages">${shown.map(s => stageHTML(s, l.indexOf(s), edit)).join("")}</ol></section>`; }).join("")}
-    ${edit && !["appliances", "homeowners"].includes(tab) ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
+    ${edit && tab === "stages" ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
+  const scope = $(".scope");
+  if (scope) updateScope(scope);
   const checklist = $("#applianceChecklist");
   if (checklist) {
     import("./checklist.mjs")
@@ -434,7 +480,7 @@ async function loadPhotos() { for (const img of app.querySelectorAll("img[data-s
 function watch() {
   if (unsub) { unsub(); unsub = null; }
   if (!current) return;
-  unsub = API.subscribe(current.id, p => { if (!current || p.id !== current.id) return; const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a) && editable()) return; current = p; if (!["appliances", "homeowners"].includes(tab)) renderProject(true); });
+  unsub = API.subscribe(current.id, p => { if (!current || p.id !== current.id) return; const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a) && editable()) return; current = p; if (!["appliances", "homeowners", "scope"].includes(tab)) renderProject(true); });
 }
 
 async function go() {
@@ -535,6 +581,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.matches("[data-scope-search], .scope input[type=checkbox]")) return updateScope(t.closest(".scope"));
   if (t.dataset.cktext) { clearTimeout(saveT["ck" + t.dataset.cktext]); saveT["ck" + t.dataset.cktext] = setTimeout(() => saveChecklist({ id: t.dataset.cktext, text: t.value }), 700); return; }
   if (!t.dataset.sf || t.type === "date") return;
   const id = t.dataset.stage, f = t.dataset.sf;
@@ -580,11 +627,35 @@ document.addEventListener("submit", async e => {
   }
   if (f.id === "staffForm") { e.preventDefault(); const fd = new FormData(f); try { const r = await API.admin("create", { name: fd.get("name"), email: fd.get("email"), role: fd.get("role"), password: fd.get("password") }); teamState.adding = false; teamState.err = ""; staffList = []; await renderTeam(); toast(r.message || "Account created"); } catch (er) { teamState.err = er.message; await renderTeam(); } return; }
   if (f.id === "ckAdd") { e.preventDefault(); const text = String(new FormData(f).get("text")).trim(); if (text) await saveChecklist({ add: text }, true); return; }
+  if (f.id === "workScopeForm" && editable() && tab === "scope") {
+    e.preventDefault();
+    const selected = new Set(new FormData(f).getAll("use"));
+    if (!selected.size) return toast("Select work to add.");
+    const projectId = current.id;
+    const submit = f.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      const latest = await API.get(projectId);
+      const additions = selectedWork(PHASES, selected, latest.stages);
+      if (!additions.length) return toast("The selected work is already on the schedule.");
+      const newStages = additions.map(({ id, name, phase, parts }) => newStage(id, name, phase, parts));
+      const stages = insertWork(PHASES, latest.stages, newStages);
+      const saved = await API.saveScope(latest, stages);
+      if (view.name === "project" && view.id === projectId) {
+        current = saved;
+        if (tab === "scope") await renderProject(true);
+      }
+      toast("Added " + additions.length + (additions.length === 1 ? " stage" : " stages"));
+    } catch (error) { toast(error.message); }
+    finally { submit.disabled = false; }
+    return;
+  }
   if (f.id === "stageForm") { e.preventDefault(); const fd = new FormData(f), name = fd.get("name").trim(); if (!name) return;
     try { const s = newStage("c" + uid(), name, fd.get("phase")); s.custom = true; current.stages.push(s); current.updatedAt = new Date().toISOString(); current = await API.save(current); addingStage = false; await renderProject(true); toast("Stage added"); } catch (er) { toast(er.message); } return; }
   if (f.id !== "newForm") return; e.preventDefault();
-  const fd = new FormData(f), d = Object.fromEntries(fd), on = fd.getAll("use");
-  d.skip = PHASES.flatMap(x => x[2].map(y => y[0])).filter(k => !on.includes(k)); delete d.use;
+  const fd = new FormData(f), d = Object.fromEntries(fd);
+  d.work = new Set(fd.getAll("use")); delete d.use;
+  if (!d.work.size) return toast("Select at least one stage for the project.");
   if (me.role === "admin" && d.designer) { const u = staffList.find(x => x.id === d.designer); if (u) { d.designerId = u.id; d.designerName = u.name; d.designerEmail = u.email; } }
   if (!d.designerId) { d.designerId = me.id; d.designerName = me.name; d.designerEmail = me.email; }
   delete d.designer;
@@ -594,7 +665,7 @@ document.addEventListener("submit", async e => {
 
 // ---------- keep the page fresh (fallback to live updates) ----------
 async function refresh() {
-  if (!me || document.hidden || (view.name === "project" && ["appliances", "homeowners"].includes(tab))) return;
+  if (!me || document.hidden || (view.name === "project" && ["appliances", "homeowners", "scope"].includes(tab))) return;
   const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a)) return;
   try {
     if (view.name === "project" && !addingStage) { const p = await API.get(view.id); if (!current || p.updatedAt !== current.updatedAt) { current = p; await renderProject(true); } else { const lt = $("#liveTag"); if (lt) lt.textContent = "Updated " + ago(current.updatedAt); } }

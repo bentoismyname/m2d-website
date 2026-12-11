@@ -262,3 +262,16 @@ span.part.ok i { background: var(--ok); border-color: var(--ok); color: #fff; }
 .template-section[open] > summary, .template-item[open] > summary { margin-bottom: 12px; }
 .template-item > .cl-toggle { margin-top: 8px; font-size: .85em; }
 .template-question > .btn { margin-top: 10px; }
+
+.scope { display: grid; gap: 10px; margin: 0 0 16px; }
+.scope-top { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; }
+.scope-top h2, .scope-top p { margin: 0 0 4px; }
+.scope-top .fld { flex: 0 1 280px; }
+.scope-phase { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.scope-phase summary { cursor: pointer; font-weight: 700; }
+.scope-phase summary .hint { margin-left: 8px; font-weight: 500; }
+.scope-entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; padding-top: 12px; }
+.scope-entry { background: var(--soft); border-radius: 8px; padding: 8px 10px; }
+.scope-choice { display: flex; align-items: start; gap: 8px; font-size: 13px; font-weight: 700; }
+.scope-choice input { flex: 0 0 auto; margin: 2px 0 0; }
+.scope-entry p { margin: 4px 0 0 22px; font-size: 11px; line-height: 1.45; }
