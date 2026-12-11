@@ -144,6 +144,27 @@ function report(record, template) {
   };
 }
 
+function applianceActions() {
+  const interactive = new URL("./downloads/m2d-interactive-appliance-checklist.html", import.meta.url);
+  const pdf = new URL("./downloads/m2d-appliances-and-fittings-checklist.pdf", import.meta.url);
+  return element("div", { className: "cl-actions" }, [
+    element("a", {
+      className: "btn primary",
+      href: interactive.href,
+      target: "_blank",
+      rel: "noopener",
+      textContent: "Start checklist",
+      title: "Opens in a new tab"
+    }),
+    element("a", {
+      className: "btn",
+      href: pdf.href,
+      download: "m2d-appliances-and-fittings-checklist.pdf",
+      textContent: "Download fillable PDF"
+    })
+  ]);
+}
+
 export async function mountChecklist(root, { client, project, edit, template }) {
   const { code } = template;
   const api = backend(client, project.id, code, template);
@@ -156,7 +177,8 @@ export async function mountChecklist(root, { client, project, edit, template }) 
   const status = element("p", { className: "hint" });
   status.setAttribute("role", "status");
   const panel = element("div");
-  root.replaceChildren(element("h2", { textContent: template.title }), status, updateNotice, panel);
+  root.replaceChildren(element("h2", { textContent: template.title }),
+    ...(code === "CL-02" ? [applianceActions()] : []), status, updateNotice, panel);
   let record;
   let answers;
   let timer;
