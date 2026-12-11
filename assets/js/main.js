@@ -457,16 +457,92 @@
   }));
 
   /* ---------- Lightbox (project galleries) ---------- */
-  const gal=$$('.proj-gallery figure img');
-  if(gal.length){
-    const lb=document.createElement('div'); lb.className='lightbox'; lb.innerHTML=`<button class="lightbox__close">Close</button><button class="lightbox__btn lightbox__prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button><img alt=""><button class="lightbox__btn lightbox__next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>`;
-    document.body.appendChild(lb); const im=$('img',lb); let i=0;
-    const show=n=>{i=(n+gal.length)%gal.length; im.src=gal[i].src; lb.classList.add('is-open'); document.body.classList.add('no-scroll');};
-    const hide=()=>{lb.classList.remove('is-open'); document.body.classList.remove('no-scroll');};
-    gal.forEach((g,n)=>{g.style.cursor='zoom-in'; g.addEventListener('click',()=>show(n));});
-    $('.lightbox__close',lb).addEventListener('click',hide); $('.lightbox__prev',lb).addEventListener('click',()=>show(i-1)); $('.lightbox__next',lb).addEventListener('click',()=>show(i+1));
-    lb.addEventListener('click',e=>{ if(e.target===lb) hide(); });
-    addEventListener('keydown',e=>{ if(!lb.classList.contains('is-open')) return; if(e.key==='Escape') hide(); if(e.key==='ArrowRight') show(i+1); if(e.key==='ArrowLeft') show(i-1); });
+  const photoTriggers=$$('.proj-cover img, #story .mz__t img, #story .pa__row figure img, .pa__main img, .pa__ph img, .hs__panel--img figure img, .proj-gallery figure img');
+  if(photoTriggers.length){
+    const photos=[];
+    const positions=new Map();
+    let index=0, opener, touchStart;
+    const lightbox=document.createElement('dialog');
+    lightbox.className='lightbox';
+    lightbox.setAttribute('aria-label','Project photos');
+    lightbox.innerHTML=`
+      <div class="lightbox__toolbar">
+        <output class="lightbox__count" aria-live="off"></output>
+        <button type="button" class="lightbox__close" autofocus>Close <span aria-hidden="true">×</span></button>
+      </div>
+      <figure class="lightbox__photo">
+        <div class="lightbox__stage"><img alt="" draggable="false"></div>
+        <figcaption class="lightbox__caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="lightbox__controls" aria-label="Gallery navigation">
+        <button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous photo">‹</button>
+        <button type="button" class="lightbox__btn lightbox__next" aria-label="Next photo">›</button>
+      </div>`;
+    document.body.appendChild(lightbox);
+    const image=$('.lightbox__stage img',lightbox), caption=$('.lightbox__caption',lightbox);
+    const counter=$('.lightbox__count',lightbox), stage=$('.lightbox__stage',lightbox);
+    const controls=$('.lightbox__controls',lightbox), close=$('.lightbox__close',lightbox);
+    for(const trigger of photoTriggers){
+      const note=trigger.closest('figure')?.querySelector('.project-photo-caption')?.textContent.trim()
+        || (trigger.closest('.proj-cover') && $('.project-cover-caption')?.textContent.trim()) || '';
+      const url=trigger.src;
+      if(!positions.has(url)){
+        positions.set(url,photos.length);
+        photos.push({url,alt:trigger.alt,caption:note});
+      }else if(note && !photos[positions.get(url)].caption){
+        photos[positions.get(url)].caption=note;
+      }
+      trigger.tabIndex=0;
+      trigger.setAttribute('role','button');
+      trigger.setAttribute('aria-haspopup','dialog');
+      trigger.setAttribute('aria-label',note ? 'Enlarge photo: '+note : 'Enlarge project photo');
+      const open=()=>{
+        opener=trigger;
+        show(positions.get(url));
+        lightbox.showModal();
+        document.body.classList.add('project-lightbox-open');
+      };
+      trigger.addEventListener('click',open);
+      trigger.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }
+      });
+    }
+    controls.hidden=photos.length<2;
+    function show(next){
+      index=(next+photos.length)%photos.length;
+      const photo=photos[index];
+      image.src=photo.url;
+      image.alt=photo.alt;
+      caption.textContent=photo.caption;
+      caption.hidden=!photo.caption;
+      counter.textContent=`${index+1} / ${photos.length}`;
+    }
+    close.addEventListener('click',()=>lightbox.close());
+    $('.lightbox__prev',lightbox).addEventListener('click',()=>show(index-1));
+    $('.lightbox__next',lightbox).addEventListener('click',()=>show(index+1));
+    lightbox.addEventListener('close',()=>{
+      document.body.classList.remove('project-lightbox-open');
+      touchStart=null;
+      opener?.focus({preventScroll:true});
+    });
+    lightbox.addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+        e.preventDefault();
+        show(index+(e.key==='ArrowRight'?1:-1));
+      }
+    });
+    stage.addEventListener('touchstart',e=>{
+      const t=e.touches[0];
+      touchStart=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;
+    },{passive:true});
+    stage.addEventListener('touchend',e=>{
+      if(!touchStart||e.touches.length) return;
+      const t=e.changedTouches[0];
+      const dx=t.clientX-touchStart.x, dy=t.clientY-touchStart.y;
+      touchStart=null;
+      if(Math.abs(dx)>45 && Math.abs(dx)>1.3*Math.abs(dy)) show(index+(dx<0?1:-1));
+    },{passive:true});
+    stage.addEventListener('touchcancel',()=>{ touchStart=null; },{passive:true});
   }
 
   /* ---------- Blog filters ---------- */
