@@ -63,7 +63,10 @@ SERVICES = {
             ("Design storage around the flat", "Plan new cabinetry around the existing structure and service points. Our workshop makes built-ins to suit the layout, from kitchen cabinets to wardrobes and entry storage."),
         ],
         "planning": "Share the floor plan, photos of the existing flat and your target move-in date. A site visit helps us discuss what to keep and sequence the work before you commit to a renovation scope.",
-        "projects": ("rattan", "sonata"),
+        "projects": ("rattan", "sonata", "linen-cove"),
+        "project_notes": {
+            "linen-cove": "A 1,370 sq ft HDB Executive Apartment at Edgefield Plains, with rounded timber joinery and a recessed coffee counter beside the dining area.",
+        },
         "guide": "what-goes-into-a-4-room-hdb-resale-renovation",
     },
     "condo-interior-design": {
