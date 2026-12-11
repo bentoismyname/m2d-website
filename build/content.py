@@ -300,6 +300,29 @@ PROJECTS = [
          gallery=[f"quiet-passage-{i:02d}" for i in range(1, 10)]),
 ]
 
+# One heading for each pair of project story paragraphs.
+PROJECT_STORY_HEADINGS = {
+    "sienna-lounge": ("Terracotta at the bar", "Through the flush panels", "Terracotta after dark"),
+    "linen-cove": ("Rounded joinery", "From the sheers to the kitchen", "Light at the vanity"),
+    "quiet-passage": ("A wardrobe off the living room", "The curve into the kitchen"),
+    "hotel-at-home": ("The lounge at home", "Walnut through the rooms", "A softer light after dark"),
+    "japandi-spirit": ("A seat at the table", "The grain in the daylight", "Through the arches"),
+    "embrace-serenity": ("The soft edge of a curve", "A kitchen in deep green", "The quieter shades"),
+    "hozon": ("Rooms filled with light", "A place for the everyday", "Order at the basin"),
+    "urban-fusion": ("Around the banquette", "A quieter bedroom", "Texture at the vanity"),
+    "chaseki": ("Beige in changing light", "Doors within the wall", "A study in shadow"),
+    "oak-and-ember": ("Following the oak", "The view after dusk", "Flutes behind the bed"),
+    "fu": ("A place for the bikes", "The brushstroke and the curve", "Behind the sliding panels"),
+    "nimbus": ("A glimpse through the slats", "The room in curves", "From black table to white walls"),
+    "sonata": ("A longer view", "A table by the window", "Room for the piano"),
+    "rattan": ("Checks at the threshold", "Under the woven pendants", "Circles and flutes"),
+    "aura": ("The illuminated edge", "A bedroom that doubles as a cinema", "Daylight beyond the arch"),
+    "solenne": ("A ring above the sofa", "The bend in the dining nook", "A glow beside the mirror"),
+    "vesper": ("Where the rooms meet", "Light along the worktop", "Collectibles at the door"),
+    "cadence": ("A table for chess", "From the turntable to the window", "Two bathrooms, two kinds of light"),
+    "tessera": ("The grid around the table", "Light through glass blocks", "The glow in the joinery"),
+}
+
 VIDEOS = [
     dict(id="X1bQeRM8WRQ", title="4-Room HDB BTO Tour", text="A complete walkthrough showcasing practical planning, cohesive styling and thoughtful details for modern BTO living."),
     dict(id="oPb18nsj8rk", title="Resale HDB Home Tour", text="See how an ageing resale flat was transformed into a functional, contemporary home tailored to the owners' lifestyle."),

@@ -769,11 +769,20 @@ def project(idx):
         return out, photos[n:]
     title = f'{p["name"]} · M2D Portfolio'
 
+    headings = C.PROJECT_STORY_HEADINGS.get(p["slug"], ())
+    def story_paragraphs(start, end):
+        parts = []
+        for i in range(start, end):
+            if i % 2 == 0 and i // 2 < len(headings):
+                parts.append(f'<h2 class="project-story-heading">{E(headings[i // 2])}</h2>')
+            parts.append(f'<p class="body">{E(paras[i])}</p>')
+        return "".join(parts)
+
     def story_blocks(photos, *, animate=True):
         """Spread story paragraphs and photos across the same alternating rows."""
         patterns = {5: "e", 4: "a", 3: "b", 2: "d", 1: "s"}
         if not photos:
-            return "".join(f'<div class="cl__block cl__block--textonly"><div class="cl__text"><p class="body">{E(t)}</p></div></div>' for t in paras)
+            return f'<div class="cl__block cl__block--textonly"><div class="cl__text">{story_paragraphs(0, len(paras))}</div></div>'
         count = max(min(len(paras), len(photos)), (len(photos) + 4) // 5)
         photo_count, extra_photos = divmod(len(photos), count)
         text_count, extra_texts = divmod(len(paras), count)
@@ -783,7 +792,7 @@ def project(idx):
             size = photo_count + (i < extra_photos)
             length = text_count + (i < extra_texts)
             group = photos[photo_start:photo_start + size]
-            paragraphs = paras[text_start:text_start + length]
+            copy = story_paragraphs(text_start, text_start + length)
             photo_start += size
             text_start += length
             alt = E(", ".join(filter(None, (p["name"], p["place"]))))
@@ -791,7 +800,6 @@ def project(idx):
             motion = " data-mz" if animate else ""
             mosaic = f'<div class="mz mz--{patterns[size]}"{motion}>{tiles}</div>'
             side = "cl__block--r" if i % 2 else ""
-            copy = "".join(f'<p class="body">{E(t)}</p>' for t in paragraphs)
             text = f'<div class="cl__text" data-reveal>{copy}</div>' if copy else ""
             blocks.append(f'<div class="cl__block {side}{" cl__block--solo" if not text else ""}">{text}{mosaic}</div>')
         return "".join(blocks)

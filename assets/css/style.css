@@ -1299,6 +1299,9 @@ html.static .posts .post[data-reveal]{opacity:1;transform:none}
 .cl__block--solo{grid-template-columns:1fr}
 .cl__block--textonly{grid-template-columns:1fr;justify-items:center}
 .cl__text .body{text-align:left;max-width:440px;font-size:clamp(15px,1.15vw,18px);line-height:1.8;color:var(--ink-2)}
+.cl__text .project-story-heading{margin:0 0 .55em;font-size:clamp(23px,2.15vw,34px);font-weight:500;line-height:1.18;letter-spacing:-.025em;color:var(--ink)}
+.cl__text .body + .body{margin-top:1em}
+.cl__text .body + .project-story-heading{margin-top:1.25em}
 .cl__block--textonly .cl__text .body{max-width:640px}
 .mz{display:grid;gap:6px;width:100%}
 .mz__t{margin:0;overflow:hidden;background:var(--stone);position:relative;will-change:transform,opacity}
