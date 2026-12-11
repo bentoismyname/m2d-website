@@ -22,11 +22,10 @@ FLEXI = {
         ("Build storage where you use it", "Plan kitchen storage around what you cook and wardrobe storage around what you wear. We design the built-ins alongside lighting and power points so each part works with the layout."),
     ],
     "planning": "Bring your HDB floor plan, any selected finishes and a rough budget. Tell us whether you need space to work from home, host guests or move around more comfortably. We can discuss where to invest in carpentry and what is worth retaining.",
-    "projects": ("aura", "hotel-at-home"),
+    "projects": ("aura", "hotel-at-home", "quiet-passage"),
     "guide": "2-room-flexi-interior-design-ideas",
     "project_notes": {
-        "linen-cove": "Rounded timber joinery and a recessed coffee counter soften the entrance and dining area.",
-        "quiet-passage": "A 490 sq ft Bishan flat with a living-area wardrobe that conceals the bedroom door.",
+        "quiet-passage": "A 48 sqm 2-room BTO with a living-area wardrobe that conceals the bedroom door.",
         "sienna-lounge": "A 490 sq ft 2-room Flexi with a curved tiled counter, a flush-panelled hallway and layered lighting.",
         "aura": "A 48 sqm 2-room Flexi project in Sengkang, with a curved counter, a narrow kitchen lined with flush cabinetry and a wall that doubles as a projector screen.",
         "hotel-at-home": "A compact 2-room BTO in Anchorvale, with different ceiling heights to define the shared spaces and layered lighting for the living room and bedroom.",
