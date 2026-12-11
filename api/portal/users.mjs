@@ -13,13 +13,14 @@ async function whoIs(req) {
   if (!r.ok) return { error: "Your session has expired. Please sign in again.", status: 401 };
   const user = await r.json();
   const email = String(user.email || "").toLowerCase();
+  if (!user.id || !email) return { error: "An email account is required.", status: 401 };
   const row = await supa(`/rest/v1/portal_users?select=role&user_id=eq.${user.id}`);
   let role = Array.isArray(row.data) && row.data[0] && row.data[0].role;
-  if (!role) { const c = await supa(`/rest/v1/cms_users?select=role&email=ilike.${encodeURIComponent(email)}`); if (Array.isArray(c.data) && c.data[0] && c.data[0].role === "owner") role = "admin"; }
+  if (!role) { const c = await supa(`/rest/v1/cms_users?select=email,role&email=ilike.${encodeURIComponent(email)}`); if (Array.isArray(c.data) && c.data.some(row => row.email.toLowerCase() === email && row.role === "owner")) role = "admin"; }
   return { email, role: role || "client", userId: user.id };
 }
 
-async function handler(req) {
+export async function handler(req) {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   if (missing("SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY").length) return json({ error: "Portal accounts are not set up yet: the Supabase keys are missing in the hosting settings." }, 500);
   const me = await whoIs(req);
@@ -28,6 +29,30 @@ async function handler(req) {
 
   let b = {}; try { b = await req.json(); } catch {}
   const role = ROLES.includes(b.role) ? b.role : "designer";
+
+  if (b.action === "invite_homeowner") {
+    const email = String(b.email || "").trim().toLowerCase();
+    const id = String(b.project_id || "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+      return json({ error: "A valid project and email are required." }, 400);
+    }
+    const access = await supa("/rest/v1/portal_homeowners?on_conflict=project_id,email", {
+      method: "POST", headers: { Prefer: "resolution=ignore-duplicates" },
+      body: JSON.stringify({ project_id: id, email })
+    });
+    if (!access.ok) return json({ error: "Could not grant project access." }, 400);
+
+    const redirect = env("PORTAL_INVITE_REDIRECT_URL") || "https://m2decor.com/my/";
+    const invite = await supa("/auth/v1/invite?redirect_to=" + encodeURIComponent(redirect), {
+      method: "POST", body: JSON.stringify({ email })
+    });
+    if (invite.ok) return json({ ok: true, message: "Invitation sent." });
+    if (["email_exists", "user_already_exists"].includes(invite.data?.error_code)) {
+      return json({ ok: true, message: "Project access granted. This homeowner can sign in with their existing account." });
+    }
+    return json({ error: "Project access was granted, but the invitation email could not be sent. Retry the invitation." }, 502);
+  }
 
   if (b.action === "list") {
     const rows = await supa("/rest/v1/portal_users?select=user_id,email,name,role,created_at&role=neq.client&order=created_at");

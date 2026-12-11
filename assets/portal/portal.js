@@ -5,7 +5,7 @@
 (() => {
 "use strict";
 const MODE = window.M2D_PORTAL_MODE === "client" ? "client" : "staff";
-const CFG = window.M2D_CMS || {};
+const CFG = window.M2D_PORTAL_CONFIG || window.M2D_CMS || {};
 
 // ---------- shared model (unchanged from the tracker) ----------
 const PHASES = [
@@ -170,7 +170,7 @@ const SupaAPI = {
   },
   signInStaff(email, password) { return this.client.auth.signInWithPassword({ email, password }); },
   // Supabase's default email carries a link; with custom SMTP the template can carry a 6-digit code instead. Both land the homeowner here.
-  sendCode(email) { return this.client.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } }); },
+  sendCode(email) { return this.client.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }); },
   verifyCode(email, token) { return this.client.auth.verifyOtp({ email, token, type: "email" }); },
   signOut() { return this.client.auth.signOut(); },
   async admin(action, body) {
@@ -205,7 +205,7 @@ let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
 
 function renderWho() {
-  $("#who").innerHTML = me ? `<span class="role">${roleLabel(me.role)}</span><span>${esc(me.name)}</span>${me.role === "admin" && MODE === "staff" ? '<button class="link" id="teamBtn" type="button">Team</button>' : ""}${LIVE ? '<button class="link" id="logout" type="button">Log out</button>' : ""}` : "";
+  $("#who").innerHTML = me ? `<span class="role">${roleLabel(me.role)}</span><span>${esc(me.name)}</span>${me.role === "admin" && MODE === "staff" ? '<button class="link" id="teamBtn" type="button">Team</button><button class="link" id="templatesBtn" type="button">Checklist templates</button>' : ""}${LIVE ? '<button class="link" id="logout" type="button">Log out</button>' : ""}` : "";
 }
 
 // ---------- login screens ----------
@@ -249,7 +249,7 @@ async function renderHome() {
       </div>
       <div class="pick"><div class="fld" style="margin-bottom:6px">Stages that apply <span class="hint" style="text-transform:none;letter-spacing:0">· untick what this project doesn't need</span></div>
       ${PHASES.map(([id, name, list]) => `<div class="pick-row"><span class="pick-ph">${esc(name)}</span><div class="parts">${list.map(([k, n]) => `<label class="part ok"><input type="checkbox" name="use" value="${k}" checked><span>${esc(n)}</span></label>`).join("")}</div></div>`).join("")}</div>
-      <div class="row-end"><span class="hint">${LIVE ? "The homeowner logs in at m2decor.com/my with a code sent to their email." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
+      <div class="row-end"><span class="hint">${LIVE ? "An administrator can invite homeowners from the Homeowner access tab." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
     <div class="plist">${list.length ? list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(p => { const g = progress(p); return `<button class="card pcard" type="button" data-open-project="${esc(p.id)}">
       <strong>${esc(p.name)}</strong><span class="meta">${esc(staff ? p.clientName : p.designerName ? "Designer: " + p.designerName : "")} · updated ${ago(p.updatedAt)}</span>
       <div class="bar"><i style="width:${g.pct}%"></i></div><span class="now">${esc(nowPhase(p))} · ${esc(nowStage(p))}</span></button>`; }).join("")
@@ -319,7 +319,7 @@ ${parts.length ? `<div class="parts">${parts.map(pt => `<span class="part${pt.do
       <span class="chip">${STATUS[s.status]}</span></button>${body}</li>`;
 }
 function tabsHTML() {
-  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ["timeline", "Timeline"], ["checklist", "Checklist"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
+  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ["timeline", "Timeline"], ["checklist", "Site checklist"], ["appliances", "My checklists"], ...(LIVE && me.role === "admin" ? [["homeowners", "Homeowner access"]] : [])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
 }
 function checklistHTML(p, edit) {
   const items = p.checklist, d = items.filter(x => x.done).length, pct = items.length ? Math.round(d / items.length * 100) : 0;
@@ -403,11 +403,29 @@ async function renderProject(fresh) {
         <div class="fact"><div class="l">Target handover</div><div class="v">${hd ? new Date(hd + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" }) : "To be confirmed"}</div></div>
         <div class="fact"><div class="l">${edit ? "Homeowner" : "Your designer"}</div><div class="v">${esc(edit ? p.clientName : p.designerName || "M2D")}</div></div>
       </div></section>
-    ${tabsHTML()}${tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
+    ${tabsHTML()}${tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : tab === "appliances" ? '<section class="card cl" id="applianceChecklist"></section>' : tab === "homeowners" ? '<section class="card cl" id="homeownerAccess"></section>' : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
       const d = l.filter(x => x.status === "done").length;
       return `<section class="phase"><div class="ph-head"><span class="ph-n">${n + 1}</span><h3>${esc(name)}</h3><span class="ph-c">${!l.length ? "Not applicable" : d === l.length ? "Complete" : d + " of " + l.length + " done"}</span></div>
         <ol class="stages">${shown.map(s => stageHTML(s, l.indexOf(s), edit)).join("")}</ol></section>`; }).join("")}
-    ${edit ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
+    ${edit && !["appliances", "homeowners"].includes(tab) ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
+  const checklist = $("#applianceChecklist");
+  if (checklist) {
+    import("./checklist.mjs")
+      .then(({ mountProjectChecklists }) => {
+        if (checklist.isConnected) return mountProjectChecklists(checklist, { client: LIVE ? API.client : null, project: p, edit });
+      })
+      .catch(error => { checklist.textContent = error.message; });
+  }
+  const homeownerAccess = $("#homeownerAccess");
+  if (homeownerAccess) {
+    import("./homeowners.mjs")
+      .then(({ mountHomeowners }) => {
+        if (homeownerAccess.isConnected) return mountHomeowners(homeownerAccess, {
+          client: API.client, project: p, invite: email => API.admin("invite_homeowner", { project_id: p.id, email })
+        });
+      })
+      .catch(error => { homeownerAccess.textContent = error.message; });
+  }
   loadPhotos();
 }
 async function loadPhotos() { for (const img of app.querySelectorAll("img[data-src]")) { try { img.src = await API.photoUrl(current.id, img.dataset.src); } catch (e) {} } }
@@ -416,7 +434,7 @@ async function loadPhotos() { for (const img of app.querySelectorAll("img[data-s
 function watch() {
   if (unsub) { unsub(); unsub = null; }
   if (!current) return;
-  unsub = API.subscribe(current.id, p => { if (!current || p.id !== current.id) return; const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a) && editable()) return; current = p; renderProject(true); });
+  unsub = API.subscribe(current.id, p => { if (!current || p.id !== current.id) return; const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a) && editable()) return; current = p; if (!["appliances", "homeowners"].includes(tab)) renderProject(true); });
 }
 
 async function go() {
@@ -424,6 +442,13 @@ async function go() {
     me = await API.me(); renderWho();
     if (!me) return renderLogin();
     if (MODE === "client" && isStaff(me) && LIVE) { app.innerHTML = `<div class="card login"><h1>Staff account</h1><p>You're signed in as M2D staff. The staff page is at <a href="../id/">m2decor.com/id</a>.</p><button class="btn" type="button" id="logout">Log out</button></div>`; return; }
+    if (view.name === "templates" && me.role === "admin" && MODE === "staff") {
+      app.innerHTML = '<div class="back"><button class="link" type="button" id="backBtn">← All projects</button></div><div id="templateEditor"></div>';
+      const root = $("#templateEditor");
+      const { mountTemplateEditor } = await import("./template-editor.mjs");
+      if (root.isConnected) await mountTemplateEditor(root, { client: LIVE ? API.client : null });
+      return;
+    }
     if (view.name === "team") return renderTeam();
     if (view.name === "project") await renderProject(); else await renderHome();
   } catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
@@ -459,12 +484,22 @@ function resize(file, max = LIVE ? 1600 : 900, q = LIVE ? 0.82 : 0.7) {
 // ---------- events ----------
 document.addEventListener("click", async e => {
   const t = e.target;
+  const activeChecklist = $("#applianceChecklist, #templateEditor");
+  if (activeChecklist?.canLeave && t.closest("#logout, #teamBtn, #templatesBtn, #backBtn, #demoRole [data-role], [data-tab]")) {
+    if (t.closest('[data-tab="appliances"]') || !await activeChecklist.canLeave()) return;
+  }
   const rb = t.closest("#demoRole [data-role]");
   if (rb) { demoRole = rb.dataset.role; try { localStorage.setItem(DEMO_KEY + "-role", demoRole); } catch (er) {}
     document.querySelectorAll("#demoRole button").forEach(b => b.setAttribute("aria-pressed", b.dataset.role === demoRole));
     view = { name: "home", id: null }; open.clear(); showNew = false; staffList = []; return go(); }
   if (t.closest("#logout")) { await API.signOut(); me = null; view = { name: "home", id: null }; loginState = { email: "", sent: false, err: "", busy: false }; return go(); }
   if (t.closest("#resend")) { loginState = { email: loginState.email, sent: false, err: "", busy: false }; return renderLogin(); }
+  if (t.closest("#templatesBtn")) {
+    if (view.name === "templates") return;
+    view = { name: "templates", id: null };
+    if (unsub) { unsub(); unsub = null; }
+    return go();
+  }
   if (t.closest("#teamBtn")) { view = { name: "team" }; return go(); }
   if (t.closest("#addStaff")) { teamState.adding = true; teamState.err = ""; return renderTeam(); }
   if (t.closest("#cancelStaff")) { teamState.adding = false; return renderTeam(); }
@@ -530,7 +565,7 @@ document.addEventListener("submit", async e => {
         const { error } = await API.signInStaff(loginState.email, String(fd.get("password"))); if (error) throw error;
         loginState = { email: "", sent: false, err: "", busy: false }; return go();
       }
-    } catch (er) { loginState.err = /invalid|credentials/i.test(er.message) ? "That email or password isn't right." : /rate|limit/i.test(er.message) ? "Too many attempts. Please wait a few minutes and try again." : er.message; }
+    } catch (er) { loginState.err = /invalid|credentials/i.test(er.message) ? "That sign-in could not be verified." : /rate|limit/i.test(er.message) ? "Too many attempts. Please wait a few minutes and try again." : er.message; }
     loginState.busy = false; return renderLogin();
   }
   if (f.id === "staffForm") { e.preventDefault(); const fd = new FormData(f); try { const r = await API.admin("create", { name: fd.get("name"), email: fd.get("email"), role: fd.get("role"), password: fd.get("password") }); teamState.adding = false; teamState.err = ""; staffList = []; await renderTeam(); toast(r.message || "Account created"); } catch (er) { teamState.err = er.message; await renderTeam(); } return; }
@@ -543,13 +578,13 @@ document.addEventListener("submit", async e => {
   if (me.role === "admin" && d.designer) { const u = staffList.find(x => x.id === d.designer); if (u) { d.designerId = u.id; d.designerName = u.name; d.designerEmail = u.email; } }
   if (!d.designerId) { d.designerId = me.id; d.designerName = me.name; d.designerEmail = me.email; }
   delete d.designer;
-  try { const p = await API.create(d); showNew = false; view = { name: "project", id: p.id }; open.clear(); open.add(p.stages[0].id); await go(); toast(LIVE ? "Created · the homeowner can log in at m2decor.com/my" : "Project created"); }
+  try { const p = await API.create(d); showNew = false; view = { name: "project", id: p.id }; open.clear(); open.add(p.stages[0].id); await go(); toast(LIVE ? "Project created · homeowner invitations are managed separately" : "Project created"); }
   catch (er) { toast(er.message); }
 });
 
 // ---------- keep the page fresh (fallback to live updates) ----------
 async function refresh() {
-  if (!me || document.hidden) return;
+  if (!me || document.hidden || (view.name === "project" && ["appliances", "homeowners"].includes(tab))) return;
   const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a)) return;
   try {
     if (view.name === "project" && !addingStage) { const p = await API.get(view.id); if (!current || p.updatedAt !== current.updatedAt) { current = p; await renderProject(true); } else { const lt = $("#liveTag"); if (lt) lt.textContent = "Updated " + ago(current.updatedAt); } }
@@ -559,6 +594,12 @@ async function refresh() {
 let lastPoll = 0;
 setInterval(() => { if (LIVE && Date.now() - lastPoll < 30000) return; lastPoll = Date.now(); refresh(); }, 4000);
 document.addEventListener("visibilitychange", refresh);
+window.addEventListener("beforeunload", event => {
+  if ($("#applianceChecklist, #templateEditor")?.hasUnsavedChanges?.()) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 window.addEventListener("storage", e => { if (e.key === DEMO_KEY && !LIVE) refresh(); });
 
 // ---------- start: live when Supabase is configured, demo otherwise ----------

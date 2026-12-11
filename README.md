@@ -41,3 +41,49 @@ Netlify, from a GitHub repository (`netlify.toml` has the build command; see CMS
 - Preloader: logo letters stack in (`assets/img/logo-m.png`, `logo-2.png`, `logo-d.png`), then the four division colours wipe up in order (orange, brown, red, green). Order and colours are in `assets/css/style.css` under "Preloader".
 - Every heading/paragraph outside the animated stages gets an automatic entrance (`data-reveal="words"`, assigned in main.js). On About, the team photo section slides up over the pinned philosophy panel.
 - About page order: scroll-open sequence (image grows, "About us", splits with the philosophy panel) → team photo with mission & vision → team portraits → history → workshop photos & process → FAQ.
+
+### Renovation portal · Checklist library
+
+The integrated website uses `/id/` for staff and `/my/` for homeowners.
+Apply the SQL files in order in Supabase.
+
+1. `supabase/setup-all.sql` for a new database. Skip this if the CMS and base portal are already set up.
+2. `supabase/portal-checklists.sql` for project checklist revisions and homeowner invitations.
+3. `supabase/portal-checklist-templates.sql` for the template library and versioned assignments.
+
+On a database already using CL-02, apply step 3 before deploying the updated
+portal assets. The migration links existing CL-02 revisions to the original
+template version, preserving their answers, status, revision history and file
+paths. Reapply steps 2 and 3 in that order if the base portal schema is reapplied.
+
+Configure the hosting function with the existing server-side Supabase
+credentials. In Supabase Auth, turn off public self-registration and add the
+homeowner URL to the allowed redirect URLs. Set `PORTAL_INVITE_REDIRECT_URL` on
+the host if the homeowner URL differs from `https://m2decor.com/my/`. Configure
+the production mail sender and the Auth invitation template. Existing
+homeowners with an Auth account can still use email sign-in. Invite primary
+homeowners who have a project email but have never signed in.
+
+1. Create or open a project at `/id/`. In **Homeowner access**, invite the
+   primary homeowner and any additional homeowners at their individual emails.
+2. Open **Checklist templates** in the administrator header. Edit any of the
+   twelve templates or create a new code. Add sections, items and questions,
+   then publish a version. CL-02 contains the original appliance questions.
+   The other eleven checklists are populated with editable starter questions.
+3. In a project, open **My checklists**, select a template and assign it. Each
+   project has one assignment per checklist code. Publishing an edit affects
+   future assignments. Existing projects continue to use the assigned version.
+4. Review the submitted checklist in `/id/`. Request changes with a note or
+   verify the specifications. Both portals can download a CSV report or
+   inspect the checklist history. An open checklist checks for newer revisions.
+
+For a local walkthrough, serve the website root and open `/id/?demo` and
+`/my/?demo` on the same origin. Demo draft and review history live in browser
+storage. Invitations and private file attachments require a Supabase project.
+
+#### Vercel staging preview
+
+Scope `M2D_PORTAL_SUPABASE_URL` and `M2D_PORTAL_SUPABASE_ANON_KEY` to the
+`staging/portal-checklists` Preview branch. Use the staging project URL and
+its publishable or legacy anon key. Redeploy the preview after saving them.
+Without these values, this branch preview opens the portal in demo mode.

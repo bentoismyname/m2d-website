@@ -235,3 +235,30 @@ span.part.ok i { background: var(--ok); border-color: var(--ok); color: #fff; }
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: grid; place-items: center; z-index: 10; padding: 20px; cursor: zoom-out; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.cl { padding: clamp(16px, 4vw, 28px); }
+.cl h2 { margin-top: 0; }
+.cl-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.cl-item { border-top: 1px solid #dfdcd7; padding: 12px 0; }
+.cl-toggle { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.cl-toggle input { margin: 0; width: 18px; height: 18px; }
+.cl-details { padding-top: 12px; }
+.cl .fld { min-width: 0; }
+.cl-options { border: 0; margin: 0; padding: 0; }
+.cl-options label { display: inline-flex; gap: 4px; align-items: center; margin: 4px 12px 4px 0; }
+.cl-files { display: grid; gap: 6px; padding-left: 20px; overflow-wrap: anywhere; }
+.cl-files .btn { margin-right: 6px; }
+.viewtabs { flex-wrap: wrap; }
+
+.template-section, .template-item, .template-question {
+  min-width: 0;
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #dfdcd7;
+  border-radius: 10px;
+}
+.template-question > legend { padding: 0 6px; font-weight: 700; }
+.template-section > summary, .template-item > summary { font-weight: 700; cursor: pointer; }
+.template-section[open] > summary, .template-item[open] > summary { margin-bottom: 12px; }
+.template-item > .cl-toggle { margin-top: 8px; font-size: .85em; }
+.template-question > .btn { margin-top: 10px; }
