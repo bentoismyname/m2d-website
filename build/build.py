@@ -749,6 +749,21 @@ def project(idx):
     name_date = E(" · ".join(filter(None, (p["name"], p["year"]))))
     meta = f'      <div class="meta">{"<br>".join(filter(None, (place_date, facts)))}</div>' if place_date or facts else ""
     prev = PROJ[(idx - 1) % len(PROJ)]; nxt = PROJ[(idx + 1) % len(PROJ)]
+    published = {entry["slug"]: entry for entry in PROJ}
+    related_cards = []
+    for slug, reason in C.PROJECT_RELATED.get(p["slug"], ()):
+        other = published.get(slug)
+        if not other:
+            continue
+        cover = U(thumb(other["cover"]), r)
+        related_cards.append(f'''<a class="project-related__card" href="{E(slug)}.html">
+          <img src="{cover}" alt="" loading="lazy" decoding="async">
+          <div><h3>{E(other["name"])} <span aria-hidden="true">↗</span></h3><p>{E(reason)}</p></div>
+        </a>''')
+    related = f'''<section class="container project-related" aria-labelledby="project-related-title">
+      <h2 id="project-related-title">Explore similar projects</h2>
+      <div class="project-related__grid">{"".join(related_cards)}</div>
+    </section>''' if related_cards else ""
     tour = FLEXI_PROJECT_VIDEOS.get(p["slug"])
     video_link = f'<p><a class="link" href="{E(tour)}">Watch {E(p["name"])} on YouTube {ICON_ARROW}</a></p>' if tour else ""
     flexi_links = ""
@@ -833,6 +848,7 @@ def project(idx):
 </section>
 {cover_caption}
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
+{related}
 {nav}
 {cta(r, "cta.project")}
 '''
@@ -857,6 +873,7 @@ def project(idx):
   {spread}
 </section>
 <section id="story" class="container pa__rows">{rows}</section>
+{related}
 {nav}
 {cta(r, "cta.project")}
 '''
@@ -877,6 +894,7 @@ def project(idx):
   <div class="hs__wrap"><div class="hs__track">{panels}</div></div>
   <div class="hs__bar"><i></i></div>
 </section>
+{related}
 {nav}
 {cta(r, "cta.project")}
 '''
@@ -898,6 +916,7 @@ def project(idx):
 </section>
 {cover_caption}
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
+{related}
 {nav}
 {cta(r, "cta.project")}
 '''

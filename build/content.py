@@ -300,6 +300,85 @@ PROJECTS = [
          gallery=[f"quiet-passage-{i:02d}" for i in range(1, 10)]),
 ]
 
+PROJECT_RELATED = {
+    "hotel-at-home": (
+        ("aura", "See how warm lighting gives another compact home an after-hours mood."),
+        ("sienna-lounge", "A curved tiled counter brings a lounge feel to another small flat."),
+    ),
+    "japandi-spirit": (
+        ("hozon", "Pale timber and quiet storage keep the shared rooms open."),
+        ("tessera", "A built-in bench and timber panelling frame another dining space."),
+    ),
+    "embrace-serenity": (
+        ("urban-fusion", "See how curved seating softens a room with darker accents."),
+        ("sienna-lounge", "Terracotta and low lighting offer another take on a rich palette."),
+    ),
+    "hozon": (
+        ("japandi-spirit", "Pale finishes and integrated storage make space for daily routines."),
+        ("chaseki", "Concealed doors carry the same understated approach into a smaller home."),
+    ),
+    "urban-fusion": (
+        ("vesper", "Dark joinery and warm lighting give the open dining area depth."),
+        ("solenne", "Compare the curved banquettes and two different approaches to soft lighting."),
+    ),
+    "chaseki": (
+        ("solenne", "Soft curves and filtered daylight give both homes their calm."),
+        ("quiet-passage", "Flush joinery disguises a bedroom door and frees up usable space."),
+    ),
+    "oak-and-ember": (
+        ("linen-cove", "A continuous timber console uses concealed lighting to define the living room."),
+        ("tessera", "See how continuous timber joinery connects the dining and living areas."),
+    ),
+    "fu": (
+        ("cadence", "Bicycles and records each get a dedicated place in a shared room."),
+        ("sonata", "A piano alcove gives another home a focal point shaped by everyday interests."),
+    ),
+    "nimbus": (
+        ("solenne", "Rounded seating and warm ceiling light give both living rooms a softer outline."),
+        ("cadence", "A timber screen filters the view towards a built-in bench."),
+    ),
+    "sonata": (
+        ("cadence", "Music has a place in both open layouts, with a piano in one and a record corner in the other."),
+        ("japandi-spirit", "Built-in dining benches keep the route around both tables clear."),
+    ),
+    "rattan": (
+        ("cadence", "Woven details give both dining spaces texture at the scale of a seat."),
+        ("solenne", "Round mirrors, fluted finishes and warm light give the bathrooms a shared vocabulary."),
+    ),
+    "aura": (
+        ("quiet-passage", "See another 48 sqm layout that makes the most of everyday routes and storage."),
+        ("sienna-lounge", "A curved tiled counter anchors another 2-room Flexi flat."),
+    ),
+    "solenne": (
+        ("nimbus", "Curved seating and rounded details carry through both homes."),
+        ("tessera", "Both dining areas use built-in seating and warm pools of light."),
+    ),
+    "vesper": (
+        ("urban-fusion", "Warm lighting and darker finishes bring definition to the shared rooms."),
+        ("cadence", "Both dining tables connect the kitchen and living area."),
+    ),
+    "cadence": (
+        ("fu", "The record nook and bicycle wall show two ways to make hobbies part of the room."),
+        ("nimbus", "Both homes use timber slats to filter views without closing off the space."),
+    ),
+    "tessera": (
+        ("japandi-spirit", "A built-in bench and pale timber give both dining rooms a strong centre."),
+        ("oak-and-ember", "Long runs of timber joinery connect rooms and make space for lit displays."),
+    ),
+    "sienna-lounge": (
+        ("aura", "See a different curved counter in a compact flat with layered lighting."),
+        ("quiet-passage", "Flush panelling helps organise another two-room layout."),
+    ),
+    "linen-cove": (
+        ("oak-and-ember", "Low timber media units give both living rooms a long, illuminated line."),
+        ("solenne", "Rounded joinery and softened window light shape both living spaces."),
+    ),
+    "quiet-passage": (
+        ("aura", "Compare two ways to fit storage and everyday routines into 48 sqm."),
+        ("chaseki", "Concealed doors keep the joinery visually continuous in both compact homes."),
+    ),
+}
+
 # One heading for each pair of project story paragraphs.
 PROJECT_STORY_HEADINGS = {
     "sienna-lounge": ("Terracotta at the bar", "Through the flush panels", "Terracotta after dark"),
