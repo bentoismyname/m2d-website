@@ -319,7 +319,18 @@ ${parts.length ? `<div class="parts">${parts.map(pt => `<span class="part${pt.do
       <span class="chip">${STATUS[s.status]}</span></button>${body}</li>`;
 }
 function tabsHTML() {
-  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ["timeline", "Timeline"], ["checklist", "Checklist"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
+  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ["timeline", "Timeline"], ["checklist", "Site checklist"], ["appliances", "My checklists"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
+}
+function applianceChecklistHTML() {
+  const files = "../assets/portal/downloads/";
+  return `<section class="card form">
+    <h2>CL-02 · Appliances &amp; Fittings</h2>
+    <p>Choose the items you’re buying, then copy or print your list for your M2D designer.</p>
+    <div class="portal-checklist-actions">
+      <a class="btn primary" href="${files}m2d-interactive-appliance-checklist.html" target="_blank" rel="noopener" title="Opens in a new tab">Start checklist</a>
+      <a class="btn" href="${files}m2d-appliances-and-fittings-checklist.pdf" download="m2d-appliances-and-fittings-checklist.pdf">Download fillable PDF</a>
+    </div>
+  </section>`;
 }
 function checklistHTML(p, edit) {
   const items = p.checklist, d = items.filter(x => x.done).length, pct = items.length ? Math.round(d / items.length * 100) : 0;
@@ -403,11 +414,11 @@ async function renderProject(fresh) {
         <div class="fact"><div class="l">Target handover</div><div class="v">${hd ? new Date(hd + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" }) : "To be confirmed"}</div></div>
         <div class="fact"><div class="l">${edit ? "Homeowner" : "Your designer"}</div><div class="v">${esc(edit ? p.clientName : p.designerName || "M2D")}</div></div>
       </div></section>
-    ${tabsHTML()}${tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
+    ${tabsHTML()}${tab === "appliances" ? applianceChecklistHTML() : tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
       const d = l.filter(x => x.status === "done").length;
       return `<section class="phase"><div class="ph-head"><span class="ph-n">${n + 1}</span><h3>${esc(name)}</h3><span class="ph-c">${!l.length ? "Not applicable" : d === l.length ? "Complete" : d + " of " + l.length + " done"}</span></div>
         <ol class="stages">${shown.map(s => stageHTML(s, l.indexOf(s), edit)).join("")}</ol></section>`; }).join("")}
-    ${edit ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
+    ${edit && tab !== "appliances" ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
   loadPhotos();
 }
 async function loadPhotos() { for (const img of app.querySelectorAll("img[data-src]")) { try { img.src = await API.photoUrl(current.id, img.dataset.src); } catch (e) {} } }
