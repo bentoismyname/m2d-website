@@ -205,7 +205,7 @@ let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
 
 function renderWho() {
-  $("#who").innerHTML = me ? `<span class="role">${roleLabel(me.role)}</span><span>${esc(me.name)}</span>${me.role === "admin" && MODE === "staff" ? '<button class="link" id="teamBtn" type="button">Team</button>' : ""}${LIVE ? '<button class="link" id="logout" type="button">Log out</button>' : ""}` : "";
+  $("#who").innerHTML = me ? `<span class="role">${roleLabel(me.role)}</span><span>${esc(me.name)}</span>${me.role === "admin" && MODE === "staff" ? '<button class="link" id="teamBtn" type="button">Team</button><button class="link" id="publishChecklistBtn" type="button">Publish CL-02</button>' : ""}${LIVE ? '<button class="link" id="logout" type="button">Log out</button>' : ""}` : "";
 }
 
 // ---------- login screens ----------
@@ -414,11 +414,22 @@ async function renderProject(fresh) {
         <div class="fact"><div class="l">Target handover</div><div class="v">${hd ? new Date(hd + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" }) : "To be confirmed"}</div></div>
         <div class="fact"><div class="l">${edit ? "Homeowner" : "Your designer"}</div><div class="v">${esc(edit ? p.clientName : p.designerName || "M2D")}</div></div>
       </div></section>
-    ${tabsHTML()}${tab === "appliances" ? applianceChecklistHTML() : tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
+    ${tabsHTML()}${tab === "appliances" ? (edit ? applianceChecklistHTML() : '<div id="clientApplianceChecklist" class="card form" role="status">Checking checklist availability…</div>') : tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
       const d = l.filter(x => x.status === "done").length;
       return `<section class="phase"><div class="ph-head"><span class="ph-n">${n + 1}</span><h3>${esc(name)}</h3><span class="ph-c">${!l.length ? "Not applicable" : d === l.length ? "Complete" : d + " of " + l.length + " done"}</span></div>
         <ol class="stages">${shown.map(s => stageHTML(s, l.indexOf(s), edit)).join("")}</ol></section>`; }).join("")}
     ${edit && tab !== "appliances" ? `<div style="height:8px"></div>${addingStage ? `<form class="card form" id="stageForm"><div class="form-grid"><label class="fld">New stage name<input name="name" required maxlength="120" placeholder="e.g. Curtains & blinds"></label><label class="fld">Portion<select name="phase">${PHASES.map(([id, name]) => `<option value="${id}"${id === "fittings" ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label></div><div class="row-end"><span class="hint">Added to the end of that portion.</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelStage">Cancel</button><button class="btn primary" type="submit">Add stage</button></span></div></form>` : `<button class="add" type="button" id="addStage">+ Add a stage</button>`}` : ""}`}`;
+  const worksheet = $("#clientApplianceChecklist");
+  if (worksheet) {
+    import("./checklist-publication.mjs")
+      .then(({ checklistPublication }) => checklistPublication(LIVE ? API.client : null))
+      .then(published => {
+        if (!worksheet.isConnected) return;
+        if (published) worksheet.outerHTML = applianceChecklistHTML();
+        else worksheet.textContent = "Your M2D team hasn’t published the appliance checklist yet.";
+      })
+      .catch(() => { worksheet.textContent = "Couldn’t check checklist availability. Refresh to try again."; });
+  }
   loadPhotos();
 }
 async function loadPhotos() { for (const img of app.querySelectorAll("img[data-src]")) { try { img.src = await API.photoUrl(current.id, img.dataset.src); } catch (e) {} } }
@@ -435,6 +446,13 @@ async function go() {
     me = await API.me(); renderWho();
     if (!me) return renderLogin();
     if (MODE === "client" && isStaff(me) && LIVE) { app.innerHTML = `<div class="card login"><h1>Staff account</h1><p>You're signed in as M2D staff. The staff page is at <a href="../id/">m2decor.com/id</a>.</p><button class="btn" type="button" id="logout">Log out</button></div>`; return; }
+    if (view.name === "checklistPublication" && me.role === "admin" && MODE === "staff") {
+      app.innerHTML = '<div class="back"><button class="link" type="button" id="backBtn">← All projects</button></div><div id="checklistPublication"></div>';
+      const root = $("#checklistPublication");
+      const { mountChecklistPublication } = await import("./checklist-publication.mjs");
+      if (root.isConnected) await mountChecklistPublication(root, LIVE ? API.client : null);
+      return;
+    }
     if (view.name === "team") return renderTeam();
     if (view.name === "project") await renderProject(); else await renderHome();
   } catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
@@ -476,6 +494,11 @@ document.addEventListener("click", async e => {
     view = { name: "home", id: null }; open.clear(); showNew = false; staffList = []; return go(); }
   if (t.closest("#logout")) { await API.signOut(); me = null; view = { name: "home", id: null }; loginState = { email: "", sent: false, err: "", busy: false }; return go(); }
   if (t.closest("#resend")) { loginState = { email: loginState.email, sent: false, err: "", busy: false }; return renderLogin(); }
+  if (t.closest("#publishChecklistBtn")) {
+    if (unsub) { unsub(); unsub = null; }
+    view = { name: "checklistPublication", id: null };
+    return go();
+  }
   if (t.closest("#teamBtn")) { view = { name: "team" }; return go(); }
   if (t.closest("#addStaff")) { teamState.adding = true; teamState.err = ""; return renderTeam(); }
   if (t.closest("#cancelStaff")) { teamState.adding = false; return renderTeam(); }
