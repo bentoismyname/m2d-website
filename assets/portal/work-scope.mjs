@@ -39,8 +39,8 @@ export const PHASES = [
   ["fittings", "Fittings", [
     core("windows", "Windows", "Measurement", "Installation", "Check operation, locking and seals", "Check drainage and safety hardware"),
     option("grilles", "Window grilles, mesh & restrictors", "Confirm layout and finish", "Check fixings and clearances", "Check operation and access"),
-    core("maindoor", "Main door & gate", "Measurement", "Installation", "Confirm approved specification", "Check clearances, latch and hardware"),
-    core("doors", "Internal doors & door hardware", "Measurement", "Installation", "Check swing, gaps and stops", "Check locks, handles and privacy releases"),
+    core("maindoor", "Main door, frame & gate", "Measurement", "Installation", "Confirm approved door, frame and gate specifications", "Check frame alignment and fixings", "Check clearances, latch and hardware"),
+    core("doors", "Internal doors, door frames & hardware", "Measurement", "Installation", "Check openings and finished floor levels", "Confirm frame materials, finishes and seals", "Check frame plumb, squareness and fixings", "Check swing, gaps and stops", "Check locks, handles and privacy releases"),
     option("locks", "Digital locks & access hardware", "Confirm door, gate and lock compatibility", "Pair credentials and check emergency access", "Test mechanical override and handover"),
     core("carpentry", "Carpentry works", "Measurement", "Confirm shop drawings and finishes", "Review fabrication", "Installation", "Check alignment, hardware and service access", "Confirm appliance ventilation and clearances"),
     option("kitchen-cabinetry", "Kitchen & pantry cabinetry", "Check carcass levels and anchoring", "Check drawer, hinge and pull-out operation", "Confirm sink, bin and appliance clearances", "Check seals at wet zones and service access"),
@@ -49,7 +49,7 @@ export const PHASES = [
     core("stone", "Stone, worktops & splashbacks", "Measurement", "Confirm slab or surface sample and joints", "Installation", "Check cut-outs, edges and support", "Check seals and protect surface"),
     core("glass", "Glass works", "Measurement", "Confirm glass and hardware specifications", "Installation", "Check clearances, seals and operation"),
     option("shower-screens", "Shower screens & bathroom glazing", "Check door swing and clearances", "Check profiles and seals", "Run water check", "Check hardware and handover care"),
-    core("fittings", "Lights, sanitary & appliances", "Confirm approved fittings delivered", "Install and secure fixtures", "Check operation and record defects"),
+    core("fittings", "Lights, sanitaryware & appliance installation", "Confirm approved fittings and appliances delivered", "Install light fittings and test switching", "Install sanitaryware and check for leaks and drainage", "Fit and connect appliances and check operation", "Record installation defects and commissioning results"),
     option("electrical-second-fix", "Switches, sockets & electrical second fix", "Match faceplates and locations to schedule", "Check fixed appliance connections", "Confirm circuit labels and test records", "Check cover plates and finishes"),
     option("lighting", "Lighting, dimmers & LED strips", "Check fittings and colour temperatures", "Check switching groups and dimmer compatibility", "Check accessible drivers", "Test lighting scenes and controls"),
     option("fans", "Ceiling fans & exhaust fans", "Confirm secure mounting and clearances", "Test speed and vibration", "Test switches, remotes and extraction"),
@@ -59,6 +59,7 @@ export const PHASES = [
     option("aircon-install", "Air-conditioning installation & commissioning", "Check mounting and access", "Test cooling and condensate drainage", "Check remotes and controls", "Record commissioning and warranty"),
     option("window-treatments", "Curtains, blinds & tracks", "Confirm measurement and opening clearances", "Install tracks and hardware", "Check travel and stops", "Test motor and remote where fitted"),
     option("smart-home", "Network, AV & smart-home equipment", "Connect devices and label ports", "Test network coverage and controls", "Confirm client account ownership", "Record handover instructions"),
+    option("handrails", "Handrail works", "Confirm locations, materials and finish", "Check set-out, clearances and backing", "Install handrails, brackets and end caps", "Inspect alignment, fixings, rigidity and finish"),
     option("fixtures", "Decorative fixtures, shelves & mirrors", "Confirm set-out and mounting", "Check fixings and load guidance", "Check alignment and finish"),
     option("loose-furniture", "Loose furniture & furnishings", "Check delivery condition and specification", "Assemble and position", "Check access, clearances and damage")
   ]],
