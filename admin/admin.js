@@ -604,6 +604,27 @@ const phead = (title, text, ...actions) => h("div", { class: "phead" }, h("div",
 const crumb = (...parts) => h("div", { class: "crumb" }, parts.map((p, i) => [i ? " / " : "", p.href ? h("a", { href: p.href }, p.t) : p.t]));
 const routes = {};
 
+routes["floor-plan"] = async () => {
+  const c = content();
+  c.replaceChildren(phead("Floor plan clicks", "WhatsApp button clicks by the first page of the visit, for the last 30 days."));
+  const card = h("section", { class: "card" }, h("p", {}, "Loading click data…"));
+  c.append(card);
+  if (store.mode !== "supabase") {
+    card.replaceChildren(h("p", {}, "Sign in to view live click data."));
+    return;
+  }
+  const report = await store.api("floor-plan");
+  const total = report.rows.reduce((sum, row) => sum + row.clicks, 0);
+  card.replaceChildren(
+    h("h2", {}, `${total} ${total === 1 ? "click" : "clicks"}`),
+    h("p", {}, `${fmtDate(report.from)} – ${fmtDate(report.to)} (Singapore time)`),
+    report.rows.length ? h("table", { class: "table" },
+      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Landing page"), h("th", { scope: "col" }, "Clicks"))),
+      h("tbody", {}, report.rows.map(row => h("tr", {}, h("td", {}, row.path), h("td", {}, row.clicks))))) :
+      h("p", {}, "No floor plan clicks recorded in this period.")
+  );
+};
+
 /* ---------- dashboard ---------- */
 routes.dash = async () => {
   const c = content(); c.innerHTML = "";
@@ -1078,7 +1099,7 @@ let current = location.hash;
 async function route() {
   const hash = location.hash || "#/";
   const [, name = "", arg] = hash.match(/^#\/?([^/]*)\/?(.*)$/) || [];
-  const view = { "": "dash", pages: "pages", portfolio: "portfolio", blog: "blog", photos: "photos", settings: "settings" }[name] || "dash";
+  const view = { "": "dash", pages: "pages", portfolio: "portfolio", blog: "blog", photos: "photos", "floor-plan": "floor-plan", settings: "settings" }[name] || "dash";
   const allowed = $(`#sideNav a[data-route="${view}"]`);
   if (allowed && allowed.dataset.role && !allowed.dataset.role.split(" ").includes(store.role)) { location.hash = "#/blog"; return; }
   $$("#sideNav a").forEach(a => a.classList.toggle("is-on", a.dataset.route === view));

@@ -7,6 +7,8 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "build"))
 
+from renovation import FLEXI_PATH, SERVICES
+
 PAGES = {
     "/aboutm2d": "/about.html", "/contactus": "/contact.html", "/projects": "/portfolio.html", "/blog": "/blog.html",
     "/services": "/services.html", "/privacy-policy": "/", "/sitemap": "/", "/menu": "/", "/home": "/",
@@ -44,6 +46,7 @@ def vercel_rules():
         # any other old project address that isn't one of our pages -> the portfolio
         {"source": "/projects/:slug((?!(?:" + ours + ")(?:$|/))[^./]+)", "destination": "/portfolio", "permanent": True},
     ]
+    service_slugs = "|".join((*SERVICES, FLEXI_PATH))
     posts = our_posts()
     if posts:
         rules.append({"source": "/post/:slug(" + "|".join(re.escape(p) for p in posts) + ")", "destination": "/blog/:slug", "permanent": True})
@@ -51,17 +54,18 @@ def vercel_rules():
         {"source": "/post/:slug*", "destination": "/blog", "permanent": True},
         {"source": "/blog/categories/:c*", "destination": "/blog", "permanent": True},
         {"source": "/blog/page/:p*", "destination": "/blog", "permanent": True},
-        {"source": "/services/:s+", "destination": "/services", "permanent": True},
+        {"source": r"/services/:slug((?!(?:" + service_slugs + r")(?:\.html)?/?$).+)", "destination": "/services", "permanent": True},
     ]
     return rules
 
 def netlify_block():
     out = ["# REDIRECTS START (written by build/redirects.py)"]
-    def r(f, t): out.append(f'[[redirects]]\n  from = "{f}"\n  to = "{t}"\n  status = 301\n')
+    def r(f, t, status=301): out.append(f'[[redirects]]\n  from = "{f}"\n  to = "{t}"\n  status = {status}\n')
     for s, d in page_rules(): r(s, d)
     r("/projects/solis-*", "/projects/oak-and-ember")
     for p in our_posts(): r(f"/post/{p}", f"/blog/{p}")
     for f in ("/post/*", "/blog/categories/*", "/blog/page/*"): r(f, "/blog")
+    for slug in (*SERVICES, FLEXI_PATH): r(f"/services/{slug}", f"/services/{slug}.html", 200)
     r("/services/*", "/services")
     r("/projects/*", "/portfolio")   # Netlify only uses this when no real page matches
     out.append("# REDIRECTS END")

@@ -10,11 +10,13 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
 import os, json, re, html, sys, time, datetime, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
+from renovation import BTO_SLUG, FLEXI, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_KITCHEN_GUIDE, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, FLEXI_STORAGE_GUIDE, SERVICES
 from press import PRESS as _PRESS, AWARDS as _AWARDS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
 VER = str(int(time.time()))  # cache-bust css/js on every build
+PUBLIC_ORIGIN = C.SITE["url"].rstrip("/")
 SG_TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).date().isoformat()
 
 # ============================ CONTENT MODEL ============================
@@ -65,7 +67,7 @@ def _default_projects():
 def _default_posts():
     rows = json.load(open(os.path.join(ROOT, "build", "posts.json"), encoding="utf-8"))
     return [dict(slug=p["slug"], title=p["title"], desc=p["desc"], date=p["date"], cover=p.get("cover", ""), body=p["body"],
-                 words=p.get("words"), status="published", cats=[], seo_title="", seo_desc="") for p in rows]
+                 words=p.get("words"), status="published", cats=p.get("cats", []), seo_title="", seo_desc="") for p in rows]
 
 def _words(body):
     return len(re.sub(r"<[^>]+>", " ", body or "").split())
@@ -91,12 +93,29 @@ def load_content():
         for key in ("services.title", "services.lede", "seo.desc.services"):
             if re.search(r"four|\bworkshop\b", d["copy"][key], re.I):
                 d["copy"][key] = C.COPY[key]
+        for key in ("seo.desc.home", "seo.desc.about", "seo.desc.portfolio", "seo.desc.blog", "seo.desc.contact", "seo.desc.services"):
+            if not str(d["copy"][key]).strip() or d["copy"][key] == C.COPY["seo.default_desc"]:
+                d["copy"][key] = C.COPY[key]
+        if re.match(r"^(?:three|four) divisions", d["copy"]["services.title"], re.I):
+            d["copy"]["services.title"] = C.COPY["services.title"]
+        if d["copy"]["about.ph_title"] == "Our design philosophy":
+            d["copy"]["about.ph_title"] = C.COPY["about.ph_title"]
         for story in d["story"]:
             if re.search(r"four divisions|interior design workshop", story.get("title", "") + " " + story.get("text", ""), re.I):
                 story.update(title=C.STORY[-1]["title"], text=C.STORY[-1]["text"])
-        if isinstance(cms.get("projects"), list): projects = cms["projects"]
-        if isinstance(cms.get("posts"), list): posts = cms["posts"]
+        if isinstance(cms.get("projects"), list):
+            cms_projects = cms["projects"]
+            cms_slugs = {_slug(project.get("slug") or project.get("name")) for project in cms_projects}
+            local_projects = ("sienna-lounge", "linen-cove", "quiet-passage")
+            projects = [*cms_projects, *(project for project in projects
+                                        if project["slug"] in local_projects and project["slug"] not in cms_slugs)]
+        if isinstance(cms.get("posts"), list):
+            cms_posts = cms["posts"]
+            cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
+            local_guides = (FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE)
+            posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     # projects: tidy up, drop hidden ones and any without photos
+    tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
     clean = []
     for p in projects:
         imgs = [i if isinstance(i, dict) else dict(src=i, caption="") for i in (p.get("images") or [])]
@@ -105,6 +124,11 @@ def load_content():
         q = dict(p); q["images"] = imgs
         q["slug"] = _slug(p.get("slug") or p.get("name")) or "project"
         for k in ("name", "place", "year", "type", "area", "rooms", "tagline"): q[k] = str(p.get(k) or "")
+        if q["slug"] == "tessera":
+            for key in ("type", "area", "rooms"):
+                q[key] = q[key] or tessera[key]
+            if q["tagline"] in ("", "A grid of timber panels wraps the dining room, where a glass-block counter catches the light and a long bench invites you to stay."):
+                q["tagline"] = tessera["tagline"]
         q["paras"] = [x for x in (p.get("paras") or []) if str(x).strip()] or [q["tagline"] or q["name"]]
         q["credits"] = [c if isinstance(c, dict) else dict(k=c[0], v=c[1]) for c in (p.get("credits") or [])]
         q["layout"] = p.get("layout") if p.get("layout") in LAYOUTS else "editorial"
@@ -190,7 +214,41 @@ ICON_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 GOOGLE_LOGO = '<span class="rv__g"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google</span>'
 STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.3L12 18l-6.6 3.8 1.8-7.3L1.5 9.6 9 9z"/></svg>'
 
-def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class=""):
+def business_json_ld():
+    address = {"@type": "PostalAddress", "streetAddress": SITE["address"], "addressCountry": "SG"}
+    singapore_address = re.fullmatch(r"(.+?),?\s+Singapore\s+(\d{6})", SITE["address"].strip(), re.I | re.S)
+    if singapore_address:
+        address.update(streetAddress=singapore_address[1].rstrip(", "), addressLocality="Singapore",
+                       postalCode=singapore_address[2])
+
+    data = {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "@id": f"{PUBLIC_ORIGIN}/#business",
+        "name": "M2 Decor Pte Ltd",
+        "alternateName": C.SITE["name"],
+        "url": f"{PUBLIC_ORIGIN}/",
+        "logo": f"{PUBLIC_ORIGIN}/assets/img/logo.png",
+        "telephone": f"+{SITE['phone_raw']}",
+        "email": SITE["email"],
+        "address": address,
+        "hasMap": SITE["google_reviews"],
+        "sameAs": [SITE[key] for key in ("instagram", "facebook", "tiktok", "youtube") if SITE.get(key)],
+    }
+    hours = SITE.get("hours", "").split("\n", 1)[0].lower()
+    if re.fullmatch(r"mon\s*[-–—]\s*sat,?\s+10\s*am\s*[-–—]\s*7\s*pm", hours.strip()):
+        data["openingHoursSpecification"] = {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "10:00:00",
+            "closes": "19:00:00",
+        }
+
+    payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
+    return f'<script type="application/ld+json">{payload}</script>'
+
+
+def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path):
     nav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV if h != "contact.html")
     mnav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV)
     hcls = "header header--transparent" if transparent else "header"
@@ -202,6 +260,8 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <script>try{{if(sessionStorage.getItem('m2d-intro')==='1'&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen')}}catch(e){{}}</script>
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc or COPY.get('seo.default_desc', ''))}">
+<link rel="canonical" href="{E(PUBLIC_ORIGIN + path)}">
+{business_json_ld() if path in ("/", "/contact") else ""}
 <link rel="icon" href="{root}assets/img/logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -230,6 +290,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="{root}assets/js/main.js?v={VER}"></script>
+<script src="{root}assets/js/floor-plan-tracking.js?v={VER}"></script>
 {extra_body}
 </body>
 </html>'''
@@ -486,7 +547,7 @@ def home():
 
 {cta(r)}
 '''
-    return shell(COPY.get("seo.title.home", ""), body, r, transparent=True, desc=COPY.get("seo.desc.home", ""))
+    return shell(COPY.get("seo.title.home", ""), body, r, transparent=True, desc=COPY.get("seo.desc.home", ""), path="/")
 
 # ============================ ABOUT ============================
 def about():
@@ -532,7 +593,7 @@ def about():
     <span class="ao__label">{T("about.label")}</span>
     <div class="ao__panel">
       <span class="eyebrow">{T("about.ph_eyebrow")}</span>
-      <h2>{T("about.ph_title")}</h2>
+      <h1>{T("about.ph_title")}</h1>
       <p class="body">{T("about.ph_p1")}</p>
       <p class="body">{T("about.ph_p2")}</p>
       <div class="dots"><i></i><i></i><i></i><i></i></div>
@@ -610,7 +671,7 @@ def about():
 </section>
 {cta(r, "cta.about")}
 '''
-    return shell(COPY.get("seo.title.about", ""), body, r, desc=COPY.get("seo.desc.about", ""))
+    return shell(COPY.get("seo.title.about", ""), body, r, desc=COPY.get("seo.desc.about", ""), path="/about")
 
 # ============================ PORTFOLIO ============================
 def portfolio():
@@ -659,7 +720,7 @@ def portfolio():
   <div class="container"><div class="pfg">{cards}</div></div>
 </section>
 '''
-    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag")
+    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag", path="/portfolio")
 
 def project(idx):
     p = PROJ[idx]; r = "../"
@@ -674,7 +735,23 @@ def project(idx):
     name_date = E(" · ".join(filter(None, (p["name"], p["year"]))))
     meta = f'      <div class="meta">{"<br>".join(filter(None, (place_date, facts)))}</div>' if place_date or facts else ""
     prev = PROJ[(idx - 1) % len(PROJ)]; nxt = PROJ[(idx + 1) % len(PROJ)]
+    tour = FLEXI_PROJECT_VIDEOS.get(p["slug"])
+    video_link = f'<p><a class="link" href="{E(tour)}">Watch {E(p["name"])} on YouTube {ICON_ARROW}</a></p>' if tour else ""
+    flexi_links = ""
+    if p["slug"] in FLEXI["project_notes"]:
+        guide = next((post for post in POSTS if post["slug"] == FLEXI["guide"]), None)
+        guide_link = f'<a class="link" href="{r}blog/{guide["slug"]}.html">Read the 2-room Flexi layout guide {ICON_ARROW}</a>' if guide else ""
+        flexi_links = f'''<nav class="renovation-related" aria-label="2-room Flexi resources">
+  {guide_link}
+  <a class="link" href="{r}services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation {ICON_ARROW}</a>
+</nav>'''
+    resale_link = ""
+    if p["slug"] == "linen-cove":
+        resale_link = f'<p><a class="link" href="{r}services/hdb-resale-renovation.html">Explore HDB resale renovation {ICON_ARROW}</a></p>'
     nav = f'''<section class="container" style="margin-top:clamp(56px,8vw,120px)">
+{video_link}
+{flexi_links}
+{resale_link}
   <div class="proj-nav">
     <a href="{prev["slug"]}.html"><span>Previous</span><b>{E(prev["name"])}</b></a>
     <a href="{nxt["slug"]}.html"><span>Next</span><b>{E(nxt["name"])}</b></a>
@@ -736,7 +813,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-collage")
+        return shell(title, body, r, desc=p["tagline"], body_class="is-collage", path=f'/projects/{p["slug"]}')
 
     if layout == "reveal":
         main_n = g[0]; corners_n = (g[1:5] + g[1:5])[:4]; rest = g[5:] if len(g) > 5 else g[1:]
@@ -760,7 +837,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-reveal")
+        return shell(title, body, r, desc=p["tagline"], body_class="is-reveal", path=f'/projects/{p["slug"]}')
 
     if layout == "horizontal":
         panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{name_date}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div></div>'''
@@ -780,7 +857,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal")
+        return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal", path=f'/projects/{p["slug"]}')
 
     # Editorial pages use the same story rows, with the cover shown only in the hero.
     cover_idx = next((i for i, photo in enumerate(g) if photo["src"] == p["cover"]), None)
@@ -800,11 +877,17 @@ def project(idx):
 {nav}
 {cta(r, "cta.project")}
 '''
-    return shell(title, body, r, desc=p["tagline"])
+    return shell(title, body, r, desc=p["tagline"], path=f'/projects/{p["slug"]}')
 
 # ============================ SERVICES ============================
 def services_page():
     r = ""
+    cards = "".join(f'''<a class="renovation-card" href="services/{slug}.html">
+      <img src="{U(service["image"])}" alt="" loading="lazy">
+      <h3 class="h-md">{E(service["name"])}</h3>
+      <p class="body">{E(service["summary"])}</p>
+      <span class="link" aria-hidden="true">Explore {E(service["name"])} {ICON_ARROW}</span>
+    </a>''' for slug, service in SERVICES.items())
     body = f'''
 <section class="chero">
   <div class="chero__bg"><img src="{P("services.hero", r)}" alt=""></div>
@@ -817,9 +900,101 @@ def services_page():
 <section class="svc-page">
   <div class="svc-grid">{svc_panels(r)}</div>
 </section>
+<section class="section" id="hdb-renovation">
+  <div class="container">
+    <div class="sec-head"><h2 class="h-lg">Renovation by home type</h2></div>
+    <div class="renovation-grid">{cards}</div>
+  </div>
+</section>
 {cta(r, "cta.home")}
 '''
-    return shell(COPY.get("seo.title.services", ""), body, r, desc=COPY.get("seo.desc.services", ""))
+    return shell(COPY.get("seo.title.services", ""), body, r, desc=COPY.get("seo.desc.services", ""), path="/services")
+
+def renovation_page(slug, service):
+    is_flexi = slug == FLEXI_PATH
+    r = "../../" if is_flexi else "../"
+    sections = "".join(f"<h2>{E(title)}</h2><p>{E(text)}</p>" for title, text in service["sections"])
+    projects = {p["slug"]: p for p in PROJ}
+    project_keys = service["projects"]
+    if is_flexi:
+        flexi_projects = (key for key, project in projects.items()
+                          if re.search(r"\b2[\s-]*room\s+flexi\b", project["type"], re.I))
+        project_keys = dict.fromkeys((*project_keys, *flexi_projects))
+    examples = []
+    for key in project_keys:
+        if key not in projects:
+            continue
+        project = projects[key]
+        name = E(" · ".join(filter(None, (project["name"], project["place"]))))
+        note = service.get("project_notes", {}).get(key)
+        detail = f"<p>{E(note)}</p>" if note else ""
+        tour = FLEXI_PROJECT_VIDEOS.get(key) if is_flexi else None
+        video_link = f'<p><a href="{E(tour)}">Watch {E(project["name"])} on YouTube</a></p>' if tour else ""
+        examples.append(f'<li><a href="{r}projects/{key}.html">{name}</a>{detail}{video_link}</li>')
+    project_block = f"<h2>Explore renovation projects</h2><ul>{''.join(examples)}</ul>" if examples else ""
+    guide = next((p for p in POSTS if p["slug"] == service.get("guide")), None)
+    guide_link = f'''<p><a href="{r}blog/{guide["slug"]}.html">{E(guide["title"])}</a></p>''' if guide else ""
+    kitchen_link = ""
+    if is_flexi and any(post["slug"] == FLEXI_KITCHEN_GUIDE for post in POSTS):
+        kitchen_link = f'<p><a href="{r}blog/{FLEXI_KITCHEN_GUIDE}.html">Read our 2-room Flexi kitchen design guide</a></p>'
+    storage_link = ""
+    if is_flexi and any(post["slug"] == FLEXI_STORAGE_GUIDE for post in POSTS):
+        storage_link = f'<p><a href="{r}blog/{FLEXI_STORAGE_GUIDE}.html">Read our 2-room Flexi storage ideas</a></p>'
+    checklist_link = ""
+    if is_flexi and any(post["slug"] == FLEXI_KEY_COLLECTION_GUIDE for post in POSTS):
+        checklist_link = f'<p><a href="{r}blog/{FLEXI_KEY_COLLECTION_GUIDE}.html">Read our 2-room Flexi key collection checklist</a></p>'
+    parent_link = f"services/{BTO_SLUG}.html" if is_flexi else "services.html#hdb-renovation"
+    parent_label = "BTO renovation" if is_flexi else "Services / Renovation by home type"
+    flexi_link = ""
+    if slug == BTO_SLUG:
+        flexi_link = f'''<h2>2-room Flexi BTO</h2>
+      <p>Plan a compact kitchen, storage and a flexible living area around your floor plan.</p>
+      <p><a href="{r}services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation</a></p>'''
+    related_services = "".join(
+        f'<a class="link" href="{r}services/{key}.html">{E(item["name"])} {ICON_ARROW}</a>'
+        for key, item in SERVICES.items() if key != slug and (not is_flexi or key == BTO_SLUG)
+    )
+    floor_plan_link = ""
+    featured_example = ""
+    if is_flexi:
+        floor_plan_link = f'''<div><a class="btn btn--orange" href="https://wa.me/{SITE["phone_raw"]}" data-floor-plan-whatsapp>Share your floor plan {ICON_ARROW}</a></div>'''
+        if "sienna-lounge" in projects:
+            featured_example = f'''<h2>Sienna Lounge, a 490 sq ft Flexi flat</h2>
+      <p>At <a href="{r}projects/sienna-lounge.html">Sienna Lounge</a>, we placed a curved tiled counter beside the sofa. It gives the homeowner a dining spot without taking up space with a separate table.</p>'''
+    body = f'''
+<section class="chero renovation-detail">
+  <div class="chero__bg"><img src="{U(service["image"], r)}" alt=""></div>
+  <div class="container chero__in">
+    <a class="eyebrow" href="{r}{parent_link}">{parent_label}</a>
+    <h1 class="display">{E(service["heading"])}</h1>
+    <p class="lede">{E(service["intro"])}</p>
+{floor_plan_link}
+  </div>
+</section>
+<section class="section renovation-detail">
+  <div class="container article">
+    <div class="article__body">
+      {flexi_link}
+      {featured_example}
+      {sections}
+      <h2>Planning your renovation</h2>
+      <p>{E(service["planning"])}</p>
+      {guide_link}
+      {kitchen_link}
+      {storage_link}
+      {checklist_link}
+      {project_block}
+    </div>
+    <div class="article__foot">
+      <nav class="renovation-related" aria-label="Other renovation services">{related_services}</nav>
+      <a class="link" href="{r}contact.html">Discuss your renovation {ICON_ARROW}</a>
+    </div>
+  </div>
+</section>
+'''
+    return shell(f'{service["heading"]} Singapore · M2 Decor', body, r,
+                 desc=service["description"], path=f"/services/{slug}")
+
 
 # ============================ BLOG ============================
 def blog():
@@ -843,7 +1018,7 @@ def blog():
 </section>
 {cta(r, "cta.blog")}
 '''
-    return shell(COPY.get("seo.title.blog", ""), body, r, desc=COPY.get("seo.desc.blog", ""))
+    return shell(COPY.get("seo.title.blog", ""), body, r, desc=COPY.get("seo.desc.blog", ""), path="/blog")
 
 def post_page(p):
     r = "../"
@@ -852,8 +1027,16 @@ def post_page(p):
     body_html = re.sub(r'<p>\s*Updated:[^<]*</p>', '', body_html)
     body_html = re.sub(r'^(\s*<p>[^<]{0,60}min read[^<]*</p>)', '', body_html)
     body_html = body_html.replace('src="/assets/', f'src="{r}assets/').replace('href="/', f'href="{r}')
+    if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_KITCHEN_GUIDE for post in POSTS):
+        body_html += f'<p>Planning the kitchen? See our <a href="{r}blog/{FLEXI_KITCHEN_GUIDE}.html">2-room Flexi kitchen design ideas</a> for appliance clearances, worktop space and cabinets.</p>'
+    if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_STORAGE_GUIDE for post in POSTS):
+        body_html += f'<p>Planning built-ins? See our <a href="{r}blog/{FLEXI_STORAGE_GUIDE}.html">2-room Flexi storage ideas</a> for entrance cabinets, wardrobes and clear walkways.</p>'
+    if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_KEY_COLLECTION_GUIDE for post in POSTS):
+        body_html += f'<p>Getting your keys soon? Use our <a href="{r}blog/{FLEXI_KEY_COLLECTION_GUIDE}.html">2-room Flexi key collection checklist</a> to prepare for handover and your first renovation meeting.</p>'
     related = [x for x in POSTS if x["slug"] != p["slug"] and set(cats_for(x)) & set(cats_for(p))][:3] or [x for x in POSTS if x["slug"] != p["slug"]][:3]
     rel = "".join(post_card(x, r) for x in related)
+    service_link = next((f'''<p>Planning your own project? Explore our <a href="{r}services/{slug}.html">{E(service["name"])} service</a>.</p>'''
+                         for slug, service in SERVICES.items() if service["guide"] == p["slug"]), "")
     body = f'''
 <article class="page-hero" style="padding-bottom:0">
   <div class="container article">
@@ -861,14 +1044,14 @@ def post_page(p):
     <h1 class="h-xl" style="margin-top:18px;text-transform:none;letter-spacing:0;font-size:clamp(30px,4.2vw,58px)">{E(p["title"])}</h1>
     <div class="article__meta"><span>{fmt_date(p["date"])}</span><span>{read_time(p)}</span><span>M2D Journal</span></div>
     <div class="article__hero" data-clip><img src="{U(cover_of(p), r)}" alt=""></div>
-    <div class="article__body">{body_html}</div>
+    <div class="article__body">{body_html}{service_link}</div>
     <div class="article__foot"><a class="link" href="{r}blog.html">{ICON_L} Back to journal</a><a class="link" href="{r}contact.html">Talk to us {ICON_ARROW}</a></div>
   </div>
 </article>
 <section class="section"><div class="container"><div class="sec-head"><span class="eyebrow">Keep reading</span></div><div class="posts">{rel}</div></div></section>
 {cta(r)}
 '''
-    return shell(p.get("seo_title") or f'{p["title"]} · M2D Journal', body, r, desc=p.get("seo_desc") or p["desc"])
+    return shell(p.get("seo_title") or f'{p["title"]} · M2D Journal', body, r, desc=p.get("seo_desc") or p["desc"], path=f'/blog/{p["slug"]}')
 
 # ============================ CONTACT ============================
 def contact():
@@ -908,7 +1091,7 @@ def contact():
 </section>
 <div class="map"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=M2%20Decor%20Pte%20Ltd&ll=1.454737,103.7983522&z=17&hl=en&output=embed" title="M2 Decor Pte Ltd on Google Maps"></iframe></div>
 '''
-    return shell(COPY.get("seo.title.contact", ""), body, r, desc=COPY.get("seo.desc.contact", ""), body_class="is-contact")
+    return shell(COPY.get("seo.title.contact", ""), body, r, desc=COPY.get("seo.desc.contact", ""), body_class="is-contact", path="/contact")
 
 # ============================ WRITE ============================
 def w(path, s):
@@ -928,12 +1111,16 @@ def site_assets():
 
 def write_sitemap():
     """sitemap.xml + robots.txt so Google finds every page on the live address."""
-    base = (D["site"].get("url") or "https://m2decor.com").rstrip("/")
+    base = PUBLIC_ORIGIN
     today = SG_TODAY
     urls = [("/", today, "1.0"), ("/about", today, "0.8"), ("/services", today, "0.9"), ("/portfolio", today, "0.9"), ("/blog", today, "0.8"), ("/contact", today, "0.7")]
+    urls += [(f"/services/{slug}", "", "0.9") for slug in (*SERVICES, FLEXI_PATH)]
     urls += [(f"/projects/{p['slug']}", today, "0.8") for p in PROJ]
     urls += [(f"/blog/{p['slug']}", str(p.get("date") or today)[:10], "0.6") for p in POSTS]
-    xml = "".join(f"<url><loc>{base}{u}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>" for u, d, pr in urls)
+    xml = "".join(
+        f"<url><loc>{base}{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + f"<priority>{pr}</priority></url>"
+        for u, d, pr in urls
+    )
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml}</urlset>\n')
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /id/\nDisallow: /my/\n\nSitemap: {base}/sitemap.xml\n")
     print(f"wrote sitemap.xml ({len(urls)} pages) + robots.txt")
@@ -956,6 +1143,8 @@ def prune(folder, keep):
 
 if __name__ == "__main__":
     w("index.html", home()); w("about.html", about()); w("portfolio.html", portfolio()); w("blog.html", blog()); w("contact.html", contact()); w("services.html", services_page())
+    for slug, service in SERVICES.items(): w(f"services/{slug}.html", renovation_page(slug, service))
+    w(f"services/{FLEXI_PATH}.html", renovation_page(FLEXI_PATH, FLEXI))
     for i in range(len(PROJ)): w(f"projects/{PROJ[i]['slug']}.html", project(i))
     for p in POSTS: w(f"blog/{p['slug']}.html", post_page(p))
     prune("projects", {f"{p['slug']}.html" for p in PROJ}); prune("blog", {f"{p['slug']}.html" for p in POSTS})

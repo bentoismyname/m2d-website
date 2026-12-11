@@ -116,6 +116,11 @@
   status = 301
 
 [[redirects]]
+  from = "/post/2-room-flexi-interior-design-ideas"
+  to = "/blog/2-room-flexi-interior-design-ideas"
+  status = 301
+
+[[redirects]]
   from = "/post/5-room-bto-interior-design-ideas-that-balance-space-style-and-function"
   to = "/blog/5-room-bto-interior-design-ideas-that-balance-space-style-and-function"
   status = 301
@@ -229,6 +234,31 @@
   from = "/blog/page/*"
   to = "/blog"
   status = 301
+
+[[redirects]]
+  from = "/services/bto-interior-design"
+  to = "/services/bto-interior-design.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/hdb-resale-renovation"
+  to = "/services/hdb-resale-renovation.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/condo-interior-design"
+  to = "/services/condo-interior-design.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/landed-interior-design"
+  to = "/services/landed-interior-design.html"
+  status = 200
+
+[[redirects]]
+  from = "/services/bto-interior-design/2-room-flexi-renovation"
+  to = "/services/bto-interior-design/2-room-flexi-renovation.html"
+  status = 200
 
 [[redirects]]
   from = "/services/*"

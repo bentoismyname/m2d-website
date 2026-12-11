@@ -244,9 +244,9 @@ PROJECTS = [
              "The bathrooms give two readings of the same attention to light. Deep blue above the speckled surface produces a stronger contrast beside the coffee nook. At the long vanity, the blinds cast narrow bands of daylight across the fronts, bringing interest to an otherwise simple run.",
          ],
          gallery=["01","02","03","04","05","06","07","08","09","10","11","12"]),
-    dict(slug="tessera", name="Tessera", place="", year="", type="", area="", rooms="",
+    dict(slug="tessera", name="Tessera", place="", year="", type="Residential · Dual-key 2+1 condo", area="1,660 sqft", rooms="Converted to 3 bedrooms",
          folder="tessera", cover="assets/img/tessera/10.jpg", portrait="assets/img/tessera/01.jpg",
-         tagline="A grid of timber panels wraps the dining room, where a glass-block counter catches the light and a long bench invites you to stay.",
+         tagline="A 1,660 sq ft dual-key 2+1 condo converted into a three-bedroom home, with timber panelling and a glass-block dining counter.",
          credits=[],
          paras=[
              "The dining room sets the rhythm at Tessera. Thin dark lines divide the timber panelling into rectangles, then follow its gentle turn at the corner. A long table and an upholstered bench sit over grey patterned flooring that traces the dining area. Along one edge, the counter spans a panel of textured glass blocks, a detail that feels lighter than the timber around it.",
@@ -257,6 +257,47 @@ PROJECTS = [
              "The joinery has several scales of lighting. The open shelf holds a small pool of light, the strip below the television stretches farther, and the round wall fixture gives the dining end a single point of focus. Each makes a different texture easier to read.",
          ],
          gallery=["10","01","07","13","05","04","06","09","11","03","02","08","12"]),
+    dict(slug="sienna-lounge", name="Sienna Lounge", place="", year="",
+         type="Residential · 2-Room Flexi HDB", area="490 sqft", rooms="2-Room Flexi",
+         folder="sienna-lounge", cover="assets/img/sienna-lounge/sienna-lounge-01.jpg",
+         portrait="assets/img/sienna-lounge/sienna-lounge-04.jpg",
+         tagline="A terracotta wall and curved tiled counter bring the warmth of a lounge to this 490 sq ft 2-room Flexi flat.",
+         credits=[],
+         paras=[
+             "In the living room, a terracotta wall runs behind a grey sofa and a small side table. Daylight comes in through the dark blinds, while a floor lamp and a strip of light along the ceiling give the wall a softer glow in the evening.",
+             "The bar counter sits beside the lounge. Narrow terracotta tiles follow the front and turn beneath the pale worktop. A cane-backed stool tucks along one side, and a narrow glazed cabinet puts bottles and glassware within reach.",
+             "Pale herringbone flooring leads past a wall of flush grey panels. The fine dark seams carry across the door and surrounding panels. Beside the bathroom entrance, reeded panelling gives the wall a different texture without changing the palette.",
+             "In the kitchen, a line of dark base cabinets runs alongside the washer. Lighting below the cabinetry follows the floor, while the pale wall and worktop keep the narrow space bright.",
+             "Terracotta returns beside the bed, where a small globe sconce lights the bedside table. Sheer curtains filter daylight from the other side of the room. In the bathroom, the same colour appears as a narrow band of tile beside the shower and under the mirrored cabinet.",
+         ],
+         gallery=[f"sienna-lounge-{i:02d}" for i in range(1, 19)]),
+    dict(slug="linen-cove", name="Linen Cove", place="Edgefield Plains", year="",
+         type="Residential · HDB Executive Apartment", area="1,370 sqft", rooms="",
+         folder="linen-cove", cover="assets/img/linen-cove/linen-cove-01.jpg",
+         portrait="assets/img/linen-cove/linen-cove-07.jpg",
+         tagline="Sheer curtains, pale timber and rounded joinery bring a softer edge to this 1,370 sq ft HDB Executive Apartment on Edgefield Plains.",
+         credits=[],
+         paras=[
+             "In the living room, a long beige sofa faces a wall-mounted TV and a low timber console. The curved end of the console repeats the rounded shape of the coffee table. Light from below the console brings out the timber ribs and keeps the floor visually open.",
+             "From the entrance, a tall cabinet turns a rounded corner into the dining area. A recessed counter gives the coffee machine a place of its own, with storage above and below. Three pendants over the table give the dining area a separate pool of light.",
+             "Sheer curtains soften the daylight across the full width of the living room window. A floor lamp beside the sofa and small lights on the table and console let the room shift to lower light in the evening.",
+             "In the kitchen, pale timber fronts sit below a clear stretch of worktop and light upper cabinets. The washer and dryer have a place at the end of the run, keeping the cooktop and preparation area together.",
+             "The bathroom repeats the timber detailing in the cabinet fronts and vanity. A lit niche keeps small items close at hand, while a clear shower screen lets the wall and floor finishes remain visible across the room.",
+         ],
+         gallery=[f"linen-cove-{i:02d}" for i in range(1, 18)]),
+    dict(slug="quiet-passage", name="Quiet Passage", place="156 Bishan Street 11", year="",
+         type="Residential · 2-Room HDB BTO", area="48 sqm", rooms="2-Room",
+         folder="quiet-passage", cover="assets/img/quiet-passage/quiet-passage-01.jpg",
+         portrait="assets/img/quiet-passage/quiet-passage-06.jpg",
+         tagline="A hidden bedroom door and a wardrobe in the living area make space for the homeowner’s daily routine in this 48 sqm 2-room BTO flat at 156 Bishan Street 11.",
+         credits=[],
+         paras=[
+             "In this Bishan flat, the wardrobe sits in the living area. One of the flush panels conceals the door to the bedroom. Moving clothes storage out of the bedroom brings it closer to the bathroom and leaves the sleeping area with less to fit around.",
+             "A dining table sits along the path to the window, with the TV on a wall of pale panels. The timber-look floor carries through the open area. A strip of light at the ceiling follows the long wall and picks out the panel joints.",
+             "A curved change in floor finish marks the edge of the kitchen. Pale timber cabinets wrap around the worktop, and lighting under the upper cabinets keeps the hob and preparation area visible.",
+             "In the bedroom passage, the cabinet faces continue towards a narrow window. The walkthrough shows how the wardrobe door works and how the layout connects the places the homeowner uses on arriving home.",
+         ],
+         gallery=[f"quiet-passage-{i:02d}" for i in range(1, 10)]),
 ]
 
 VIDEOS = [
@@ -454,6 +495,8 @@ PROJECT_LAYOUT = {   # "collage": write-up beside photo mosaics that fly in from
     "chaseki": "collage", "hozon": "collage", "nimbus": "collage", "oak-and-ember": "collage", "rattan": "collage",
 }
 # background tone for the reveal card page (one per project; falls back to warm sand)
+PROJECT_LAYOUT.update({"sienna-lounge": "collage", "linen-cove": "collage", "quiet-passage": "collage"})
+
 PROJECT_TONE = {}  # all project pages stay white
 # optional short captions per photo number, e.g. {"hozon": {"01": "Dining · built-in bench"}}
 PROJECT_CAPTIONS = {}
@@ -474,10 +517,14 @@ COPY = {
     "seo.title.portfolio": "Portfolio · M2D Interior Design & Consultancy",
     "seo.title.blog": "Blog · M2D Interior Design & Consultancy",
     "seo.title.contact": "Contact us · M2D Interior Design & Consultancy",
-    "seo.desc.home": "", "seo.desc.about": "", "seo.desc.portfolio": "", "seo.desc.blog": "", "seo.desc.contact": "",
+    "seo.desc.home": "M2 Decor designs and renovates HDB, BTO, condo and landed homes in Singapore, with one design and build team and an in-house carpentry workshop.",
+    "seo.desc.about": "Meet the M2 Decor team and learn how our Singapore interior designers, renovation crew and carpenters work together from first consultation to handover.",
+    "seo.desc.portfolio": "Explore completed HDB, condo and landed renovation projects by M2 Decor, with photos and ideas for layouts, finishes and custom carpentry.",
+    "seo.desc.blog": "Read M2 Decor’s renovation journal for practical advice on BTO and resale HDB planning, small condo layouts, lighting and storage in Singapore.",
+    "seo.desc.contact": "Book a renovation consultation with M2 Decor in Singapore. Share your floor plan or contact our Woodlands studio by WhatsApp, phone or email.",
     "seo.title.services": "Services · M2D Interior Design, Renovation & Carpentry Singapore",
-    "seo.desc.services": "Interior design and consultancy, renovation with in-house carpentry, and handyman repairs. Three M2D divisions under one roof in Singapore.",
-    "services.eyebrow": "Services", "services.title": "Three divisions,\none roof",
+    "seo.desc.services": "Explore M2 Decor’s Singapore interior design, renovation and carpentry services, including dedicated renovation options for BTO and resale HDB flats.",
+    "services.eyebrow": "Services", "services.title": "Interior Design,\nRenovation & Carpentry",
     "services.lede": "Design, renovation and carpentry by our own crew, plus a handyman team that stays after the handover.",
     "nav.enquire": "Contact us",
     "footer.text": "Interior design and turnkey renovation for Singapore homes, with our own carpentry workshop since 2001. CaseTrust accredited · HDB & BCA licensed.",
@@ -513,7 +560,7 @@ COPY = {
     # about
     "about.hero_alt": "Fú, 27 West Coast",
     "about.corner_tl": "About\nus", "about.corner_br": "Changing lives,\nchanging homes.", "about.label": "About us",
-    "about.ph_eyebrow": "About us", "about.ph_title": "Our design philosophy",
+    "about.ph_eyebrow": "About us", "about.ph_title": "About M2 Decor",
     "about.ph_p1": "M2 Decor Pte Ltd was established as a one-stop, streamlined interior design and renovation company in Singapore. Since 2015 we have ventured into residential design and renovation, value-adding homeowners with our intricate craft. Today we are a trusted firm with over 200 satisfied residential clients.",
     "about.ph_p2": "We pride ourselves as doctors for interior spaces: you share your pain points, lifestyle, wants and needs, and we advise and operate the home based on what you have shared. What sets us apart is our fusion of creativity and functionality, with a foundation deeply rooted in craftsmanship.",
     "about.ph_cap": "Spaces we\ncall ours",
