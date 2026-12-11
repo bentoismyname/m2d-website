@@ -744,9 +744,13 @@ def project(idx):
   {guide_link}
   <a class="link" href="{r}services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation {ICON_ARROW}</a>
 </nav>'''
+    resale_link = ""
+    if p["slug"] == "linen-cove":
+        resale_link = f'<p><a class="link" href="{r}services/hdb-resale-renovation.html">Explore HDB resale renovation {ICON_ARROW}</a></p>'
     nav = f'''<section class="container" style="margin-top:clamp(56px,8vw,120px)">
 {video_link}
 {flexi_links}
+{resale_link}
   <div class="proj-nav">
     <a href="{prev["slug"]}.html"><span>Previous</span><b>{E(prev["name"])}</b></a>
     <a href="{nxt["slug"]}.html"><span>Next</span><b>{E(nxt["name"])}</b></a>
