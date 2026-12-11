@@ -10,7 +10,7 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
 import os, json, re, html, sys, time, datetime, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
-from renovation import BTO_SLUG, FLEXI, FLEXI_KITCHEN_GUIDE, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, SERVICES
+from renovation import BTO_SLUG, FLEXI, FLEXI_KITCHEN_GUIDE, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, FLEXI_STORAGE_GUIDE, SERVICES
 from press import PRESS as _PRESS, AWARDS as _AWARDS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -112,7 +112,7 @@ def load_content():
         if isinstance(cms.get("posts"), list):
             cms_posts = cms["posts"]
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
-            local_guides = (FLEXI["guide"], FLEXI_KITCHEN_GUIDE)
+            local_guides = (FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE)
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
@@ -936,6 +936,9 @@ def renovation_page(slug, service):
     kitchen_link = ""
     if is_flexi and any(post["slug"] == FLEXI_KITCHEN_GUIDE for post in POSTS):
         kitchen_link = f'<p><a href="{r}blog/{FLEXI_KITCHEN_GUIDE}.html">Read our 2-room Flexi kitchen design guide</a></p>'
+    storage_link = ""
+    if is_flexi and any(post["slug"] == FLEXI_STORAGE_GUIDE for post in POSTS):
+        storage_link = f'<p><a href="{r}blog/{FLEXI_STORAGE_GUIDE}.html">Read our 2-room Flexi storage ideas</a></p>'
     parent_link = f"services/{BTO_SLUG}.html" if is_flexi else "services.html#hdb-renovation"
     parent_label = "BTO renovation" if is_flexi else "Services / Renovation by home type"
     flexi_link = ""
@@ -974,6 +977,7 @@ def renovation_page(slug, service):
       <p>{E(service["planning"])}</p>
       {guide_link}
       {kitchen_link}
+      {storage_link}
       {project_block}
     </div>
     <div class="article__foot">
@@ -1020,6 +1024,8 @@ def post_page(p):
     body_html = body_html.replace('src="/assets/', f'src="{r}assets/').replace('href="/', f'href="{r}')
     if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_KITCHEN_GUIDE for post in POSTS):
         body_html += f'<p>Planning the kitchen? See our <a href="{r}blog/{FLEXI_KITCHEN_GUIDE}.html">2-room Flexi kitchen design ideas</a> for appliance clearances, worktop space and cabinets.</p>'
+    if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_STORAGE_GUIDE for post in POSTS):
+        body_html += f'<p>Planning built-ins? See our <a href="{r}blog/{FLEXI_STORAGE_GUIDE}.html">2-room Flexi storage ideas</a> for entrance cabinets, wardrobes and clear walkways.</p>'
     related = [x for x in POSTS if x["slug"] != p["slug"] and set(cats_for(x)) & set(cats_for(p))][:3] or [x for x in POSTS if x["slug"] != p["slug"]][:3]
     rel = "".join(post_card(x, r) for x in related)
     service_link = next((f'''<p>Planning your own project? Explore our <a href="{r}services/{slug}.html">{E(service["name"])} service</a>.</p>'''

@@ -4,6 +4,7 @@ BTO_SLUG = "bto-interior-design"
 FLEXI_SLUG = "2-room-flexi-renovation"
 FLEXI_PATH = f"{BTO_SLUG}/{FLEXI_SLUG}"
 FLEXI_KITCHEN_GUIDE = "2-room-flexi-kitchen-design"
+FLEXI_STORAGE_GUIDE = "2-room-flexi-storage-ideas"
 
 FLEXI_PROJECT_VIDEOS = {
     "hotel-at-home": "https://www.youtube.com/watch?v=qZxBEMZ4Q_k",
