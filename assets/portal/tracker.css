@@ -1,0 +1,57 @@
+/* M2D renovation portal: the "All projects" tracker table (assets/portal/tracker.mjs).
+   Self-contained so the same table works on the staff page (/id) and inside the website admin (/admin):
+   it takes the host page's colours when they exist and falls back to M2D's own. */
+.trk-root {
+  --t-card: var(--card, var(--panel, #fff)); --t-soft: var(--soft, #f1ebe4); --t-line: var(--line, #e7ded4); --t-bg: var(--bg, #f6f3ef);
+  --t-ink: var(--ink, #1f1813); --t-mute: var(--ink-3, var(--muted, #94877b));
+  --t-accent: var(--orange, #e37f32); --t-accent-ink: var(--orange-ink, #a3521a);
+  --t-ok: var(--ok, #2f7d4f); --t-warn: var(--warn, var(--err, #b3422d));
+  --t-shadow: var(--shadow, 0 1px 2px rgba(60,40,20,.06), 0 4px 14px rgba(60,40,20,.05));
+  color: var(--t-ink);
+}
+.trk-fld { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--t-mute); text-transform: uppercase; }
+.trk-fld input, .trk-fld select { width: 100%; min-width: 0; height: 40px; border: 1.5px solid var(--t-line); background: var(--t-card); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600; color: var(--t-ink); letter-spacing: 0; text-transform: none; }
+.trk-fld input:focus, .trk-fld select:focus { outline: none; border-color: var(--t-accent); }
+.trk-btn { height: 40px; border: 0; border-radius: 999px; padding: 0 18px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--t-card); color: var(--t-ink); box-shadow: var(--t-shadow); }
+.trk-btn:disabled { opacity: .5; cursor: default; }
+.trk-bar { height: 8px; border-radius: 4px; background: var(--t-soft); overflow: hidden; }
+.trk-bar i { display: block; height: 100%; background: var(--t-accent); border-radius: 4px; }
+.trk-hint { margin: 0; font-size: 12px; color: var(--t-mute); font-weight: 600; }
+.trk-link { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--t-accent-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.trk-root { display: grid; gap: 14px; }
+.trk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.trk-stat { text-align: left; border: 1.5px solid transparent; background: var(--t-card); box-shadow: var(--t-shadow); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
+.trk-stat b { font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.trk-stat span { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t-mute); }
+.trk-stat.on { border-color: var(--t-accent); }
+.trk-stat.late b { color: var(--t-warn); }
+.trk-tools { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.trk-tools .trk-fld { flex: 1 1 150px; }
+.trk-tools .trk-fld:first-child { flex: 2 1 240px; }
+.trk-tools .trk-btn { flex: none; }
+.trk-wrap { overflow-x: auto; background: var(--t-card); border-radius: 16px; box-shadow: var(--t-shadow); }
+.trk { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.trk th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t-mute); padding: 12px 12px 10px; border-bottom: 1.5px solid var(--t-line); white-space: nowrap; position: sticky; top: 0; background: var(--t-card); }
+.trk td { padding: 12px; border-bottom: 1px solid var(--t-line); vertical-align: top; font-weight: 600; }
+.trk tr:last-child td { border-bottom: 0; }
+.trk tbody tr:hover { background: var(--t-bg); }
+.trk small { display: block; font-size: 12px; font-weight: 600; color: var(--t-mute); margin-top: 2px; overflow-wrap: anywhere; }
+.trk-open { border: 0; background: none; padding: 0; font-weight: 800; font-size: 14.5px; color: var(--t-ink); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--t-accent); text-underline-offset: 3px; }
+.trk-open:hover { color: var(--t-accent-ink); }
+.trk-prog { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+.trk-prog .trk-bar { flex: 1; }
+.trk-prog b { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 36px; text-align: right; }
+.trk select { max-width: 150px; border: 1.5px solid var(--t-line); background: var(--t-bg); border-radius: 8px; padding: 5px 6px; font-weight: 700; font-size: 13px; }
+.trk-ok { color: var(--t-ok); } .trk-late { color: var(--t-warn); } .trk-warm { color: var(--t-accent-ink); } .trk-mute { color: var(--t-mute); }
+.trk-none { text-align: center; color: var(--t-mute); padding: 28px 12px; }
+.trk .trk-link { display: block; margin-top: 4px; }
+@media (max-width: 760px) {
+  .trk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .trk, .trk tbody, .trk tr, .trk td { display: block; }
+  .trk tr { padding: 12px 14px; border-bottom: 1.5px solid var(--t-line); }
+  .trk td { border: 0; padding: 4px 0; display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 8px; }
+  .trk td::before { content: attr(data-l); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--t-mute); padding-top: 2px; }
+  .trk td > * { grid-column: 2; }
+  .trk td.trk-none { display: block; }
+  .trk td.trk-none::before { content: none; }
+}

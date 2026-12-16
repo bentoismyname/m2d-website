@@ -277,3 +277,64 @@ span.part.ok i { background: var(--ok); border-color: var(--ok); color: #fff; }
 .scope-choice { display: flex; align-items: start; gap: 8px; font-size: 13px; font-weight: 700; }
 .scope-choice input { flex: 0 0 auto; margin: 2px 0 0; }
 .scope-entry p { margin: 4px 0 0 22px; font-size: 11px; line-height: 1.45; }
+
+/* ---------- handover form (handover.mjs) ---------- */
+.chip.ok { background: var(--ok-tint); color: var(--ok); }
+.chip.warm { background: var(--tint); color: var(--orange-ink); }
+a.link { display: inline-block; }
+.ho { padding: clamp(16px, 4vw, 28px); margin-top: 14px; display: grid; gap: 16px; }
+.ho h2 { margin: 0 0 4px; font-size: 20px; }
+.ho h3 { margin: 0; font-size: 15px; }
+.ho-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ho-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ho-date { border: 1.5px solid var(--line); background: var(--card); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 14px; max-width: 100%; }
+.ho-group { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ho-group-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ho-group-top .link { margin-left: auto; }
+.ho .ck-item { grid-template-columns: 26px minmax(0, 1fr); }
+.ho .ck-item small { display: none; }
+.ho-defects { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ho-defect { display: grid; grid-template-columns: 24px minmax(0, 2.2fr) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; background: var(--soft); border-radius: 12px; padding: 8px 10px; }
+.ho-defect.view { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.ho-defect.done { background: var(--ok-tint); }
+.ho-defect .n { font-weight: 800; color: var(--ink-3); font-size: 12.5px; text-align: center; }
+.ho-defect input:not([type=checkbox]) { min-width: 0; width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 8px; padding: 8px 10px; font-weight: 600; font-size: 14px; }
+.ho-defect input:not([type=checkbox]):focus { outline: none; border-color: var(--orange); }
+.ho-defect .tx { font-weight: 600; overflow-wrap: anywhere; }
+.ho-defect .tx small { display: block; color: var(--ink-3); font-weight: 600; font-size: 12px; }
+@media (max-width: 640px) { .ho-defect { grid-template-columns: 24px minmax(0, 1fr) auto; } .ho-defect input[data-f="text"] { grid-column: 2 / -1; } .ho-defect input[data-f="by"] { grid-column: 2; } }
+.ho-ready { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 13.5px; background: var(--tint); color: var(--orange-ink); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.ho-sigs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.ho-sig { margin: 0; display: grid; gap: 10px; align-content: start; background: var(--soft); border-radius: 14px; padding: 14px; }
+.ho-sig.done { background: var(--ok-tint); }
+.ho-sig-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ho-ink { position: relative; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+.ho-ink img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 5; object-fit: contain; }
+.ho-ink canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 5; touch-action: none; cursor: crosshair; }
+.ho-ink.pad { border-style: dashed; border-color: var(--ink-3); }
+.ho-ink-hint { position: absolute; left: 12px; bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #b9ada2; pointer-events: none; }
+.ho-ink.used .ho-ink-hint { display: none; }
+.ho-name { font-weight: 800; font-size: 15px; }
+.ho-print { display: none; }
+
+/* ---------- staff home: wide layout for the tracker table (its own styles are in tracker.css) ---------- */
+.col.wide { max-width: 1320px; }
+.homeview { flex: none; }
+.homeview button { padding: 7px 12px; }
+
+/* ---------- printing the handover record ---------- */
+@media print {
+  body.print-handover { background: #fff; color: #000; }
+  body.print-handover header, body.print-handover .demo, body.print-handover .toast, body.print-handover .no-print,
+  body.print-handover #app > :not(#handoverForm) { display: none !important; }
+  body.print-handover .ho { box-shadow: none; padding: 0; margin: 0; gap: 10px; }
+  body.print-handover .ho-print { display: flex; gap: 16px; align-items: center; border-bottom: 2px solid #e37f32; padding-bottom: 10px; }
+  body.print-handover .ho-print img { height: 30px; width: auto; }
+  body.print-handover .ho-print div { display: grid; font-size: 12px; }
+  body.print-handover .ho-print strong { font-size: 16px; }
+  body.print-handover .ho .ck-item { padding: 4px 8px; background: none; border-radius: 0; }
+  body.print-handover .ho .ck-list { gap: 0; }
+  body.print-handover .ho-group, body.print-handover .ho-sig { break-inside: avoid; }
+  body.print-handover .ck-item .tick i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body.print-handover form.ho-sig .fld:first-of-type, body.print-handover form.ho-sig .hint { display: none; }
+}

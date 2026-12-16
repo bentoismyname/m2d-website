@@ -105,6 +105,7 @@ const DemoAPI = {
   get: async id => { const p = normalize(demoGet().projects[id]); if (!p || !canView(p, DEMO_USERS[demoRole])) throw new Error("Not found"); return p; },
   create: async f => { const db = demoGet(); const u = DEMO_USERS[demoRole]; const p = newProject({ ...f, designerName: f.designerName || u.name, designerEmail: f.designerEmail || u.email, designerId: f.designerId || u.id }); db.projects[p.id] = p; demoPut(db); return p; },
   save: async p => { const db = demoGet(); db.projects[p.id] = p; demoPut(db); return p; },
+  saveHandover: async (id, handover) => { const db = demoGet(); const p = db.projects[id]; p.handover = handover; p.updatedAt = new Date().toISOString(); demoPut(db); return normalize(p); },
   async saveScope(project, stages) {
     const db = demoGet();
     const stored = db.projects[project.id];
@@ -125,7 +126,7 @@ const DemoAPI = {
 // ---------- live backend (Supabase, shared with the website CMS) ----------
 const photoCache = {};
 const rowToProject = r => normalize({ id: r.id, name: r.name, address: r.address || "", clientName: r.client_name || "", clientEmail: r.client_email || "", designerId: r.designer_id, designerName: r.designer_name || "",
-  designerEmail: r.designer_email || "", staffIds: r.staff_ids || [], stages: r.stages || [], checklist: r.checklist || [], status: r.status, createdAt: r.created_at, updatedAt: r.updated_at });
+  designerEmail: r.designer_email || "", staffIds: r.staff_ids || [], stages: r.stages || [], checklist: r.checklist || [], handover: r.handover, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at });
 const projectToRow = p => ({ name: p.name, address: p.address, client_name: p.clientName, client_email: p.clientEmail, designer_id: p.designerId, designer_name: p.designerName, designer_email: p.designerEmail, staff_ids: p.staffIds || [], stages: p.stages, checklist: p.checklist });
 const SupaAPI = {
   client: null,
@@ -144,6 +145,10 @@ const SupaAPI = {
     const p = newProject(f); const row = projectToRow(p);
     const { data, error } = await this.client.from("projects").insert(row).select("*").single(); if (error) throw new Error(error.message);
     return rowToProject(data);
+  },
+  async saveHandover(id, handover) {
+    const { data, error } = await this.client.from("projects").update({ handover }).eq("id", id).select("*").single();
+    if (error) throw new Error(error.message); return rowToProject(data);
   },
   async save(p) {
     const { data, error } = await this.client.from("projects").update({ stages: p.stages, checklist: p.checklist, name: p.name, address: p.address, client_name: p.clientName, client_email: p.clientEmail, staff_ids: p.staffIds || [], designer_id: p.designerId, designer_name: p.designerName, designer_email: p.designerEmail }).eq("id", p.id).select("*").single();
@@ -194,6 +199,8 @@ const SupaAPI = {
 
 // ---------- UI ----------
 let API = DemoAPI, LIVE = false, me = null, unsub = null;
+let homeView = ""; try { homeView = localStorage.getItem("m2d-portal-home") || ""; } catch (e) {}
+let pendingProject = (location.hash.match(/^#project=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[a-z0-9]{6,24})$/i) || [])[1] || null;
 let view = { name: "home", id: null }, current = null, open = new Set(), showNew = false, autoOpened = null, addingStage = false, tab = "stages", staffList = [];
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -217,7 +224,7 @@ let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2300); }
 
 function renderWho() {
-  $("#who").innerHTML = me ? `<span class="role">${roleLabel(me.role)}</span><span>${esc(me.name)}</span>${me.role === "admin" && MODE === "staff" ? '<button class="link" id="teamBtn" type="button">Team</button><button class="link" id="publishChecklistBtn" type="button">Publish CL-02</button><button class="link" id="templatesBtn" type="button">Checklist templates</button>' : ""}${LIVE ? '<button class="link" id="logout" type="button">Log out</button>' : ""}` : "";
+  $("#who").innerHTML = me ? `<span class="role">${roleLabel(me.role)}</span><span>${esc(me.name)}</span>${me.role === "admin" && MODE === "staff" ? '<button class="link" id="teamBtn" type="button">Team</button><button class="link" id="publishChecklistBtn" type="button">Publish CL-02</button><button class="link" id="templatesBtn" type="button">Checklist templates</button><a class="link" href="../admin/">Website admin</a>' : ""}${LIVE ? '<button class="link" id="logout" type="button">Log out</button>' : ""}` : "";
 }
 
 // ---------- login screens ----------
@@ -248,10 +255,12 @@ async function renderHome() {
   if (me.role === "client" && list.length === 1) { view = { name: "project", id: list[0].id }; return renderProject(); }
   const staff = isStaff(me);
   if (staff && me.role === "admin" && !staffList.length) { try { staffList = await API.staff(); } catch (e) {} }
-  app.innerHTML = `<h1>${staff ? "Your projects" : "Your renovation"}</h1>
+  const table = staff && (homeView || (me.role === "admin" ? "table" : "cards")) === "table";
+  app.classList.toggle("wide", table);
+  app.innerHTML = `<h1>${staff ? (me.role === "admin" ? "All projects" : "Your projects") : "Your renovation"}</h1>
     <p class="sub">${staff ? "Update a stage here and your homeowner sees it straight away." : "Pick a project to see its progress."}</p>
     <div style="height:18px"></div>
-    ${staff ? `<div class="toolbar"><h2>${list.length} project${list.length === 1 ? "" : "s"}</h2>${canCreate(me) ? `<button class="btn primary" type="button" id="newBtn"><span class="dot"></span>New project</button>` : ""}</div>` : ""}
+    ${staff ? `<div class="toolbar"><h2>${list.length} project${list.length === 1 ? "" : "s"}</h2><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg homeview" role="group" aria-label="View"><button type="button" data-homeview="table" aria-pressed="${table}">Tracker table</button><button type="button" data-homeview="cards" aria-pressed="${!table}">Cards</button></div>${canCreate(me) ? `<button class="btn primary" type="button" id="newBtn"><span class="dot"></span>New project</button>` : ""}</span></div>` : ""}
     ${staff && showNew ? `<form class="card form" id="newForm"><h3>New project</h3><div class="form-grid">
       <label class="fld">Project name<input name="name" required placeholder="e.g. Punggol BTO · Blk 301"></label>
       <label class="fld">Address<input name="address" placeholder="Unit and street"></label>
@@ -260,13 +269,33 @@ async function renderHome() {
       ${me.role === "admin" ? `<label class="fld">Designer<select name="designer"><option value="">Myself</option>${staffList.filter(u => u.role !== "supervisor" && u.id !== me.id).map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label>` : ""}
       </div>
       ${scopeHTML()}
-      <div class="row-end"><span class="hint">${LIVE ? "An administrator can invite homeowners from the Homeowner access tab." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
-    <div class="plist">${list.length ? list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(p => { const g = progress(p); return `<button class="card pcard" type="button" data-open-project="${esc(p.id)}">
+      <div class="row-end"><span class="hint">${LIVE ? "The homeowner is emailed a welcome as soon as you create the project. Only emails you add can sign in." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
+    ${table ? '<div id="tracker" class="trk-root"><p class="empty" role="status">Loading every tracker…</p></div>' : `<div class="plist">${list.length ? list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(p => { const g = progress(p); return `<button class="card pcard" type="button" data-open-project="${esc(p.id)}">
       <strong>${esc(p.name)}</strong><span class="meta">${esc(staff ? p.clientName : p.designerName ? "Designer: " + p.designerName : "")} · updated ${ago(p.updatedAt)}</span>
       <div class="bar"><i style="width:${g.pct}%"></i></div><span class="now">${esc(nowPhase(p))} · ${esc(nowStage(p))}</span></button>`; }).join("")
-      : `<p class="empty">${staff ? (canCreate(me) ? "No projects yet. Create your first one." : "No projects are assigned to you yet.") : "No project is linked to this email yet. Please check with your M2D designer."}</p>`}</div>`;
+      : `<p class="empty">${staff ? (canCreate(me) ? "No projects yet. Create your first one." : "No projects are assigned to you yet.") : "No project is linked to this email yet. Please check with your M2D designer."}</p>`}</div>`}`;
+  if (table) mountHomeTracker(list);
   const scope = $(".scope");
   if (scope) updateScope(scope);
+}
+
+// Admin: every project. Designers and supervisors: the projects tagged to them.
+async function trackerData(list, withAccess) {
+  const { fetchTracker } = await import("./tracker.mjs");
+  const { fetchAllSignoffs } = await import("./handover.mjs");
+  if (LIVE) return fetchTracker(API.client, { access: withAccess });
+  return { projects: list || await API.list(), signoffs: await fetchAllSignoffs(null), lists: null, staff: await API.staff(), access: null };
+}
+async function mountHomeTracker(list) {
+  const root = $("#tracker"); if (!root) return;
+  try {
+    const { mountTracker, fetchAccess } = await import("./tracker.mjs");
+    const data = await trackerData(list, true);
+    if (!root.isConnected) return;
+    mountTracker(root, { ...data, canAssign: me.role === "admin", canInvite: LIVE && canCreate(me),
+      onAssign: async (id, u) => { const p = await API.get(id); p.designerId = u ? u.id : null; p.designerName = u ? u.name : ""; p.designerEmail = u ? u.email : ""; const saved = await API.save(p); toast(u ? "Project handed to " + u.name : "Designer removed"); return saved; },
+      onInvite: async (id, email) => { const r = await API.admin("invite_homeowner", { project_id: id, email }); toast(r.message || "Invitation sent"); return fetchAccess(API.client); } });
+  } catch (e) { if (root.isConnected) root.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
 
 // ---------- team (admin) ----------
@@ -363,7 +392,7 @@ function updateScope(root) {
 }
 
 function tabsHTML() {
-  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ...(editable() ? [["scope", "Work scope"]] : []), ["timeline", "Timeline"], ["checklist", "Site checklist"], ["appliances", "My checklists"], ...(LIVE && me.role === "admin" ? [["homeowners", "Homeowner access"]] : [])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
+  return `<div class="seg viewtabs" role="tablist">${[["stages", "Stages"], ...(editable() ? [["scope", "Work scope"]] : []), ["timeline", "Timeline"], ["checklist", "Site checklist"], ["appliances", "My checklists"], ["handover", "Handover"], ...(LIVE && me.role === "admin" ? [["homeowners", "Homeowner access"]] : [])].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>`;
 }
 function checklistHTML(p, edit) {
   const items = p.checklist, d = items.filter(x => x.done).length, pct = items.length ? Math.round(d / items.length * 100) : 0;
@@ -447,7 +476,7 @@ async function renderProject(fresh) {
         <div class="fact"><div class="l">Target handover</div><div class="v">${hd ? new Date(hd + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric" }) : "To be confirmed"}</div></div>
         <div class="fact"><div class="l">${edit ? "Homeowner" : "Your designer"}</div><div class="v">${esc(edit ? p.clientName : p.designerName || "M2D")}</div></div>
       </div></section>
-    ${tabsHTML()}${tab === "scope" && edit ? `<form class="card form" id="workScopeForm">${scopeHTML(p.stages)}<button class="btn primary" type="submit">Add selected work</button></form>` : tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : tab === "appliances" ? '<section class="card cl" id="applianceChecklist"></section>' : tab === "homeowners" ? '<section class="card cl" id="homeownerAccess"></section>' : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
+    ${tabsHTML()}${tab === "scope" && edit ? `<form class="card form" id="workScopeForm">${scopeHTML(p.stages)}<button class="btn primary" type="submit">Add selected work</button></form>` : tab === "timeline" ? timelineHTML(p, edit) : tab === "checklist" ? checklistHTML(p, edit) : tab === "appliances" ? '<section class="card cl" id="applianceChecklist"></section>' : tab === "homeowners" ? '<section class="card cl" id="homeownerAccess"></section>' : tab === "handover" ? '<section class="card ho" id="handoverForm"></section>' : `${PHASES.map(([id, name], n) => { const all = p.stages.filter(x => x.phase === id), l = all.filter(x => !x.skip), shown = edit ? all : l; if (!shown.length) return "";
       const d = l.filter(x => x.status === "done").length;
       return `<section class="phase"><div class="ph-head"><span class="ph-n">${n + 1}</span><h3>${esc(name)}</h3><span class="ph-c">${!l.length ? "Not applicable" : d === l.length ? "Complete" : d + " of " + l.length + " done"}</span></div>
         <ol class="stages">${shown.map(s => stageHTML(s, l.indexOf(s), edit)).join("")}</ol></section>`; }).join("")}
@@ -461,6 +490,15 @@ async function renderProject(fresh) {
         if (checklist.isConnected) return mountProjectChecklists(checklist, { client: LIVE ? API.client : null, project: p, edit });
       })
       .catch(error => { checklist.textContent = error.message; });
+  }
+  const handoverForm = $("#handoverForm");
+  if (handoverForm) {
+    import("./handover.mjs")
+      .then(({ mountHandover }) => {
+        if (handoverForm.isConnected) return mountHandover(handoverForm, { client: LIVE ? API.client : null, project: p, edit, me, isAdmin: me.role === "admin", toast,
+          saveForm: async handover => { const saved = await API.saveHandover(p.id, handover); if (current && current.id === saved.id) current.handover = saved.handover; } });
+      })
+      .catch(error => { handoverForm.textContent = error.message; });
   }
   const homeownerAccess = $("#homeownerAccess");
   if (homeownerAccess) {
@@ -480,7 +518,7 @@ async function loadPhotos() { for (const img of app.querySelectorAll("img[data-s
 function watch() {
   if (unsub) { unsub(); unsub = null; }
   if (!current) return;
-  unsub = API.subscribe(current.id, p => { if (!current || p.id !== current.id) return; const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a) && editable()) return; current = p; if (!["appliances", "homeowners", "scope"].includes(tab)) renderProject(true); });
+  unsub = API.subscribe(current.id, p => { if (!current || p.id !== current.id) return; const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a) && editable()) return; current = p; const ho = $("#handoverForm"); if (tab === "handover" && ho && ho.refresh) return ho.refresh(p); if (!["appliances", "homeowners", "scope", "handover"].includes(tab)) renderProject(true); });
 }
 
 async function go() {
@@ -502,6 +540,8 @@ async function go() {
       if (root.isConnected) await mountChecklistPublication(root, LIVE ? API.client : null);
       return;
     }
+    if (pendingProject) { view = { name: "project", id: pendingProject }; pendingProject = null; tab = "stages"; history.replaceState(null, "", location.pathname + location.search); }
+    app.classList.remove("wide");
     if (view.name === "team") return renderTeam();
     if (view.name === "project") await renderProject(); else await renderHome();
   } catch (e) { app.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
@@ -558,6 +598,8 @@ document.addEventListener("click", async e => {
     view = { name: "checklistPublication", id: null };
     return go();
   }
+  const hv = t.closest("[data-homeview]");
+  if (hv) { homeView = hv.dataset.homeview; try { localStorage.setItem("m2d-portal-home", homeView); } catch (er) {} return renderHome(); }
   if (t.closest("#teamBtn")) { view = { name: "team" }; return go(); }
   if (t.closest("#addStaff")) { teamState.adding = true; teamState.err = ""; return renderTeam(); }
   if (t.closest("#cancelStaff")) { teamState.adding = false; return renderTeam(); }
@@ -671,7 +713,11 @@ document.addEventListener("submit", async e => {
   if (me.role === "admin" && d.designer) { const u = staffList.find(x => x.id === d.designer); if (u) { d.designerId = u.id; d.designerName = u.name; d.designerEmail = u.email; } }
   if (!d.designerId) { d.designerId = me.id; d.designerName = me.name; d.designerEmail = me.email; }
   delete d.designer;
-  try { const p = await API.create(d); showNew = false; view = { name: "project", id: p.id }; open.clear(); open.add(p.stages[0].id); await go(); toast(LIVE ? "Project created · homeowner invitations are managed separately" : "Project created"); }
+  try { const p = await API.create(d); showNew = false; view = { name: "project", id: p.id }; open.clear(); open.add(p.stages[0].id); await go();
+    if (!LIVE) return toast("Project created");
+    if (!p.clientEmail) return toast("Project created · add the homeowner's email to invite them");
+    try { const r = await API.admin("invite_homeowner", { project_id: p.id, email: p.clientEmail }); toast("Project created · " + (r.message || "Invitation sent.")); }
+    catch (er) { toast("Project created, but the homeowner invitation failed: " + er.message); } }
   catch (er) { toast(er.message); }
 });
 
@@ -681,7 +727,12 @@ async function refresh() {
   const a = document.activeElement; if (a && a.matches("input, textarea") && app.contains(a)) return;
   try {
     if (view.name === "project" && !addingStage) { const p = await API.get(view.id); if (!current || p.updatedAt !== current.updatedAt) { current = p; await renderProject(true); } else { const lt = $("#liveTag"); if (lt) lt.textContent = "Updated " + ago(current.updatedAt); } }
-    else if (view.name === "home" && !showNew) await renderHome();
+    else if (view.name === "home" && !showNew) {
+      const tr = $("#tracker");
+      if (!tr) return renderHome();
+      if (!tr.update || tr.contains(document.activeElement)) return;      // keep the table still while someone is using it
+      const data = await trackerData(null, false); delete data.access; if (tr.isConnected) tr.update(data);
+    }
   } catch (e) {}
 }
 let lastPoll = 0;
@@ -700,7 +751,7 @@ async function start() {
   const forceDemo = /[?&]demo\b/.test(location.search);
   if (!forceDemo && CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) {
     LIVE = true; API = SupaAPI; SupaAPI.init();
-    SupaAPI.client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { me = null; view = { name: "home", id: null }; go(); } if (ev === "SIGNED_IN" && !me) { history.replaceState(null, "", location.pathname); go(); } });
+    SupaAPI.client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { me = null; view = { name: "home", id: null }; go(); } if (ev === "SIGNED_IN" && !me) { history.replaceState(null, "", location.pathname + location.search); go(); } });
     go();
   } else {
     $("#demoBar").hidden = false;

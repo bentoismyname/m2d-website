@@ -1,10 +1,28 @@
-// Vercel: POST /api/portal/users — portal accounts, for the admin only.
+// Vercel: POST /api/portal/users — portal accounts. Staff accounts are for the admin only;
+// invite_homeowner is for the admin and the project's designer; homeowner_access is for any staff member.
 // actions: list | create {email, password, name, role} | update {user_id, role, name} | password {user_id, password} | remove {user_id}
-// Clients never need an account made here: they sign in at /my with a code sent to the email on their project.
+//          invite_homeowner {project_id, email} | homeowner_access
+// Homeowners have no password: once invited, they sign in at /my with a code sent to their email.
+// Optional settings for the welcome email: RESEND_API_KEY, PORTAL_EMAIL_FROM (e.g. "M2D <portal@your-verified-domain>"),
+// PORTAL_EMAIL_REPLY_TO, PORTAL_INVITE_REDIRECT_URL.
 import { env, json, missing, supa } from "../../netlify/lib/cms.mjs";
+import { welcomeEmail } from "../../netlify/lib/portal-email.mjs";
 
 const ROLES = ["admin", "designer", "supervisor"];
 const okPassword = p => typeof p === "string" && p.length >= 10;
+
+// Every sign-in on the project, 1000 at a time (the admin API cannot look one up by email)
+async function authUsers() {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await supa(`/auth/v1/admin/users?page=${page}&per_page=1000`);
+    const users = (r.data && r.data.users) || [];
+    all.push(...users);
+    if (users.length < 1000) break;
+  }
+  return all;
+}
+const findAuthUser = async email => (await authUsers()).find(u => String(u.email || "").toLowerCase() === email);
 
 async function whoIs(req) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -25,7 +43,6 @@ export async function handler(req) {
   if (missing("SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY").length) return json({ error: "Portal accounts are not set up yet: the Supabase keys are missing in the hosting settings." }, 500);
   const me = await whoIs(req);
   if (me.error) return json({ error: me.error }, me.status);
-  if (me.role !== "admin") return json({ error: "Only the admin can manage accounts." }, 403);
 
   let b = {}; try { b = await req.json(); } catch {}
   const role = ROLES.includes(b.role) ? b.role : "designer";
@@ -37,22 +54,71 @@ export async function handler(req) {
         !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
       return json({ error: "A valid project and email are required." }, 400);
     }
+    if (me.role !== "admin") {
+      const mine = await supa(`/rest/v1/projects?select=id&id=eq.${id}&designer_id=eq.${me.userId}`);
+      if (me.role !== "designer" || !Array.isArray(mine.data) || !mine.data.length) {
+        return json({ error: "Only the admin or the project's designer can invite its homeowner." }, 403);
+      }
+    }
     const access = await supa("/rest/v1/portal_homeowners?on_conflict=project_id,email", {
       method: "POST", headers: { Prefer: "resolution=ignore-duplicates" },
       body: JSON.stringify({ project_id: id, email })
     });
     if (!access.ok) return json({ error: "Could not grant project access." }, 400);
 
-    const redirect = env("PORTAL_INVITE_REDIRECT_URL") || "https://m2decor.com/my/";
-    const invite = await supa("/auth/v1/invite?redirect_to=" + encodeURIComponent(redirect), {
-      method: "POST", body: JSON.stringify({ email })
-    });
-    if (invite.ok) return json({ ok: true, message: "Invitation sent." });
-    if (["email_exists", "user_already_exists"].includes(invite.data?.error_code)) {
-      return json({ ok: true, message: "Project access granted. This homeowner can sign in with their existing account." });
+    // The account is made already confirmed. Supabase treats an invited-but-unconfirmed email as a new
+    // sign-up when it asks for a code, which fails once public sign-ups are turned off, so an invitation
+    // link that expired would lock the homeowner out. A confirmed account can always get a sign-in code.
+    const made = await supa("/auth/v1/admin/users", { method: "POST", body: JSON.stringify({ email, email_confirm: true }) });
+    if (!made.ok) {
+      const existing = await findAuthUser(email);
+      if (!existing) return json({ error: "Project access was granted, but the sign-in could not be created. Please try again." }, 502);
+      if (!existing.email_confirmed_at) await supa(`/auth/v1/admin/users/${existing.id}`, { method: "PUT", body: JSON.stringify({ email_confirm: true }) });
     }
-    return json({ error: "Project access was granted, but the invitation email could not be sent. Retry the invitation." }, 502);
+
+    const url = env("PORTAL_INVITE_REDIRECT_URL") || "https://www.m2decor.com/my/";
+    const fallback = `Access granted, but the email could not be sent. The homeowner can still sign in at ${url.replace(/^https?:\/\//, "")} with this email.`;
+    // With a Resend key: the M2D welcome email (no code in it, so it never expires).
+    if (env("RESEND_API_KEY") && env("PORTAL_EMAIL_FROM")) {
+      const project = await supa(`/rest/v1/projects?select=name,designer_name&id=eq.${id}`);
+      const row = (Array.isArray(project.data) && project.data[0]) || {};
+      const mail = welcomeEmail({ projectName: row.name, designerName: row.designer_name, url });
+      const sent = await fetch("https://api.resend.com/emails", { method: "POST",
+        headers: { Authorization: "Bearer " + env("RESEND_API_KEY"), "Content-Type": "application/json" },
+        body: JSON.stringify({ from: env("PORTAL_EMAIL_FROM"), to: [email], subject: mail.subject, html: mail.html, text: mail.text, ...(env("PORTAL_EMAIL_REPLY_TO") ? { reply_to: env("PORTAL_EMAIL_REPLY_TO") } : {}) }) });
+      return sent.ok ? json({ ok: true, message: "Access granted. Welcome email sent." }) : json({ ok: true, warning: true, message: fallback });
+    }
+    // Without one: Supabase emails a sign-in code (its "Magic link or OTP" template).
+    const code = await supa("/auth/v1/otp?redirect_to=" + encodeURIComponent(url), { method: "POST", body: JSON.stringify({ email, create_user: false }) });
+    return code.ok ? json({ ok: true, message: "Access granted. A sign-in code was emailed." }) : json({ ok: true, warning: true, message: fallback });
   }
+
+  // Which homeowner emails can sign in, per project: "active" (has signed in), "invited" (account made, never used) or "none".
+  // The admin gets every project; designers and supervisors get the projects they are on.
+  if (b.action === "homeowner_access") {
+    if (!ROLES.includes(me.role)) return json({ error: "Staff only." }, 403);
+    const scope = me.role === "admin" ? "" : `&or=(designer_id.eq.${me.userId},staff_ids.cs.{${me.userId}})`;
+    const projects = await supa("/rest/v1/projects?select=id,client_email" + scope);
+    if (!projects.ok) return json({ error: "Could not read the projects." }, 400);
+    const ids = new Set(projects.data.map(p => p.id));
+    const extra = await supa("/rest/v1/portal_homeowners?select=project_id,email");
+    const accounts = new Map();
+    for (const u of await authUsers()) if (u.email) accounts.set(String(u.email).toLowerCase(), u.last_sign_in_at || "");
+    const access = {};
+    const add = (pid, email) => {
+      email = String(email || "").trim().toLowerCase();
+      if (!email || !ids.has(pid)) return;
+      const list = access[pid] = access[pid] || [];
+      if (list.some(a => a.email === email)) return;
+      const last = accounts.get(email);
+      list.push({ email, state: last ? "active" : last === "" ? "invited" : "none", last: last || "" });
+    };
+    for (const p of projects.data) add(p.id, p.client_email);
+    for (const h of (Array.isArray(extra.data) ? extra.data : [])) add(h.project_id, h.email);
+    return json({ access });
+  }
+
+  if (me.role !== "admin") return json({ error: "Only the admin can manage accounts." }, 403);
 
   if (b.action === "list") {
     const rows = await supa("/rest/v1/portal_users?select=user_id,email,name,role,created_at&role=neq.client&order=created_at");

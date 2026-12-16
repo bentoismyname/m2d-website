@@ -604,6 +604,31 @@ const phead = (title, text, ...actions) => h("div", { class: "phead" }, h("div",
 const crumb = (...parts) => h("div", { class: "crumb" }, parts.map((p, i) => [i ? " / " : "", p.href ? h("a", { href: p.href }, p.t) : p.t]));
 const routes = {};
 
+// Every renovation in one table: the same tracker the staff page shows, read with this sign-in.
+// The website owner is the portal admin, so this lists every project. Rows open on the staff page (/id).
+routes.clients = async () => {
+  const c = content();
+  c.replaceChildren(phead("Clients & projects", "Every renovation in one place: designer, stage progress, checklists, handover and homeowner login. Open a project to update it."));
+  const open = h("p", {}, h("a", { class: "btn btn--primary", href: "../id/" }, "Open the renovation portal"));
+  const box = h("section", { class: "trk-root" }, h("p", {}, "Loading every tracker…"));
+  c.append(open, box);
+  if (store.mode !== "supabase") { box.replaceChildren(h("p", {}, "Sign in to see client projects. In local draft mode there is no client data.")); return; }
+  try {
+    const { fetchTracker, mountTracker, fetchAccess } = await import("../assets/portal/tracker.mjs");
+    const data = await fetchTracker(store.client);
+    const { data: { session } } = await store.client.auth.getSession();
+    const post = async body => { const r = await fetch("/api/portal/users", { method: "POST", headers: { Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; };
+    if (!box.isConnected) return;
+    mountTracker(box, { ...data, heading: "Clients and projects", hrefFor: id => "../id/#project=" + id, canAssign: true, canInvite: true,
+      onAssign: async (id, u) => {
+        const { data: row, error } = await store.client.from("projects").update({ designer_id: u ? u.id : null, designer_name: u ? u.name : "", designer_email: u ? u.email : "" }).eq("id", id).select("*").single();
+        if (error) throw new Error(error.message);
+        const { rowToProject } = await import("../assets/portal/tracker.mjs"); return rowToProject(row);
+      },
+      onInvite: async (id, email) => { await post({ action: "invite_homeowner", project_id: id, email }); return fetchAccess(store.client); } });
+  } catch (e) { box.replaceChildren(h("p", {}, "Could not load the client projects: " + e.message)); }
+};
+
 routes["floor-plan"] = async () => {
   const c = content();
   c.replaceChildren(phead("Floor plan clicks", "WhatsApp button clicks by the first page of the visit, for the last 30 days."));
