@@ -625,7 +625,8 @@ routes.clients = async () => {
         if (error) throw new Error(error.message);
         const { rowToProject } = await import("../assets/portal/tracker.mjs"); return rowToProject(row);
       },
-      onInvite: async (id, email) => { await post({ action: "invite_homeowner", project_id: id, email }); return fetchAccess(store.client); } });
+      onInvite: async (id, email) => { await post({ action: "invite_homeowner", project_id: id, email }); return fetchAccess(store.client); },
+      onPassword: async (id, email, password) => { const r = await post({ action: "homeowner_password", project_id: id, email, password }); return { message: r.message, access: await fetchAccess(store.client) }; } });
   } catch (e) { box.replaceChildren(h("p", {}, "Could not load the client projects: " + e.message)); }
 };
 

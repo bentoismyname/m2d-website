@@ -15,7 +15,10 @@ Code lives on the branch `integration/portal-admin`. Nothing here is live until 
 
 - **Benjamin** is the website owner, which makes him the portal admin automatically.
 - **Designers and supervisors** exist only if Benjamin creates them: `/id` > **Team** > add name, email, role and a password.
-- **Homeowners** can sign in only if staff added their email to a project. There is no sign-up page. They have no password: they type their email at `/my` and get a one-time code by email.
+- **Homeowners** can sign in only if staff added their email to a project. There is no sign-up page. At `/my` they sign in with their email and a password the team sets for them, or they choose **Email me a sign-in code instead** and get a one-time code by email.
+  - **Set the password in the portal:** tracker table > **Portal login** column > **Set password** (admin, or the project's designer). At least 8 characters. It is not emailed; tell the homeowner yourself.
+  - **Or set it in Supabase:** Authentication > Users > **Add user** > **Create new user**, with the same email as on the project, a password, and **Auto Confirm User** ticked. This only works for an email that has no account yet; a homeowner already added through the portal has one, so use **Set password** for them.
+  - A user made in Supabase is only a homeowner. Staff need a role too, so make designers and supervisors under `/id` > **Team**.
 - A homeowner sees only their own project. A person who somehow has an account but is on no project sees nothing (this is enforced in the database, not just on the page).
 
 ## One-time setup
@@ -91,7 +94,7 @@ If the two Resend values are missing, adding a homeowner still works: they get t
 1. **New client.** `/id` > **New project** > fill in the homeowner's name and email. The project is tagged to whoever creates it, and the homeowner is emailed the welcome straight away. Benjamin can pick the designer.
 2. **Hand a project to another ID.** In the tracker table, change the name in the **Designer** column. The old designer stops seeing it; the new one sees it at once.
 3. **Track everything.** `/admin` > **Clients & projects** (or `/id` > **Tracker table**) lists every project with designer, progress, days ahead or behind, site checklist, homeowner checklists, handover status, whether the homeowner has signed in, and last update. Search, filter by designer or status, sort, and **Download CSV**.
-4. **Homeowner has not signed in.** The **Portal login** column shows *Not invited*, *Invited* or *Signed in*. **Send invite** / **Send again** re-sends the email.
+4. **Homeowner has not signed in.** The **Portal login** column shows *Not invited*, *Invited* or *Signed in*. **Send invite** / **Send again** re-sends the email. **Set password** gives them a password to sign in with, which works even if emails are not arriving.
 5. **Handover.** Open the project > **Handover** tab. Tick the 41 walkthrough items, list defects, set the date. Then either
    - tick **Ready for the homeowner to sign** and the homeowner signs at `/my` on their own phone, or
    - hand over the device and the homeowner signs on the spot (recorded as signed in person, with the staff member as witness).

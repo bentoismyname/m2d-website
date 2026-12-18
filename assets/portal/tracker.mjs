@@ -74,7 +74,7 @@ const FILTERS = [["all", "All projects"], ["active", "In progress"], ["behind", 
 const SORTS = [["updated", "Recently updated"], ["behind", "Furthest behind"], ["target", "Handover date"], ["progress", "Least progress"], ["name", "Project name"]];
 
 export function mountTracker(root, opts) {
-  let { projects = [], signoffs = null, lists = null, staff = [], access = null, canAssign = false, canInvite = false, onOpen, onAssign, onInvite, hrefFor, heading = "All projects", storeKey = "m2d-tracker-view" } = opts;
+  let { projects = [], signoffs = null, lists = null, staff = [], access = null, canAssign = false, canInvite = false, onOpen, onAssign, onInvite, onPassword, hrefFor, heading = "All projects", storeKey = "m2d-tracker-view" } = opts;
   let state = { q: "", designer: "", show: "all", sort: "updated" };
   try { Object.assign(state, JSON.parse(sessionStorage.getItem(storeKey) || "{}")); } catch (e) {}
   const remember = () => { try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {} };
@@ -107,10 +107,11 @@ export function mountTracker(root, opts) {
     return `<span class="${cls}">${esc(h.label)}</span>${h.key !== "none" ? `<small>${h.done}/${h.total} checked${h.openDefects ? " · " + h.openDefects + " defect" + (h.openDefects === 1 ? "" : "s") + " open" : ""}</small>` : ""}`; };
   const loginCell = r => { const l = loginState(r); if (!l) return "";
     const more = r.access && r.access.length > 1 ? `<small>+${r.access.length - 1} more homeowner${r.access.length === 2 ? "" : "s"}</small>` : "";
-    if (l.state === "active") return `<span class="trk-ok">Signed in</span><small>last ${esc(ago(l.last))}</small>${more}`;
-    if (l.state === "invited") return `<span>Invited</span><small>not signed in yet</small>${more}${canInvite && onInvite ? `<button class="trk-link" type="button" data-invite="${esc(r.id)}">Send again</button>` : ""}`;
+    const pw = canInvite && onPassword ? `<button class="trk-link" type="button" data-setpw="${esc(r.id)}">Set password</button>` : "";
+    if (l.state === "active") return `<span class="trk-ok">Signed in</span><small>last ${esc(ago(l.last))}</small>${more}${pw}`;
+    if (l.state === "invited") return `<span>Invited</span><small>not signed in yet</small>${more}${canInvite && onInvite ? `<button class="trk-link" type="button" data-invite="${esc(r.id)}">Send again</button>` : ""}${pw}`;
     if (l.state === "missing") return '<span class="trk-mute">No email on project</span>';
-    return `<span class="trk-late">Not invited</span>${canInvite && onInvite ? `<button class="trk-link" type="button" data-invite="${esc(r.id)}">Send invite</button>` : ""}`; };
+    return `<span class="trk-late">Not invited</span>${canInvite && onInvite ? `<button class="trk-link" type="button" data-invite="${esc(r.id)}">Send invite</button>` : ""}${pw}`; };
   const designerCell = r => canAssign && onAssign ? `<select data-assign="${esc(r.id)}" aria-label="Designer for ${esc(r.name)}"><option value="">Unassigned</option>${staff.filter(u => u.role !== "supervisor").map(u => `<option value="${esc(u.id)}"${u.id === r.designerId ? " selected" : ""}>${esc(u.name)}</option>`).join("")}${r.designerId && !staff.some(u => u.id === r.designerId) ? `<option value="${esc(r.designerId)}" selected>${esc(r.designerName || "Former staff")}</option>` : ""}</select>` : esc(r.designerName || "Unassigned");
 
   function csv(list) {
@@ -170,6 +171,14 @@ export function mountTracker(root, opts) {
     if (inv && onInvite) { inv.disabled = true; inv.textContent = "Sending…";
       const row = rows.find(r => r.id === inv.dataset.invite);
       try { const got = await onInvite(inv.dataset.invite, row ? row.clientEmail : ""); if (got) { access = got; compute(); } } catch (er) { window.alert(er.message); }
+      return render(); }
+    const spw = t.closest("[data-setpw]");
+    if (spw && onPassword) {
+      const row = rows.find(r => r.id === spw.dataset.setpw), email = row ? row.clientEmail : "";
+      const pass = window.prompt(`Password for ${email} (at least 8 characters).\nYou tell the homeowner this password yourself; it is not emailed.`);
+      if (!pass) return;
+      spw.disabled = true; spw.textContent = "Saving…";
+      try { const got = await onPassword(spw.dataset.setpw, email, pass); if (got && got.access) { access = got.access; compute(); } if (got && got.message) window.alert(got.message); } catch (er) { window.alert(er.message); }
       return render(); }
     const open = t.closest("[data-open-project]"); if (open && onOpen) { e.stopPropagation(); onOpen(open.dataset.openProject); }
   };

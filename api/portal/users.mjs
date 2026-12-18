@@ -1,8 +1,9 @@
 // Vercel: POST /api/portal/users — portal accounts. Staff accounts are for the admin only;
 // invite_homeowner is for the admin and the project's designer; homeowner_access is for any staff member.
 // actions: list | create {email, password, name, role} | update {user_id, role, name} | password {user_id, password} | remove {user_id}
-//          invite_homeowner {project_id, email} | homeowner_access
-// Homeowners have no password: once invited, they sign in at /my with a code sent to their email.
+//          invite_homeowner {project_id, email} | homeowner_password {project_id, email, password} | homeowner_access
+// Homeowners sign in at /my with their email and a password the team sets for them (homeowner_password),
+// or with a one-time code sent to their email.
 // Optional settings for the welcome email: RESEND_API_KEY, PORTAL_EMAIL_FROM (e.g. "M2D <portal@your-verified-domain>"),
 // PORTAL_EMAIL_REPLY_TO, PORTAL_INVITE_REDIRECT_URL.
 import { env, json, missing, supa } from "../../netlify/lib/cms.mjs";
@@ -10,6 +11,15 @@ import { welcomeEmail } from "../../netlify/lib/portal-email.mjs";
 
 const ROLES = ["admin", "designer", "supervisor"];
 const okPassword = p => typeof p === "string" && p.length >= 10;
+const okHomeownerPassword = p => typeof p === "string" && p.length >= 8 && p.length <= 72;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+// The admin, or the designer the project is tagged to
+async function runsProject(me, id) {
+  if (me.role === "admin") return true;
+  if (me.role !== "designer") return false;
+  const mine = await supa(`/rest/v1/projects?select=id&id=eq.${id}&designer_id=eq.${me.userId}`);
+  return Array.isArray(mine.data) && mine.data.length > 0;
+}
 
 // Every sign-in on the project, 1000 at a time (the admin API cannot look one up by email)
 async function authUsers() {
@@ -91,6 +101,37 @@ export async function handler(req) {
     // Without one: Supabase emails a sign-in code (its "Magic link or OTP" template).
     const code = await supa("/auth/v1/otp?redirect_to=" + encodeURIComponent(url), { method: "POST", body: JSON.stringify({ email, create_user: false }) });
     return code.ok ? json({ ok: true, message: "Access granted. A sign-in code was emailed." }) : json({ ok: true, warning: true, message: fallback });
+  }
+
+  // Set (or change) the password a homeowner signs in with at /my. For the admin and the project's designer.
+  // Two guards: the email must be a homeowner of that project, and it must not be an M2D team account,
+  // so nobody can take over a staff sign-in by listing its email as a homeowner.
+  if (b.action === "homeowner_password") {
+    const email = String(b.email || "").trim().toLowerCase();
+    const id = String(b.project_id || "");
+    if (!EMAIL.test(email) || !UUID.test(id)) return json({ error: "A valid project and email are required." }, 400);
+    if (!okHomeownerPassword(b.password)) return json({ error: "The password needs at least 8 characters." }, 400);
+    if (!await runsProject(me, id)) return json({ error: "Only the admin or the project's designer can set a homeowner's password." }, 403);
+    const project = await supa(`/rest/v1/projects?select=client_email&id=eq.${id}`);
+    const extra = await supa(`/rest/v1/portal_homeowners?select=project_id,email&project_id=eq.${id}`);
+    const owners = new Set([...(Array.isArray(project.data) ? project.data.map(p => p.client_email) : []),
+      ...(Array.isArray(extra.data) ? extra.data.filter(h => h.project_id === id).map(h => h.email) : [])].map(e => String(e || "").trim().toLowerCase()).filter(Boolean));
+    if (!owners.has(email)) return json({ error: "That email is not a homeowner on this project." }, 400);
+    const q = encodeURIComponent(email);
+    const team = await supa(`/rest/v1/portal_users?select=email,role&email=ilike.${q}`);
+    const cms = await supa(`/rest/v1/cms_users?select=email,role&email=ilike.${q}`);
+    const same = row => String(row.email || "").toLowerCase() === email;
+    if (!team.ok || !cms.ok) return json({ error: "Could not check the account. Please try again." }, 502);
+    if ((team.data || []).some(row => same(row) && row.role !== "client") || (cms.data || []).some(same)) {
+      return json({ error: "This email is an M2D team account. Change its password under Team instead." }, 403);
+    }
+    const existing = await findAuthUser(email);
+    const saved = existing
+      ? await supa(`/auth/v1/admin/users/${existing.id}`, { method: "PUT", body: JSON.stringify({ password: b.password, email_confirm: true }) })
+      : await supa("/auth/v1/admin/users", { method: "POST", body: JSON.stringify({ email, password: b.password, email_confirm: true }) });
+    if (!saved.ok) return json({ error: saved.data?.msg || saved.data?.message || "Could not set the password." }, 400);
+    if (!existing) await supa("/rest/v1/portal_homeowners?on_conflict=project_id,email", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ project_id: id, email }) });
+    return json({ ok: true, message: "Password set. Tell the homeowner: sign in at m2decor.com/my with this email and password." });
   }
 
   // Which homeowner emails can sign in, per project: "active" (has signed in), "invited" (account made, never used) or "none".

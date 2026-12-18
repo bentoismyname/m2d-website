@@ -252,15 +252,22 @@ function renderLogin() {
   const L = loginState, card = $("#loginCard"), logo = '<img class="lg-mlogo" src="../assets/img/logo.png" alt="M2D">';
   showFrame(true);
   const err = L.err ? `<p class="lg-err" role="alert">${esc(L.err)}</p>` : "";
-  if (MODE === "client") {
-    card.innerHTML = `<div>${logo}<h1>${L.sent ? "Check your inbox" : "Welcome"}</h1>
-      <p class="lg-sub">${L.sent ? `We sent a sign-in code to <b>${esc(L.email)}</b>. Enter it below, or tap the link in the email.` : "Sign in to My Renovation with the email address you gave your M2D designer."}</p></div>
+  if (MODE === "client" && (L.mode || "password") === "password") {
+    card.innerHTML = `<div>${logo}<h1>Welcome</h1><p class="lg-sub">Sign in to My Renovation with the email and password from your M2D designer.</p></div>
+      <form id="loginForm"><label class="lg-field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com" value="${esc(L.email)}"></label>
+        <label class="lg-field">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        ${err}
+        <button class="lg-btn" type="submit" ${L.busy ? "disabled" : ""}>Sign in</button>
+        <button class="lg-link" type="button" id="useCode">Email me a sign-in code instead</button></form>`;
+  } else if (MODE === "client") {
+    card.innerHTML = `<div>${logo}<h1>${L.sent ? "Check your inbox" : "Sign in with a code"}</h1>
+      <p class="lg-sub">${L.sent ? `We sent a sign-in code to <b>${esc(L.email)}</b>. Enter it below, or tap the link in the email.` : "Type the email address you gave your M2D designer and we will send you a one-time code."}</p></div>
       <form id="loginForm">${L.sent
         ? `<label class="lg-field lg-code">Sign-in code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></label>`
         : `<label class="lg-field">Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(L.email)}" autofocus></label>`}
         ${err}
         <button class="lg-btn" type="submit" ${L.busy ? "disabled" : ""}>${L.sent ? "Sign in" : "Email me a sign-in code"}</button>
-        ${L.sent ? `<button class="lg-link" type="button" id="resend">Use a different email</button>` : `<p class="lg-note">No password needed.</p>`}</form>`;
+        ${L.sent ? `<button class="lg-link" type="button" id="resend">Use a different email</button>` : `<button class="lg-link" type="button" id="usePassword">Sign in with a password instead</button>`}</form>`;
   } else {
     card.innerHTML = `<div>${logo}<h1>Welcome back</h1><p class="lg-sub">Sign in with your M2D staff account.</p></div>
       <form id="loginForm"><label class="lg-field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@m2decor.com" value="${esc(L.email)}"></label>
@@ -291,7 +298,7 @@ async function renderHome() {
       ${me.role === "admin" ? `<label class="fld">Designer<select name="designer"><option value="">Myself</option>${staffList.filter(u => u.role !== "supervisor" && u.id !== me.id).map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}</select></label>` : ""}
       </div>
       ${scopeHTML()}
-      <div class="row-end"><span class="hint">${LIVE ? "The homeowner is emailed a welcome as soon as you create the project. Only emails you add can sign in." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
+      <div class="row-end"><span class="hint">${LIVE ? "The homeowner is emailed a welcome as soon as you create the project. Set their password from the tracker table. Only emails you add can sign in." : "Demo: nothing is saved to a server."}</span><span style="display:flex;gap:8px"><button class="btn" type="button" id="cancelNew">Cancel</button><button class="btn primary" type="submit">Create</button></span></div></form>` : ""}
     ${table ? '<div id="tracker" class="trk-root"><p class="empty" role="status">Loading every tracker…</p></div>' : `<div class="plist">${list.length ? list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(p => { const g = progress(p); return `<button class="card pcard" type="button" data-open-project="${esc(p.id)}">
       <strong>${esc(p.name)}</strong><span class="meta">${esc(staff ? p.clientName : p.designerName ? "Designer: " + p.designerName : "")} · updated ${ago(p.updatedAt)}</span>
       <div class="bar"><i style="width:${g.pct}%"></i></div><span class="now">${esc(nowPhase(p))} · ${esc(nowStage(p))}</span></button>`; }).join("")
@@ -316,7 +323,8 @@ async function mountHomeTracker(list) {
     if (!root.isConnected) return;
     mountTracker(root, { ...data, canAssign: me.role === "admin", canInvite: LIVE && canCreate(me),
       onAssign: async (id, u) => { const p = await API.get(id); p.designerId = u ? u.id : null; p.designerName = u ? u.name : ""; p.designerEmail = u ? u.email : ""; const saved = await API.save(p); toast(u ? "Project handed to " + u.name : "Designer removed"); return saved; },
-      onInvite: async (id, email) => { const r = await API.admin("invite_homeowner", { project_id: id, email }); toast(r.message || "Invitation sent"); return fetchAccess(API.client); } });
+      onInvite: async (id, email) => { const r = await API.admin("invite_homeowner", { project_id: id, email }); toast(r.message || "Invitation sent"); return fetchAccess(API.client); },
+      onPassword: async (id, email, password) => { const r = await API.admin("homeowner_password", { project_id: id, email, password }); return { message: r.message, access: await fetchAccess(API.client) }; } });
   } catch (e) { if (root.isConnected) root.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
 
@@ -612,7 +620,8 @@ document.addEventListener("click", async e => {
     document.querySelectorAll("#demoRole button").forEach(b => b.setAttribute("aria-pressed", b.dataset.role === demoRole));
     view = { name: "home", id: null }; open.clear(); showNew = false; staffList = []; return go(); }
   if (t.closest("#logout")) { await API.signOut(); me = null; view = { name: "home", id: null }; loginState = { email: "", sent: false, err: "", busy: false }; return go(); }
-  if (t.closest("#resend")) { loginState = { email: loginState.email, sent: false, err: "", busy: false }; return renderLogin(); }
+  if (t.closest("#resend")) { loginState = { email: loginState.email, sent: false, err: "", busy: false, mode: "code" }; return renderLogin(); }
+  if (t.closest("#useCode, #usePassword")) { const typed = $("#loginForm [name=email]"); loginState = { email: typed ? typed.value.trim().toLowerCase() : loginState.email, sent: false, err: "", busy: false, mode: t.closest("#useCode") ? "code" : "password" }; renderLogin(); const first = $("#loginForm input"); if (first) first.focus(); return; }
   if (t.closest("#templatesBtn")) {
     if (view.name === "templates") return;
     view = { name: "templates", id: null };
@@ -684,7 +693,11 @@ document.addEventListener("submit", async e => {
   if (f.id === "loginForm") {
     e.preventDefault(); const fd = new FormData(f); loginState.busy = true; loginState.err = ""; renderLogin();
     try {
-      if (MODE === "client") {
+      if (MODE === "client" && (loginState.mode || "password") === "password") {
+        loginState.email = String(fd.get("email")).trim().toLowerCase();
+        const { error } = await API.signInStaff(loginState.email, String(fd.get("password"))); if (error) throw error;
+        loginState = { email: "", sent: false, err: "", busy: false }; return go();
+      } else if (MODE === "client") {
         if (!loginState.sent) { loginState.email = String(fd.get("email")).trim().toLowerCase(); const { error } = await API.sendCode(loginState.email); if (error) throw error; loginState.sent = true; }
         else { const { error } = await API.verifyCode(loginState.email, String(fd.get("code")).replace(/\s/g, "")); if (error) throw error; loginState = { email: "", sent: false, err: "", busy: false }; return go(); }
       } else {
@@ -697,6 +710,8 @@ document.addEventListener("submit", async e => {
         loginState.err = "Too many attempts. Please wait a few minutes and try again.";
       } else if (MODE === "staff") {
         loginState.err = "We couldn’t sign you in. Check your M2D email and password and try again.";
+      } else if ((loginState.mode || "password") === "password") {
+        loginState.err = "We couldn’t sign you in. Check your email and password, or ask your M2D designer for a new password.";
       } else if (loginState.sent) {
         loginState.err = "We couldn’t verify that code. Check the code in your latest email.";
       } else {
