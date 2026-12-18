@@ -10,20 +10,36 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="../assets/portal/login.css">
   <link rel="stylesheet" href="../assets/portal/tracker.css">
 </head>
 <body>
   <!-- Sign in -->
-  <section class="login" id="login" hidden>
-    <div class="login__box">
-      <p class="brand"><img src="../assets/img/logo.png" alt="M2D"><span>Website admin</span></p>
-      <form id="loginForm" class="login__form">
-        <label>Email<input type="email" name="email" autocomplete="username" required placeholder="you@m2decor.com.sg"></label>
-        <label>Password<input type="password" name="password" autocomplete="current-password" required placeholder="Your password"></label>
-        <p class="login__err" id="loginErr" hidden></p>
-        <button class="btn btn--primary" type="submit">Sign in</button>
-        <button class="btn btn--ghost" type="button" id="magicBtn">Email me a sign-in link instead</button>
-      </form>
+  <section class="lg" id="login" hidden>
+    <div class="lg-art">
+      <div class="lg-wall" aria-hidden="true"><div><i></i><i class="t"></i><i class="w"></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i class="w"></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i class="w"></i><i class="t"></i></div></div>
+      <div class="lg-words">
+        <a class="lg-logo" href="../index.html"><img src="../assets/img/logo.png" alt="M2D"><span>Interior Design<br>&amp; Consultancy</span></a>
+        <div><p class="lg-title">Studio <b>Admin.</b></p><p class="lg-tag">The M2D website, every client project and the renovation portal, in one place.</p></div>
+        <a class="lg-site" href="../index.html">www.m2decor.com</a>
+      </div>
+    </div>
+    <div class="lg-panel">
+      <div class="lg-card">
+        <div>
+          <img class="lg-mlogo" src="../assets/img/logo.png" alt="M2D">
+          <h1>Welcome back</h1>
+          <p class="lg-sub">Sign in to the M2D admin.</p>
+        </div>
+        <form id="loginForm">
+          <label class="lg-field">Email<input type="email" name="email" autocomplete="username" required placeholder="you@m2decor.com"></label>
+          <label class="lg-field">Password<input type="password" name="password" autocomplete="current-password" required placeholder="Your password"></label>
+          <p class="lg-err" id="loginErr" hidden></p>
+          <button class="lg-btn" type="submit">Sign in</button>
+          <button class="lg-link" type="button" id="magicBtn">Email me a sign-in link instead</button>
+        </form>
+      </div>
+      <p class="lg-foot">Designer or supervisor? <a href="../id/">Staff portal</a> &nbsp;·&nbsp; Homeowner? <a href="../my/">My Renovation</a></p>
     </div>
   </section>
 

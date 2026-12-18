@@ -1182,7 +1182,7 @@ async function boot() {
 }
 function showLogin(msg, ok) {
   $("#app").hidden = true; $("#login").hidden = false;
-  const er = $("#loginErr"); er.hidden = !msg; er.textContent = msg || ""; er.style.color = ok ? "var(--ok)" : "";
+  const er = $("#loginErr"); er.hidden = !msg; er.textContent = msg || ""; er.classList.toggle("is-ok", !!ok);
 }
 boot();
 })();

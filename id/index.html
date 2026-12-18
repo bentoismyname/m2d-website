@@ -5,19 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Staff · Renovation Progress · M2D</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#e37f32">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../assets/img/logo-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="../assets/portal/portal.css">
+<link rel="stylesheet" href="../assets/portal/login.css">
 <link rel="stylesheet" href="../assets/portal/tracker.css">
 <script>window.M2D_PORTAL_MODE = "staff";</script>
 <script src="../admin/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
-<div class="demo" id="demoBar" hidden><div class="col">
+<div class="demo" id="demoBar" hidden><div class="demo-in">
   <span>Demo mode · view as</span>
   <div class="seg" id="demoRole">
     <button type="button" data-role="admin" aria-pressed="false">Admin</button>
@@ -26,13 +25,36 @@
   </div>
   <small>Nothing is saved to a server yet. Open <a href="../my/" style="color:inherit">/my</a> in another tab to see the homeowner's view.</small>
 </div></div>
-<header class="col">
-  <div class="hrow">
-    <a class="brand" href="../index.html"><img src="../assets/img/logo.png" alt="M2D"> Interior Design &amp; Consultancy</a>
-    <div class="who" id="who"></div>
+<section class="lg lg--auto" id="loginView" hidden>
+    <div class="lg-art">
+      <div class="lg-wall" aria-hidden="true"><div><i></i><i class="t"></i><i class="w"></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i class="w"></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i class="w"></i><i class="t"></i></div></div>
+      <div class="lg-words">
+        <a class="lg-logo" href="../index.html"><img src="../assets/img/logo.png" alt="M2D"><span>Interior Design<br>&amp; Consultancy</span></a>
+        <div><p class="lg-title">Project <b>Tracker.</b></p><p class="lg-tag">Every renovation, stage by stage: progress, checklists and handover.</p></div>
+        <a class="lg-site" href="../index.html">www.m2decor.com</a>
+      </div>
+    </div>
+    <div class="lg-panel">
+      <div class="lg-card" id="loginCard"></div>
+      <p class="lg-foot">Homeowner? <a href="../my/">My Renovation</a> &nbsp;·&nbsp; <a href="../admin/">Website admin</a></p>
+    </div>
+  </section>
+<div class="shell" id="shell" hidden>
+  <aside class="pside" id="pside">
+    <a class="pside-brand" href="../index.html"><img src="../assets/img/logo.png" alt="M2D"><span>Staff</span></a>
+    <nav class="pside-nav" id="sideNav" aria-label="Sections"></nav>
+    <div class="pside-foot" id="who"></div>
+  </aside>
+  <button class="pscrim" id="scrim" type="button" aria-label="Close menu" tabindex="-1"></button>
+  <div class="pmain">
+    <header class="ptop">
+      <button class="ptop-menu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+      <a class="ptop-brand" href="../index.html"><img src="../assets/img/logo.png" alt="M2D"></a>
+      <span class="ptop-title" id="topTitle"></span>
+    </header>
+    <main class="col" id="app"></main>
   </div>
-</header>
-<main class="col" id="app"></main>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="../assets/portal/portal.js"></script>
 </body>
