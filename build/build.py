@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
 from renovation import BTO_SLUG, FLEXI, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_KITCHEN_GUIDE, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, FLEXI_STORAGE_GUIDE, SERVICES
 
+TWO_BEDROOM_STUDY_GUIDE = "two-bedroom-plus-study-condo-layout"
 CONDO_STUDY_GUIDE = "one-bedroom-plus-study-condo-layout"
 DUAL_KEY_GUIDE = "dual-key-condo-renovation-singapore"
 from press import PRESS as _PRESS, AWARDS as _AWARDS
@@ -115,7 +116,7 @@ def load_content():
         if isinstance(cms.get("posts"), list):
             cms_posts = cms["posts"]
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
-            local_guides = (FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE)
+            local_guides = (FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE, TWO_BEDROOM_STUDY_GUIDE)
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
@@ -780,6 +781,9 @@ def project(idx):
     resale_link = ""
     if p["slug"] == "linen-cove":
         resale_link = f'<p><a class="link" href="{r}services/hdb-resale-renovation.html">Explore HDB resale renovation {ICON_ARROW}</a></p>'
+    two_bedroom_link = ""
+    if p["slug"] == "japandi-spirit" and any(post["slug"] == TWO_BEDROOM_STUDY_GUIDE for post in POSTS):
+        two_bedroom_link = f'<p><a class="link" href="{r}blog/{TWO_BEDROOM_STUDY_GUIDE}.html">Read our 2-bedroom plus study condo layout guide</a></p>'
     study_link = ""
     if p["slug"] == "chaseki" and any(post["slug"] == CONDO_STUDY_GUIDE for post in POSTS):
         study_link = f'<p><a class="link" href="{r}blog/{CONDO_STUDY_GUIDE}.html">Read our 1-bedroom plus study condo layout guide</a></p>'
@@ -792,6 +796,7 @@ def project(idx):
 {resale_link}
 {dual_key_link}
 {study_link}
+{two_bedroom_link}
   <div class="proj-nav">
     <a href="{prev["slug"]}.html"><span>Previous</span><b>{E(prev["name"])}</b></a>
     <a href="{nxt["slug"]}.html"><span>Next</span><b>{E(nxt["name"])}</b></a>
@@ -997,6 +1002,9 @@ def renovation_page(slug, service):
     checklist_link = ""
     if is_flexi and any(post["slug"] == FLEXI_KEY_COLLECTION_GUIDE for post in POSTS):
         checklist_link = f'<p><a href="{r}blog/{FLEXI_KEY_COLLECTION_GUIDE}.html">Read our 2-room Flexi key collection checklist</a></p>'
+    two_bedroom_link = ""
+    if slug == "condo-interior-design" and any(post["slug"] == TWO_BEDROOM_STUDY_GUIDE for post in POSTS):
+        two_bedroom_link = f'<p><a href="{r}blog/{TWO_BEDROOM_STUDY_GUIDE}.html">Read our 2-bedroom plus study condo layout guide</a></p>'
     study_link = ""
     if slug == "condo-interior-design" and any(post["slug"] == CONDO_STUDY_GUIDE for post in POSTS):
         study_link = f'<p><a href="{r}blog/{CONDO_STUDY_GUIDE}.html">Read our 1-bedroom plus study condo layout guide</a></p>'
@@ -1042,6 +1050,7 @@ def renovation_page(slug, service):
       {guide_link}
       {dual_key_link}
       {study_link}
+      {two_bedroom_link}
       {kitchen_link}
       {storage_link}
       {checklist_link}
