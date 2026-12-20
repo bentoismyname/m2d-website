@@ -489,7 +489,7 @@ def home():
   <div class="ig__track" data-reveal="fade">{ig}{ig}</div>
 </section>
 
-<section class="mag">
+<section class="mag mag--services">
   <div class="container">
     <div class="mag__title">
       <div class="tag" data-reveal>{T("home.svc_tag")}</div>
