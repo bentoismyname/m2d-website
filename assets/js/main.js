@@ -77,12 +77,12 @@
       logo.style.transition=`transform .7s ${easeIO}`; logo.style.transform='translate(0,0)';
       ghosts.slice().reverse().forEach((g,i)=>{ g.style.transition=`transform .7s ${easeIO} ${i*.05}s, opacity .35s ${ease} ${i*.05+.3}s`; g.style.transform='translate(0,0)'; g.style.opacity='0'; });
     };
-    // 3. the orange panel lifts straight up to reveal the hero
+    // 3. once the logo has folded back, the orange panel fades away to reveal the hero (it stays in place, no slide)
     const openUp=()=>{
-      layer.style.transition=`transform 1.1s ${easeIO}`; layer.style.transform='translateY(-101%)';
+      layer.style.transition='opacity .9s cubic-bezier(.4,0,.2,1)'; layer.style.opacity='0';
       document.body.classList.remove('no-scroll');
       setTimeout(playOnce,450);
-      setTimeout(()=>pre.remove(),1300);
+      setTimeout(()=>pre.remove(),1000);
     };
     let started=false;
     const go=()=>{ if(started) return; started=true; setTimeout(fan,1250); setTimeout(fold,2300); setTimeout(openUp,3150); };

@@ -1700,3 +1700,8 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
   .mz--b .mz__t:has(.project-photo-caption) img,
   .mz--e .mz__t:has(.project-photo-caption) img{flex:none;height:auto;aspect-ratio:4/3}
 }
+
+/* Preloader (2026-12-20): smaller logo, and it fades out in place instead of sliding up */
+.pl__mark,.preloader .pl__tag{width:clamp(130px,14vw,210px)}
+.pl__layer--orange{gap:19px;will-change:opacity}
+@media (max-width:700px){.pl__mark,.preloader .pl__tag{width:min(38vw,170px)}}
