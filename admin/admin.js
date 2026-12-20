@@ -609,7 +609,7 @@ const routes = {};
 routes.clients = async () => {
   const c = content();
   c.replaceChildren(phead("Clients & projects", "Every renovation in one place: designer, stage progress, checklists, handover and homeowner login. Open a project to update it."));
-  const open = h("p", {}, h("a", { class: "btn btn--primary", href: "../id/" }, "Open the renovation portal"));
+  const open = h("p", { style: "margin:0 0 20px" }, h("a", { class: "btn btn--primary", href: "../id/" }, "Open the renovation portal"));
   const box = h("section", { class: "trk-root" }, h("p", {}, "Loading every tracker…"));
   c.append(open, box);
   if (store.mode !== "supabase") { box.replaceChildren(h("p", {}, "Sign in to see client projects. In local draft mode there is no client data.")); return; }
@@ -1125,7 +1125,7 @@ let current = location.hash;
 async function route() {
   const hash = location.hash || "#/";
   const [, name = "", arg] = hash.match(/^#\/?([^/]*)\/?(.*)$/) || [];
-  const view = { "": "dash", pages: "pages", portfolio: "portfolio", blog: "blog", photos: "photos", "floor-plan": "floor-plan", settings: "settings" }[name] || "dash";
+  const view = { "": "dash", pages: "pages", portfolio: "portfolio", blog: "blog", photos: "photos", clients: "clients", "floor-plan": "floor-plan", settings: "settings" }[name] || "dash";
   const allowed = $(`#sideNav a[data-route="${view}"]`);
   if (allowed && allowed.dataset.role && !allowed.dataset.role.split(" ").includes(store.role)) { location.hash = "#/blog"; return; }
   $$("#sideNav a").forEach(a => a.classList.toggle("is-on", a.dataset.route === view));
@@ -1158,9 +1158,12 @@ async function boot() {
   if (!LIVE) { store = LocalStore; await store.load(); return showApp(); }
   store = SupaStore; store.init();
   $("#signOut").onclick = async () => { await store.signOut(); location.reload(); };
-  const enter = async () => {
+  let entering = null;
+  const enter = () => entering || (entering = enterOnce().finally(() => { entering = null; }));
+  const enterOnce = async () => {
+    await store.session();
     const role = await store.loadRole();
-    if (!role) { await store.signOut(); showLogin(`${store.user?.email || "This account"} is not on the M2D team list. Ask the owner to add you.`); return; }
+    if (!role) { const who = store.user?.email || "This account"; await store.signOut(); showLogin(`${who} is not on the M2D team list. Ask the owner to add you.`); return; }
     if (can("owner", "editor")) {
       const meta = await store.meta().catch(() => null);
       if (!meta?.imported_at) { toast("First sign-in: copying the website's current content into the CMS…"); try { await store.importSeed(); toast("The website's content is now in the CMS.", "ok"); } catch (e) { toast("Could not copy the website's content: " + e.message, "err"); } }
@@ -1171,9 +1174,12 @@ async function boot() {
   if (session) return enter();
   showLogin();
   $("#loginForm").onsubmit = async e => {
-    e.preventDefault(); const f = e.target; $("#loginErr").hidden = true;
+    e.preventDefault(); const f = e.target, btn = f.querySelector("button[type=submit]"); $("#loginErr").hidden = true;
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = "Signing in…";
     try { await store.signIn(f.email.value.trim(), f.password.value); await enter(); }
-    catch (x) { showLogin(x.message === "Invalid login credentials" ? "That email and password do not match." : x.message); }
+    catch (x) { showLogin(x.message === "Invalid login credentials" ? "That email and password do not match." : /not confirmed/i.test(x.message) ? "This account is not confirmed yet. In Supabase, open the user and confirm the email, then try again." : /rate limit|too many/i.test(x.message) ? "Too many tries. Wait a few minutes, then try again." : x.message); }
+    finally { btn.disabled = false; btn.textContent = "Sign in"; }
   };
   $("#magicBtn").onclick = async () => {
     const email = $("#loginForm").email.value.trim(); if (!email) { showLogin("Type your email first."); return; }

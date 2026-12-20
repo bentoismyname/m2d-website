@@ -708,6 +708,8 @@ document.addEventListener("submit", async e => {
     } catch (error) {
       if (error.status === 429 || /rate limit/i.test(error.message)) {
         loginState.err = "Too many attempts. Please wait a few minutes and try again.";
+      } else if (/not confirmed/i.test(error.message || "")) {
+        loginState.err = "This account is not confirmed yet. Ask the M2D admin to confirm it, then try again.";
       } else if (MODE === "staff") {
         loginState.err = "We couldn’t sign you in. Check your M2D email and password and try again.";
       } else if ((loginState.mode || "password") === "password") {
@@ -792,7 +794,7 @@ async function start() {
   const forceDemo = /[?&]demo\b/.test(location.search);
   if (!forceDemo && CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) {
     LIVE = true; API = SupaAPI; SupaAPI.init();
-    SupaAPI.client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { me = null; view = { name: "home", id: null }; go(); } if (ev === "SIGNED_IN" && !me) { history.replaceState(null, "", location.pathname + location.search); go(); } });
+    SupaAPI.client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { me = null; view = { name: "home", id: null }; go(); } if (ev === "SIGNED_IN" && !me && !loginState.busy) { history.replaceState(null, "", location.pathname + location.search); go(); } });
     go();
   } else {
     $("#demoBar").hidden = false;
