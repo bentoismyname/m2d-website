@@ -90,7 +90,8 @@ h1,h2,h3,h4{font-weight:300;line-height:1.02;letter-spacing:-.01em;text-transfor
 .header{position:fixed;inset:0 0 auto 0;z-index:900;height:var(--header-h);display:flex;align-items:center;transition:background .5s var(--ease),box-shadow .5s,transform .5s var(--ease),height .4s var(--ease);background:#fff;color:var(--ink)}
 .header .container{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,1.25vw,20px)}
 .header__logo img{height:30px;width:auto;transition:filter .4s,height .4s}
-.header__nav{display:flex;margin-inline:auto;gap:clamp(22px,3vw,44px)}
+/* Tighten link spacing from 33px at 1100px to 18px at the mobile breakpoint. */
+.header__nav{display:flex;margin-inline:auto;gap:clamp(16px,15vw - 132px,min(3vw,44px));white-space:nowrap}
 .header__nav a{font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;position:relative;padding:6px 0}
 .header__nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
 .header__nav a:hover::after,.header__nav a.is-active::after{transform:scaleX(1);transform-origin:left}
