@@ -38,16 +38,16 @@
     if(!hero||wordsShown) return; wordsShown=true;
     const shade=$('.hero__shade',hero);
     shade&&shade.classList.add('is-on');
-    setTimeout(()=>{hero.classList.add('is-ready'); header&&header.classList.add('is-prelude-done');},500);
+    setTimeout(()=>{hero.classList.add('is-ready'); header&&header.classList.add('is-prelude-done');},250);
   }
   // Video plays ONCE, stops on its last frame, then the overlay darkens and the words come in.
   function playOnce(){
     if(!video){ heroWords(); return; }
-    video.loop=false; video.pause(); video.playbackRate=1; // plays at its own speed (hero-3s.mp4, 3 s)
+    video.loop=false; video.pause(); video.playbackRate=1.8; // the 3 s clip (hero-3s.mp4) plays in about 1.7 s so the headline arrives sooner
     try{ video.currentTime=0; }catch(e){}
-    const p=video.play(); if(p&&p.catch) p.catch(()=>setTimeout(heroWords,800));
+    const p=video.play(); if(p&&p.catch) p.catch(()=>setTimeout(heroWords,400));
     video.addEventListener('ended',()=>heroWords(),{once:true});
-    setTimeout(heroWords,9000); // safety net if the video never fires 'ended'
+    setTimeout(heroWords,5000); // safety net if the video never fires 'ended'
   }
   if(video){ video.pause(); }
   // the loading screen and opening video play once per browser tab; coming back to Home in the same tab goes straight to the finished hero
@@ -63,30 +63,30 @@
     const ease='cubic-bezier(.22,1,.36,1)', easeIO='cubic-bezier(.76,0,.24,1)';
     // 1. logo pieces stack in (M from below, 2 from above, D from below)
     requestAnimationFrame(()=>{
-      pieces.forEach((im,i)=>{ im.style.transition=`transform .9s ${ease} ${i*.14}s`; im.style.transform='translateY(0)'; });
-      setTimeout(()=>{ tag.style.transition=`opacity .7s ${ease}, transform .7s ${ease}`; tag.style.opacity=1; tag.style.transform='none'; },650);
+      pieces.forEach((im,i)=>{ im.style.transition=`transform .65s ${ease} ${i*.09}s`; im.style.transform='translateY(0)'; });
+      setTimeout(()=>{ tag.style.transition=`opacity .5s ${ease}, transform .5s ${ease}`; tag.style.opacity=1; tag.style.transform='none'; },400);
     });
     // progress 00 → 100 with bar
     // 2. logo slides up-left; copies trail out behind it in a straight diagonal (no curve), then fold back
     const N=ghosts.length, DX=11, DY=26; // % of logo box per step — wide enough to read each colour
     const fan=()=>{
-      logo.style.transition=`transform .8s ${easeIO}`; logo.style.transform=`translate(${-DX*N/2}%,${-DY*N/2}%)`;
-      ghosts.forEach((g,i)=>{ const n=i+1; g.style.transition=`transform .85s ${easeIO} ${i*.07}s, opacity .35s ${ease} ${i*.07}s`; g.style.opacity='1'; g.style.transform=`translate(${-DX*N/2+n*DX}%,${-DY*N/2+n*DY}%)`; });
+      logo.style.transition=`transform .55s ${easeIO}`; logo.style.transform=`translate(${-DX*N/2}%,${-DY*N/2}%)`;
+      ghosts.forEach((g,i)=>{ const n=i+1; g.style.transition=`transform .58s ${easeIO} ${i*.045}s, opacity .25s ${ease} ${i*.045}s`; g.style.opacity='1'; g.style.transform=`translate(${-DX*N/2+n*DX}%,${-DY*N/2+n*DY}%)`; });
     };
     const fold=()=>{
-      logo.style.transition=`transform .7s ${easeIO}`; logo.style.transform='translate(0,0)';
-      ghosts.slice().reverse().forEach((g,i)=>{ g.style.transition=`transform .7s ${easeIO} ${i*.05}s, opacity .35s ${ease} ${i*.05+.3}s`; g.style.transform='translate(0,0)'; g.style.opacity='0'; });
+      logo.style.transition=`transform .48s ${easeIO}`; logo.style.transform='translate(0,0)';
+      ghosts.slice().reverse().forEach((g,i)=>{ g.style.transition=`transform .48s ${easeIO} ${i*.035}s, opacity .25s ${ease} ${i*.035+.2}s`; g.style.transform='translate(0,0)'; g.style.opacity='0'; });
     };
     // 3. once the logo has folded back, the orange panel fades away to reveal the hero (it stays in place, no slide)
     const openUp=()=>{
-      layer.style.transition='opacity .9s cubic-bezier(.4,0,.2,1)'; layer.style.opacity='0';
+      layer.style.transition='opacity .65s cubic-bezier(.4,0,.2,1)'; layer.style.opacity='0';
       document.body.classList.remove('no-scroll');
-      setTimeout(playOnce,450);
-      setTimeout(()=>pre.remove(),1000);
+      setTimeout(playOnce,120); // the video is already moving as the panel fades
+      setTimeout(()=>pre.remove(),750);
     };
     let started=false;
-    const go=()=>{ if(started) return; started=true; setTimeout(fan,1250); setTimeout(fold,2300); setTimeout(openUp,3150); };
-    if(video){ if(video.readyState>=3) go(); else { video.addEventListener('canplay',go,{once:true}); setTimeout(go,2200); } } else go();
+    const go=()=>{ if(started) return; started=true; setTimeout(fan,750); setTimeout(fold,1400); setTimeout(openUp,1950); };
+    if(video){ if(video.readyState>=3) go(); else { video.addEventListener('canplay',go,{once:true}); setTimeout(go,1200); } } else go();
   } else {
     pre&&pre.remove();
     if(hero){
