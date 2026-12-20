@@ -106,7 +106,10 @@ h1,h2,h3,h4{font-weight:300;line-height:1.02;letter-spacing:-.01em;text-transfor
 .burger span{display:block;width:26px;height:1.5px;background:currentColor;transition:transform .4s var(--ease),opacity .3s}
 @media (max-width:1000px){
   .header__nav,.header__cta{display:none}
-  .burger{display:flex}
+  .header .container{gap:8px}
+  .header__logo,.header__logo img{min-width:0}
+  .header__logo img{object-fit:contain}
+  .burger{display:flex;flex:none}
 }
 /* mobile menu */
 .menu{position:fixed;inset:0;z-index:950;background:var(--orange);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:16px;overflow-y:auto;overscroll-behavior:contain;padding:120px var(--gutter) 40px;clip-path:inset(0 0 100% 0);transition:clip-path .8s var(--ease-io);visibility:hidden}
@@ -449,6 +452,12 @@ body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 .wa{position:fixed;right:22px;bottom:22px;z-index:800;width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:transform .4s var(--ease)}
 .wa:hover{transform:translateY(-3px) scale(1.04)}
 .wa svg{width:26px;height:26px;fill:currentColor}
+@media (max-width:1000px){
+  /* Keep a 44px tap target in the header and leave the reading area clear. */
+  .wa{position:static;flex:none;margin-left:auto;width:44px;height:44px;border:3px solid transparent;background-clip:padding-box;box-shadow:none}
+  .wa:hover{transform:none}
+  .wa svg{width:23px;height:23px}
+}
 
 /* ---------- About: story slides ---------- */
 .story{position:relative;background:var(--stone);overflow:hidden}
