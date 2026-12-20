@@ -450,3 +450,77 @@ span.pside-out { color: var(--ink-3); }
   .viewtabs::-webkit-scrollbar { display: none; }
   .viewtabs button { flex: none; padding-inline: 14px; }
 }
+
+/* ======================================================================================
+   Linear look (2026-12-20), matching the website admin and the Brilliance HQ CRM: Inter at a
+   small size, medium weights, grey for what is selected, thin borders and no shadows, the page
+   as one sheet set into the window beside the side bar, with a quiet 48px title bar.
+   Looks only. The sign-in screen (login.css) is not touched. Orange stays for the logo,
+   the open item's dot and "in progress".
+   ====================================================================================== */
+:root {
+  --bg: #f4f4f5; --card: #fff; --sheet: #fcfcfc; --soft: #f4f4f5; --line: #e8e8ea; --line2: #dfe0e3; --hover: #efeff1; --sel: #e6e6e9;
+  --ink: #1c1d1f; --ink-2: #2a2b2e; --ink-3: #6b6f76; --faint: #8b8d93; --blue: #5e6ad2; --focus: #7c8df0;
+  --shadow: none;
+  --f: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0e0e10; --card: #18181b; --sheet: #141416; --soft: #1c1c1f; --line: #26272b; --line2: #323338; --hover: #1f2023; --sel: #26272b;
+  --ink: #ededef; --ink-2: #c9cace; --ink-3: #8a8f98; --faint: #6e727a; --blue: #8b95f0; --focus: #8b95f0;
+  --shadow: none; } }
+body { font-family: var(--f); font-size: 14px; line-height: 1.45; letter-spacing: 0; font-feature-settings: "cv11", "ss03"; -webkit-font-smoothing: antialiased; background: var(--bg); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+h1 { font-size: 20px; font-weight: 600; letter-spacing: -.3px; line-height: 1.25; }
+h2 { letter-spacing: -.15px; }
+.sub { font-size: 13.5px; color: var(--ink-3); }
+.card, .stage { border-radius: 10px; border: 1px solid var(--line); box-shadow: none; }
+.pcard { border: 1px solid var(--line); }
+.pcard:hover { border-color: var(--line2); background: var(--soft); }
+.pcard strong, .sum h2, .toolbar h2, .form h3, .st-name strong { font-weight: 600; }
+.fact, .notes { border-radius: 8px; }
+.fact .l, .notes .t, .fld, .tl-ph, .pick-ph, .ph-head h3 { letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--faint); font-size: 12.5px; }
+.chip { font-weight: 500; border-radius: 20px; font-size: 12px; }
+.link { color: var(--ink-3); font-weight: 500; font-size: 13px; }
+.link:hover { color: var(--ink); text-decoration: none; }
+.btn { font-size: 13px; font-weight: 500; padding: 6px 12px; min-height: 30px; border-radius: 7px; border: 1px solid var(--line2); background: var(--card); }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { background: var(--ink); opacity: .88; }
+.seg { background: var(--sel); border-radius: 8px; padding: 2px; }
+.seg button { border-radius: 6px; font-size: 13px; font-weight: 500; padding: 4px 11px; }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 0 0 1px var(--line); font-weight: 500; }
+.fld input, .fld textarea, .fld select, .ck-add input { border: 1px solid var(--line2); border-radius: 7px; padding: 7px 10px; font-size: 14px; }
+.fld input:focus, .fld textarea:focus, .fld select:focus, .ck-add input:focus, .ho-defect input:not([type=checkbox]):focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); }
+.add, .addph { border-radius: 8px; font-weight: 500; }
+.toast { border-radius: 9px; background: #1c1d1f; font-size: 13px; }
+
+/* frame: quiet side bar on the window colour, page as one sheet with a title bar */
+.shell { background: var(--bg); }
+@media (min-width: 901px) { .shell { grid-template-columns: 232px minmax(0, 1fr); } }
+.pside { background: var(--bg); border-right: 0; padding: 12px 10px; gap: 14px; }
+.pside-brand { padding: 6px 8px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--faint); }
+.pside-brand img { height: 20px; }
+.pside-brand span { border-left-color: var(--line2); }
+.pside-nav { gap: 1px; }
+.pside-label { margin: 16px 8px 4px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--faint); }
+.pside-item { min-height: 30px; padding: 5px 8px; gap: 10px; border-radius: 7px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.pside-item i { width: 6px; height: 6px; background: var(--line2); }
+.pside-item:hover { background: var(--hover); color: var(--ink); }
+.pside-item.is-on { background: var(--sel); color: var(--ink); font-weight: 500; }
+.pside-foot { background: none; border: 0; border-radius: 0; padding: 8px; gap: 6px; font-size: 12.5px; }
+.pside-user b { font-size: 13px; font-weight: 500; }
+.pside-user .role { background: none; border-color: var(--line2); font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: capitalize; }
+.pside-out { color: var(--ink-3); font-size: 12.5px; }
+button.pside-out:hover { color: var(--ink); text-decoration: none; }
+@media (min-width: 901px) {
+  .pmain { margin: 8px 8px 8px 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow: clip; min-height: calc(100dvh - 16px - var(--demo-h, 0px)); }
+  .ptop { display: flex; align-items: center; min-height: 48px; padding: 0 26px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: var(--sheet); }
+  .ptop-menu, .ptop-brand { display: none; }
+  .ptop-title { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pmain > .col { padding-top: 24px; padding-left: 26px; padding-right: 26px; }
+}
+@media (max-width: 900px) {
+  .pside { background: var(--bg); }
+  .ptop { background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: 1px solid var(--line); }
+  .ptop-title { font-size: 13px; font-weight: 500; }
+}

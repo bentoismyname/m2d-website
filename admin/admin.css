@@ -394,3 +394,102 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
   .banner{margin:14px 16px 0}
   h1{font-size:24px}
 }
+
+/* ======================================================================================
+   Linear look (2026-12-20), the same recipe as the Brilliance HQ CRM: Inter at a small size,
+   medium weights instead of bold, grey (not white pills or blue) for what is selected, thin
+   borders and no shadows, and the page as one white sheet set into the grey window beside the
+   side bar. Looks only: every class and behaviour above is unchanged. Comes last on purpose.
+   The sign-in screen has its own stylesheet (assets/portal/login.css) and is not touched.
+   ====================================================================================== */
+:root{
+  --bg:#f4f4f5;--panel:#fff;--line:#e8e8ea;--line2:#dfe0e3;--ink:#1c1d1f;--ink2:#2a2b2e;--muted:#6b6f76;--faint:#8b8d93;
+  --soft:#f4f4f5;--hover:#efeff1;--sel:#e6e6e9;--blue:#5e6ad2;--focus:#7c8df0;
+  --r:10px;--r2:8px;--shadow:none;
+  --apple:"Inter Variable",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+html,body{font:14px/1.45 var(--apple);font-feature-settings:"cv11","ss03";letter-spacing:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1{font-size:17px;font-weight:600;letter-spacing:-.2px}
+h2{font-size:15px;font-weight:600;letter-spacing:-.15px}
+h3{font-size:14px;font-weight:600;letter-spacing:-.1px}
+.muted,.hint{font-size:12.5px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+/* buttons: small, 7px corners, near-black main button */
+.btn{height:30px;padding:0 12px;border-radius:7px;border-color:var(--line2);background:var(--panel);font-size:13px;font-weight:500;gap:7px}
+.btn:hover{background:var(--hover);border-color:var(--line2)}
+.btn--primary,.btn--dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn--primary:hover,.btn--dark:hover{background:#33353a;border-color:#33353a}
+.btn--small{height:26px;padding:0 9px;font-size:12.5px;border-radius:6px}
+.btn--danger{color:#c4314b}
+.btn--danger:hover{background:#fdf0f2}
+.linkbtn{color:var(--muted);font-size:13px;font-weight:500}
+.linkbtn:hover{color:var(--ink);text-decoration:none}
+.iconbtn{width:28px;height:28px;border-radius:7px}
+
+/* fields */
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=url],input[type=search],input:not([type]),select,textarea{border:1px solid var(--line2);border-radius:7px;padding:7px 10px;font-size:14px;background:var(--panel)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(94,106,210,.14)}
+.field > label,.field > .lbl{font-size:12.5px;font-weight:500;color:var(--muted)}
+.check input{accent-color:var(--ink)}
+
+/* frame: grey window, quiet side bar, white page sheet with a 48px title bar */
+.app{background:var(--bg)}
+@media (min-width:861px){.app{grid-template-columns:232px minmax(0,1fr)}}
+.side{background:var(--bg);border-right:0;padding:12px 10px 12px;gap:16px}
+.side > .brand{padding:6px 8px;gap:10px}
+.side > .brand img{height:20px}
+.brand span{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--faint)}
+.side__nav{gap:1px}
+.side__nav a{height:30px;padding:0 8px;gap:10px;border:0;border-radius:7px;font-size:13.5px;font-weight:500;color:var(--ink2)}
+.side__nav a i{width:6px;height:6px;border-radius:50%;background:#c4c6cc}
+.side__nav a:hover{background:#eaeaec;color:var(--ink)}
+.side__nav a.is-on{background:var(--sel);border:0;box-shadow:none;color:var(--ink)}
+.side__nav a.is-on i{background:var(--orange)}
+.side__foot{background:none;border:0;border-radius:0;padding:8px;gap:4px}
+.side__site{color:var(--ink2);font-size:13px;font-weight:500}
+.side__site:hover{text-decoration:underline}
+.side__user{font-size:12.5px;color:var(--faint)}
+.main{margin:8px 8px 8px 0;min-height:calc(100vh - 16px);background:#fcfcfc;border:1px solid #e6e6e8;border-radius:10px;overflow:clip}
+.top{min-height:48px;padding:6px 26px;background:#fcfcfc;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line)}
+.top__mode{font-size:13px;font-weight:500;color:var(--faint);text-transform:capitalize}
+.top__status{font-size:12.5px;color:var(--faint)}
+.top__status.is-dirty{color:#b25000;font-weight:500}
+.banner{margin:16px 26px 0;border-radius:8px;font-size:13px}
+.content{padding:22px 26px 80px;max-width:1180px}
+
+/* page head */
+.phead{margin-bottom:18px;gap:14px}
+.phead p{margin-top:4px;font-size:13.5px;color:var(--muted)}
+.crumb{font-size:12.5px;color:var(--faint)}
+.crumb a{color:var(--muted)}
+
+/* cards, tiles, lists: thin borders, no shadows, no lift on hover */
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px;box-shadow:none}
+.tile{border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:none;transition:border-color .15s}
+.tile:hover{transform:none;box-shadow:none;border-color:var(--line2);background:#fafafa}
+.tile__img{height:110px;margin:-14px -14px 12px;border-radius:10px 10px 0 0}
+.stat{font-size:21px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.section-title,.grouphead{font-size:12.5px;font-weight:500;color:var(--faint)}
+.list{border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.row{padding:9px 14px;border-color:var(--line)}
+.row:hover{background:#f7f7f8}
+.item{border-radius:8px}
+.chip{height:20px;padding:0 8px;border-radius:20px;font-size:12px;font-weight:500}
+.filters button{height:26px;padding:0 10px;border-radius:7px;font-size:12.5px;font-weight:500;border-color:var(--line2)}
+.filters button.is-on{background:var(--sel);border-color:var(--sel);color:var(--ink)}
+.tabs button{font-size:13.5px;font-weight:500}
+.pic,.drop{border-radius:8px}
+.ph,.mcard,.lay,.rtwrap{border-radius:8px}
+.toast{border-radius:9px;background:var(--ink);font-size:13px;font-weight:500}
+
+/* the "Clients & projects" tracker inside the admin */
+.content .trk-root{--t-bg:#f7f7f8;--t-soft:#ececee;--t-line:var(--line);--t-mute:var(--faint);--t-shadow:none}
+
+@media (max-width:860px){
+  .main{margin:0;border:0;border-radius:0;min-height:100vh}
+  .top{padding:6px 14px}
+  .content{padding:18px 16px 80px}
+  .side{background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.16)}
+  h1{font-size:17px}
+}
