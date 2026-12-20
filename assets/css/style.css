@@ -1716,15 +1716,17 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
 @media (max-width:1000px){
   .login-ic{margin-left:auto;width:40px;height:40px}
   .login-ic svg{width:19px;height:19px}
+  .login-ic+.wa{margin-left:0}
 }
 
-/* WhatsApp (2026-12-20): a round button floating at the bottom right on every screen size, like most websites */
-body > .wa{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));z-index:950;width:56px;height:56px;margin:0;border:0;background:#25D366;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+/* Keep the corner dimensions measurable even while the link is in the header. */
+.wa{--wa-size:56px;right:max(22px,env(safe-area-inset-right,0px));bottom:max(22px,env(safe-area-inset-bottom,0px))}
+body > .wa{position:fixed;z-index:950;width:var(--wa-size);height:var(--wa-size);margin:0;border:0;background:#25D366;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 body > .wa svg{width:30px;height:30px}
 body > .wa:hover{transform:scale(1.06)}
 @media (max-width:1000px){
-  body > .wa{width:52px;height:52px;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));border:0}
+  .wa{--wa-size:52px;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px))}
   body > .wa svg{width:28px;height:28px}
 }
-body.menu-open > .wa,body.no-scroll > .wa{opacity:0;pointer-events:none}
+body.no-scroll .wa{visibility:hidden;pointer-events:none}
 body > .wa{transition:transform .4s var(--ease),opacity .3s}

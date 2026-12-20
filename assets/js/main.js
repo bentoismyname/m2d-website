@@ -19,7 +19,6 @@
 
   /* mobile menu */
   const menu=$('.menu'), burger=$('.burger');
-  // WhatsApp floats at the bottom right on every screen size (it sits after the footer in the HTML).
   function toggleMenu(open){
     const o=open??!menu.classList.contains('is-open');
     menu.classList.toggle('is-open',o); document.body.classList.toggle('menu-open',o); document.body.classList.toggle('no-scroll',o);
@@ -599,6 +598,51 @@
   $$('.btn,.header__cta,.pa__ring').forEach(b=>{
     [...b.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()){ const t=n.textContent.trim(); const w=document.createElement('span'); w.className='btn__t'; w.innerHTML='<span>'+t+'</span><span aria-hidden="true">'+t+'</span>'; n.replaceWith(w); } });
   });
+
+  /* Float over clear space. Use the existing header layout while text or controls
+     pass through the corner, without measuring the page on every scroll. */
+  const whatsapp=$('body > .wa');
+  if(whatsapp && burger){
+    function placeWhatsApp(inHeader){
+      const parent=inHeader ? burger.parentElement : document.body;
+      if(whatsapp.parentElement===parent) return;
+      const focused=document.activeElement===whatsapp;
+      parent.insertBefore(whatsapp,inHeader ? burger : null);
+      if(focused) whatsapp.focus({preventScroll:true});
+    }
+
+    if(!window.IntersectionObserver){
+      placeWhatsApp(true);
+    }else{
+      const content=$$('main *,footer *').filter(el=>
+        el.matches('a,button,input,select,textarea,summary,iframe,.vid,[role="status"]') ||
+        [...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.data.trim())
+      );
+      let observer, restore;
+      function watchCorner(){
+        observer?.disconnect();
+        clearTimeout(restore);
+        const style=getComputedStyle(whatsapp);
+        const size=parseFloat(style.getPropertyValue('--wa-size'))+12; // hover and reading clearance
+        const left=Math.max(0,document.documentElement.clientWidth-parseFloat(style.right)-size);
+        const top=Math.max(0,document.documentElement.clientHeight-parseFloat(style.bottom)-size);
+        const occupied=new Set();
+        observer=new IntersectionObserver(entries=>{
+          for(const entry of entries){
+            if(entry.isIntersecting) occupied.add(entry.target);
+            else occupied.delete(entry.target);
+          }
+          clearTimeout(restore);
+          if(occupied.size) placeWhatsApp(true);
+          // Skip short gaps between lines or cards while scrolling.
+          else restore=setTimeout(()=>placeWhatsApp(false),450);
+        },{rootMargin:`-${top}px 0px 0px -${left}px`});
+        content.forEach(el=>observer.observe(el));
+      }
+      watchCorner();
+      addEventListener('resize',watchCorner);
+    }
+  }
 
   /* active nav */
   const path=location.pathname.replace(/index\.html$/,'');
