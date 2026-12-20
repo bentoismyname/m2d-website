@@ -88,9 +88,9 @@ h1,h2,h3,h4{font-weight:300;line-height:1.02;letter-spacing:-.01em;text-transfor
 
 /* ---------- Header ---------- */
 .header{position:fixed;inset:0 0 auto 0;z-index:900;height:var(--header-h);display:flex;align-items:center;transition:background .5s var(--ease),box-shadow .5s,transform .5s var(--ease),height .4s var(--ease);background:#fff;color:var(--ink)}
-.header .container{display:flex;align-items:center;justify-content:space-between;gap:40px}
+.header .container{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,1.25vw,20px)}
 .header__logo img{height:30px;width:auto;transition:filter .4s,height .4s}
-.header__nav{display:flex;gap:clamp(22px,3vw,44px)}
+.header__nav{display:flex;margin-inline:auto;gap:clamp(22px,3vw,44px)}
 .header__nav a{font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;position:relative;padding:6px 0}
 .header__nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
 .header__nav a:hover::after,.header__nav a.is-active::after{transform:scaleX(1);transform-origin:left}
@@ -104,11 +104,17 @@ h1,h2,h3,h4{font-weight:300;line-height:1.02;letter-spacing:-.01em;text-transfor
 .header.is-prelude-done{opacity:1;transform:none;transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .burger{display:none;width:44px;height:44px;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-right:-10px}
 .burger span{display:block;width:26px;height:1.5px;background:currentColor;transition:transform .4s var(--ease),opacity .3s}
+.wa{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;background:#25D366;color:#fff;transition:transform .4s var(--ease)}
+.wa:hover{transform:scale(1.04)}
+.wa svg{width:24px;height:24px;fill:currentColor}
 @media (max-width:1000px){
   .header__nav,.header__cta{display:none}
   .header .container{gap:8px}
   .header__logo,.header__logo img{min-width:0}
   .header__logo img{object-fit:contain}
+  .wa{margin-left:auto;border:3px solid transparent;background-clip:padding-box}
+  .wa:hover{transform:none}
+  .wa svg{width:23px;height:23px}
   .burger{display:flex;flex:none}
 }
 /* mobile menu */
@@ -447,17 +453,6 @@ body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 .footer__bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 30px;padding-top:26px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45)}
 @media (max-width:900px){.footer__top{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.footer__top{grid-template-columns:1fr}}
-
-/* WhatsApp float */
-.wa{position:fixed;right:22px;bottom:22px;z-index:800;width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:transform .4s var(--ease)}
-.wa:hover{transform:translateY(-3px) scale(1.04)}
-.wa svg{width:26px;height:26px;fill:currentColor}
-@media (max-width:1000px){
-  /* Keep a 44px tap target in the header and leave the reading area clear. */
-  .wa{position:static;flex:none;margin-left:auto;width:44px;height:44px;border:3px solid transparent;background-clip:padding-box;box-shadow:none}
-  .wa:hover{transform:none}
-  .wa svg{width:23px;height:23px}
-}
 
 /* ---------- About: story slides ---------- */
 .story{position:relative;background:var(--stone);overflow:hidden}
