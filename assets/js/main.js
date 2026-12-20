@@ -19,9 +19,7 @@
 
   /* mobile menu */
   const menu=$('.menu'), burger=$('.burger');
-  // Older HTML previews still place the WhatsApp link after the footer.
-  const whatsapp=$('body > .wa');
-  if(whatsapp && burger) burger.before(whatsapp);
+  // WhatsApp floats at the bottom right on every screen size (it sits after the footer in the HTML).
   function toggleMenu(open){
     const o=open??!menu.classList.contains('is-open');
     menu.classList.toggle('is-open',o); document.body.classList.toggle('menu-open',o); document.body.classList.toggle('no-scroll',o);
