@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+<script>
+/* Runs first. 1) /admin, /id or /my without the final slash breaks this page's own files, so go to the
+   proper address. 2) Never leave an email or password in the address bar. */
+(function () {
+  var l = location, leaked = /[?&](password|email)=/i.test(l.search);
+  if (/\/(admin|id|my)$/.test(l.pathname)) { l.replace(l.pathname + "/" + (leaked ? "" : l.search) + l.hash); return; }
+  if (leaked) history.replaceState(null, "", l.pathname + l.hash);
+})();
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>M2D Website Admin</title>
@@ -31,7 +40,7 @@
           <h1>Welcome back</h1>
           <p class="lg-sub">Sign in to the M2D admin.</p>
         </div>
-        <form id="loginForm">
+        <form id="loginForm" method="post" onsubmit="return false">
           <label class="lg-field">Email<input type="email" name="email" autocomplete="username" required placeholder="you@m2decor.com"></label>
           <label class="lg-field">Password<input type="password" name="password" autocomplete="current-password" required placeholder="Your password"></label>
           <p class="lg-err" id="loginErr" hidden></p>

@@ -1170,9 +1170,7 @@ async function boot() {
     }
     showApp();
   };
-  const session = await store.session();
-  if (session) return enter();
-  showLogin();
+  // Wire the form before anything else can return early, so Sign in never falls back to a plain page reload.
   $("#loginForm").onsubmit = async e => {
     e.preventDefault(); const f = e.target, btn = f.querySelector("button[type=submit]"); $("#loginErr").hidden = true;
     if (btn.disabled) return;
@@ -1186,6 +1184,9 @@ async function boot() {
     try { await store.magic(email); showLogin("Check your email for a sign-in link.", true); } catch (x) { showLogin(x.message); }
   };
   store.client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && $("#app").hidden) enter(); });
+  const session = await store.session();
+  if (session) return enter();
+  showLogin();
 }
 function showLogin(msg, ok) {
   $("#app").hidden = true; $("#login").hidden = false;

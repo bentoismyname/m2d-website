@@ -2,6 +2,15 @@
 <html lang="en-SG">
 <head>
 <meta charset="utf-8">
+<script>
+/* Runs first. 1) /admin, /id or /my without the final slash breaks this page's own files, so go to the
+   proper address. 2) Never leave an email or password in the address bar. */
+(function () {
+  var l = location, leaked = /[?&](password|email)=/i.test(l.search);
+  if (/\/(admin|id|my)$/.test(l.pathname)) { l.replace(l.pathname + "/" + (leaked ? "" : l.search) + l.hash); return; }
+  if (leaked) history.replaceState(null, "", l.pathname + l.hash);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Renovation · M2D</title>
 <meta name="robots" content="noindex, nofollow">

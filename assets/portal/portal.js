@@ -254,7 +254,7 @@ function renderLogin() {
   const err = L.err ? `<p class="lg-err" role="alert">${esc(L.err)}</p>` : "";
   if (MODE === "client" && (L.mode || "password") === "password") {
     card.innerHTML = `<div>${logo}<h1>Welcome</h1><p class="lg-sub">Sign in to My Renovation with the email and password from your M2D designer.</p></div>
-      <form id="loginForm"><label class="lg-field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com" value="${esc(L.email)}"></label>
+      <form id="loginForm" method="post"><label class="lg-field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@example.com" value="${esc(L.email)}"></label>
         <label class="lg-field">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
         ${err}
         <button class="lg-btn" type="submit" ${L.busy ? "disabled" : ""}>Sign in</button>
@@ -262,7 +262,7 @@ function renderLogin() {
   } else if (MODE === "client") {
     card.innerHTML = `<div>${logo}<h1>${L.sent ? "Check your inbox" : "Sign in with a code"}</h1>
       <p class="lg-sub">${L.sent ? `We sent a sign-in code to <b>${esc(L.email)}</b>. Enter it below, or tap the link in the email.` : "Type the email address you gave your M2D designer and we will send you a one-time code."}</p></div>
-      <form id="loginForm">${L.sent
+      <form id="loginForm" method="post">${L.sent
         ? `<label class="lg-field lg-code">Sign-in code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></label>`
         : `<label class="lg-field">Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(L.email)}" autofocus></label>`}
         ${err}
@@ -270,7 +270,7 @@ function renderLogin() {
         ${L.sent ? `<button class="lg-link" type="button" id="resend">Use a different email</button>` : `<button class="lg-link" type="button" id="usePassword">Sign in with a password instead</button>`}</form>`;
   } else {
     card.innerHTML = `<div>${logo}<h1>Welcome back</h1><p class="lg-sub">Sign in with your M2D staff account.</p></div>
-      <form id="loginForm"><label class="lg-field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@m2decor.com" value="${esc(L.email)}"></label>
+      <form id="loginForm" method="post"><label class="lg-field">Email<input name="email" type="email" autocomplete="username" required placeholder="you@m2decor.com" value="${esc(L.email)}"></label>
         <label class="lg-field">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
         ${err}
         <button class="lg-btn" type="submit" ${L.busy ? "disabled" : ""}>Sign in</button>
