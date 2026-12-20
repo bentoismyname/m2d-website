@@ -312,8 +312,8 @@
   // tl: the opener timeline; expand: how long its expanding step lasts (the first step)
   // the video follows the same easing as the photo's growth, so its last frame lands exactly as the photo fills the screen
   const aoScrub=(tl,expand)=>{ if(!aoVid) return; const ease=gsap.parseEase('power2.inOut'); tl.eventCallback('onUpdate',()=>{ aoWant=ease(Math.min(1,Math.max(0,tl.time()/expand))); if(!aoRaf) aoRaf=requestAnimationFrame(aoSeek); }); };
-  if(ao && window.gsap && window.ScrollTrigger && !reduce && !isStatic && innerWidth>900){
-    gsap.registerPlugin(ScrollTrigger);
+  function desktopOpener(){
+    ao.classList.add('ao--desktop');
     const img=$('.ao__img',ao), panel=$('.ao__panel',ao), hints=$$('.ao__corner',ao), items=$$('.ao__panel > *',ao).filter(e=>!e.classList.contains('dots')&&!e.classList.contains('ao__hint')&&!e.classList.contains('ao__inset')), inset=$('.ao__inset',ao), label=$('.ao__label',ao);
     gsap.set(panel,{x:0,xPercent:0,y:0,yPercent:100});
     // corner words rise in on load, then fade the moment you start scrolling
@@ -334,10 +334,10 @@
       .from(items,{y:28,opacity:0,stagger:.08,duration:.6},'half+=.6')
       .from(inset,{y:40,duration:.6},'half+=.7')
       .to({},{duration:.4});
+    return ()=>ao.classList.remove('ao--desktop');
   }
   // phone: the same idea, zoomed in. The photo starts small in the centre, grows to fill the screen, then the text slides up over it
-  else if(ao && window.gsap && window.ScrollTrigger && !reduce && !isStatic){
-    gsap.registerPlugin(ScrollTrigger);
+  function mobileOpener(){
     ao.classList.add('ao--m');
     const stage=$('.ao__stage',ao), img=$('.ao__img',ao), panel=$('.ao__panel',ao), mlabel=$('.ao__label',ao), corners=$$('.ao__corner',ao), items=$$('.ao__panel > *',ao).filter(e=>!e.classList.contains('dots')&&!e.classList.contains('ao__hint'));
     gsap.set(panel,{yPercent:100});
@@ -351,6 +351,14 @@
       .fromTo(panel,{yPercent:100},{yPercent:0,ease:'power2.inOut',duration:1},'txt')
       .fromTo(items,{y:24,opacity:0},{y:0,opacity:1,stagger:.07,duration:.5},'txt+=.45')
       .to({},{duration:.4});
+    return ()=>ao.classList.remove('ao--m');
+  }
+  // Keep the copy in normal flow on short screens. Revert pinned styles on rotation.
+  if(ao && window.gsap && window.ScrollTrigger && !reduce){
+    gsap.registerPlugin(ScrollTrigger);
+    const mm=gsap.matchMedia();
+    mm.add('(min-width:901px) and (min-height:700px)',desktopOpener);
+    mm.add('(max-width:900px) and (min-height:600px)',mobileOpener);
   }
 
   /* ---------- Home: Real homes scene — centre photo grows on scroll, CTA appears, press to zoom into the portfolio ---------- */
