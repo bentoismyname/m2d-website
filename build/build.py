@@ -221,6 +221,7 @@ ICON_FB = '<svg viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.
 ICON_TT = '<svg viewBox="0 0 24 24"><path d="M16.6 5.8c-1-.7-1.6-1.8-1.6-3h-3.2v13.1a2.7 2.7 0 11-2.7-2.8c.3 0 .6 0 .8.1V9.9a6 6 0 00-.8-.1 6 6 0 106 6V9.3a7.5 7.5 0 004.4 1.4V7.5c-1.1 0-2.1-.6-2.9-1.7z"/></svg>'
 ICON_YT = '<svg viewBox="0 0 24 24"><path d="M23 7.2c-.3-1-1-1.8-2-2C19.2 4.7 12 4.7 12 4.7s-7.2 0-9 .5c-1 .3-1.8 1-2 2C.5 9 .5 12 .5 12s0 3 .5 4.8c.3 1 1 1.8 2 2 1.8.5 9 .5 9 .5s7.2 0 9-.5c1-.3 1.8-1 2-2 .5-1.8.5-4.8.5-4.8s0-3-.5-4.8zM9.7 15.1V8.9l6 3.1-6 3.1z"/></svg>'
 ICON_WA = '<svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.3c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 013.7 12 8.3 8.3 0 1112 20.3z"/></svg>'
+ICON_USER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20c.5-3.7 3.5-5.9 7.4-5.9s6.9 2.2 7.4 5.9"/></svg>'
 ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>'
 ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 ICON_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg>'
@@ -288,6 +289,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
     <a class="header__logo" href="{root}index.html" aria-label="M2D Interior Design and Consultancy, home"><img src="{root}assets/img/logo.png" alt="M2D"><img class="header__tag" src="{root}assets/img/m2d-tagline-idc.svg" alt="Interior Design and Consultancy"></a>
     <nav class="header__nav">{nav}</nav>
     <a class="header__cta" href="{root}contact.html">{T("nav.enquire")} {ICON_ARROW}</a>
+    <a class="login-ic" href="{root}my/" rel="nofollow" aria-label="{T("nav.login")}" title="{T("nav.login")}">{ICON_USER}</a>
     <a class="wa" href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener" aria-label="WhatsApp us">{ICON_WA}</a>
     <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
@@ -295,7 +297,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <div class="menu">
   <button class="menu__close" aria-label="Close menu">{ICON_X}</button>
   <div class="menu__links">{mnav}</div>
-  <div class="menu__foot"><a href="https://wa.me/{SITE['phone_raw']}">WhatsApp {E(SITE['phone'])}</a><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a><a href="{SITE['instagram']}" target="_blank" rel="noopener">@{E(SITE['ig_handle'])}</a></div>
+  <div class="menu__foot"><a class="menu__login" href="{root}my/" rel="nofollow">{ICON_USER}{T("nav.login")}</a><a href="https://wa.me/{SITE['phone_raw']}">WhatsApp {E(SITE['phone'])}</a><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a><a href="{SITE['instagram']}" target="_blank" rel="noopener">@{E(SITE['ig_handle'])}</a></div>
 </div>
 <main>
 {body}
@@ -326,7 +328,7 @@ def footer(root):
         <p>{T("footer.text")}</p>
         <div class="footer__divs">{divs}</div>
       </div>
-      <div><h4>{T("footer.h_info")}</h4><ul>{"".join(f'<li><a href="{root}{h}">{E(t)}</a></li>' for t,h in NAV)}</ul></div>
+      <div><h4>{T("footer.h_info")}</h4><ul>{"".join(f'<li><a href="{root}{h}">{E(t)}</a></li>' for t,h in NAV)}<li><a class="footer__login" href="{root}my/" rel="nofollow">{ICON_USER}{T("nav.login")}</a></li></ul></div>
       <div><h4>{T("footer.h_enquire")}</h4><ul>
         <li><a href="tel:+{SITE['phone_raw']}">{E(SITE['phone'])}</a></li>
         <li><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a></li>

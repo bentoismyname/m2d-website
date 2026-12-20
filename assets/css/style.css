@@ -1705,3 +1705,15 @@ html.static .pfg .pfc[data-reveal]{opacity:1;transform:none}
 .pl__mark,.preloader .pl__tag{width:clamp(130px,14vw,210px)}
 .pl__layer--orange{gap:19px;will-change:opacity}
 @media (max-width:700px){.pl__mark,.preloader .pl__tag{width:min(38vw,170px)}}
+
+/* Client login (2026-12-20): a person icon in the header, plus a login link in the mobile menu and the footer */
+.login-ic{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;transition:background .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)}
+.login-ic svg{width:21px;height:21px}
+.login-ic:hover,.login-ic:focus-visible{background:var(--orange);border-color:var(--orange);color:#fff;outline:0}
+.footer__login,.menu__login{display:inline-flex;align-items:center;gap:8px}
+.footer__login svg,.menu__login svg{width:16px;height:16px;flex:none}
+@media (max-width:1000px){
+  .login-ic{margin-left:auto;width:40px;height:40px}
+  .login-ic svg{width:19px;height:19px}
+  .login-ic+.wa{margin-left:0}
+}

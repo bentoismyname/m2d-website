@@ -866,7 +866,7 @@ COPY = {
     "seo.desc.services": "Explore M2 Decor’s Singapore interior design, renovation and carpentry services, including dedicated renovation options for BTO and resale HDB flats.",
     "services.eyebrow": "Services", "services.title": "Interior Design,\nRenovation & Carpentry",
     "services.lede": "Design, renovation and carpentry by our own crew, plus a handyman team that stays after the handover.",
-    "nav.enquire": "Contact us",
+    "nav.enquire": "Contact us", "nav.login": "Client login",
     "footer.text": "Interior design and turnkey renovation for Singapore homes, with our own carpentry workshop since 2001. CaseTrust accredited · HDB & BCA licensed.",
     "footer.h_info": "Information", "footer.h_projects": "Projects", "footer.h_enquire": "Contact us",
     "footer.copyright": "© 2026 M2 Decor Pte Ltd · All rights reserved",
