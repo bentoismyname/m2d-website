@@ -288,6 +288,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
     <a class="header__logo" href="{root}index.html" aria-label="M2D Interior Design and Consultancy, home"><img src="{root}assets/img/logo.png" alt="M2D"><img class="header__tag" src="{root}assets/img/m2d-tagline-idc.svg" alt="Interior Design and Consultancy"></a>
     <nav class="header__nav">{nav}</nav>
     <a class="header__cta" href="{root}contact.html">{T("nav.enquire")} {ICON_ARROW}</a>
+    <a class="wa" href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener" aria-label="WhatsApp us">{ICON_WA}</a>
     <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -300,7 +301,6 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 {body}
 </main>
 {footer(root)}
-<a class="wa" href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener" aria-label="WhatsApp us">{ICON_WA}</a>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="{root}assets/js/main.js?v={VER}"></script>

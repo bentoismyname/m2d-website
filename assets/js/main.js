@@ -19,17 +19,9 @@
 
   /* mobile menu */
   const menu=$('.menu'), burger=$('.burger');
-  // Keep the same WhatsApp link beside the menu on phones and floating on desktop.
+  // Older HTML previews still place the WhatsApp link after the footer.
   const whatsapp=$('body > .wa');
-  if(whatsapp && burger){
-    const mobileNav=matchMedia('(max-width:1000px)');
-    function placeWhatsApp(){
-      if(mobileNav.matches) burger.before(whatsapp);
-      else document.body.append(whatsapp);
-    }
-    mobileNav.addEventListener('change',placeWhatsApp);
-    if(mobileNav.matches) placeWhatsApp();
-  }
+  if(whatsapp && burger) burger.before(whatsapp);
   function toggleMenu(open){
     const o=open??!menu.classList.contains('is-open');
     menu.classList.toggle('is-open',o); document.body.classList.toggle('menu-open',o); document.body.classList.toggle('no-scroll',o);
