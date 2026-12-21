@@ -925,10 +925,16 @@ async function editProject(slug) {
 
 /* ---------- blog ---------- */
 const postState = p => p.status !== "published" ? ["Draft", "chip--draft"] : (p.date || "") > todaySG() ? ["Scheduled " + fmtDate(p.date), "chip--soon"] : ["Live", "chip--ok"];
+// Existing CMS installations may predate this guide. The first save creates
+// its CMS row. From then on, CMS content and draft status take precedence.
+const budgetGuide = () => SEED.posts.find(post => post.slug === SEED.budget_guide);
 routes.blog = async (slug) => {
   if (slug) return editPost(slug);
   const c = content(); c.innerHTML = "";
-  const posts = (await store.listPosts()).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const posts = (await store.listPosts()).slice();
+  const guide = budgetGuide();
+  if (guide && !posts.some(post => post.slug === guide.slug)) posts.push(guide);
+  posts.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   let filter = "all", q = "";
   c.append(phead("Blog", "Articles on the Blog page, newest first. The three newest also show on the Home page.", h("a", { class: "btn", href: siteUrl("blog.html"), target: "_blank", rel: "noopener" }, "View blog ↗"), h("a", { class: "btn btn--primary", href: "#/blog/new" }, "+ New post")));
   const list = h("div", { class: "list" });
@@ -950,7 +956,8 @@ const CAT_NAMES = { hdb: "HDB & BTO", condo: "Condo", landed: "Landed", styles: 
 async function editPost(slug) {
   const c = content(); c.innerHTML = "";
   const isNew = slug === "new";
-  const found = isNew ? null : await store.getPost(slug);
+  const isGuide = slug === SEED.budget_guide;
+  const found = isNew ? null : (await store.getPost(slug)) ?? (isGuide ? budgetGuide() : null);
   if (!isNew && !found) { c.append(h("p", { class: "empty" }, "That post was not found."), h("a", { class: "btn", href: "#/blog" }, "Back to Blog")); return; }
   const all = await store.listPosts();
   const p = isNew ? { slug: "", title: "", desc: "", date: todaySG(), cover: "", body: "", status: "draft", cats: [], seo_title: "", seo_desc: "" } : clone(found);
@@ -992,6 +999,8 @@ async function editPost(slug) {
         (() => { const i = h("input", { type: "text", value: p.seo_title || "", placeholder: p.title, oninput: e => { p.seo_title = e.target.value; touch(); } }); return [field("Title for Google", i), counter(i, 60)]; })(),
         (() => { const i = h("textarea", { class: "is-short", value: p.seo_desc || "", placeholder: p.desc, oninput: e => { p.seo_desc = e.target.value; touch(); } }); return [field("Description for Google", i), counter(i, 160)]; })()));
     const slugIn = h("input", { type: "text", value: p.slug, oninput: e => { slugTouched = true; p.slug = slugify(e.target.value); touch(); } });
+    // This address identifies the built-in article. Saving a draft hides it.
+    if (isGuide) slugIn.readOnly = true;
     side.append(
       h("section", { class: "card" }, h("h2", {}, "Publish"),
         h("p", { class: "hint", style: { margin: "4px 0 12px" } }, p.status === "published" ? "This post is set to live." : "This post is a draft: only you can see it here."),
@@ -1002,8 +1011,8 @@ async function editPost(slug) {
       h("section", { class: "card" }, h("h2", { style: { marginBottom: "10px" } }, "Cover photo"), mediaField(p.cover, v => { p.cover = v; touch(); })),
       h("section", { class: "card" }, h("h2", {}, "Categories"), h("p", { class: "hint", style: { marginBottom: "8px" } }, "For the filters on the Blog page. Leave all empty to choose automatically from the title."),
         h("div", { style: { display: "grid", gap: "6px" } }, Object.entries(CAT_NAMES).map(([k, l]) => h("label", { class: "check" }, h("input", { type: "checkbox", checked: p.cats.includes(k), onchange: e => { p.cats = e.target.checked ? [...new Set([...p.cats, k])] : p.cats.filter(x => x !== k); touch(); } }), l)))),
-      h("section", { class: "card" }, h("h2", { style: { marginBottom: "10px" } }, "Web address"), slugIn, h("p", { class: "hint", style: { marginTop: "6px" } }, isNew ? "Made from the title." : "Changing it breaks links people have already shared.")),
-      isNew ? null : h("section", { class: "card" }, h("h2", {}, "Delete"), h("p", { class: "hint", style: { margin: "4px 0 12px" } }, "Removes the article at the next publish. Changing it back to draft hides it instead."),
+      h("section", { class: "card" }, h("h2", { style: { marginBottom: "10px" } }, "Web address"), slugIn, h("p", { class: "hint", style: { marginTop: "6px" } }, isGuide ? "This guide has a fixed address. Save it as a draft to hide it." : isNew ? "Made from the title." : "Changing it breaks links people have already shared.")),
+      isNew || isGuide ? null : h("section", { class: "card" }, h("h2", {}, "Delete"), h("p", { class: "hint", style: { margin: "4px 0 12px" } }, "Removes the article at the next publish. Changing it back to draft hides it instead."),
         h("button", { type: "button", class: "btn btn--danger", onclick: async () => { if (await confirmBox(`Delete "${p.title}"?`)) { try { await store.deletePost(oldSlug); setDirty(false); toast("Deleted.", "ok"); location.hash = "#/blog"; } catch (e) { toast(e.message, "err"); } } } }, "Delete post")));
   };
   editPostDraw();
