@@ -46,7 +46,7 @@
     rowDelays(); addEventListener('resize',rowDelays); addEventListener('load',rowDelays);
     document.addEventListener('click',e=>{ if(e.target.closest('.filters button')) setTimeout(rowDelays,0); });
   }
-  const SKIP='.pfm__empty,.form,.hero,.preloader,.pa,.hs,.pf,.spread,.about-open,.menu,.header,.footer,.svc,.marquee,.ig,.team-hero';
+  const SKIP='.favs,.pfm__empty,.form,.hero,.preloader,.pa,.hs,.pf,.spread,.about-open,.menu,.header,.footer,.svc,.marquee,.ig,.team-hero';
   $$('h1,h2,h3,h4,.eyebrow,.lede,.body,.statement,.credits,p,li,.stat,.link,.btn,figcaption,blockquote,dt,dd').forEach(el=>{
     if(el.closest(SKIP)||el.closest('[data-reveal]')||el.hasAttribute('data-reveal')||el.closest('[data-clip]')) return;
     if(el.matches('li,dt,dd,p')&&el.closest('.body,.article__body,.faq,.step,.credits,.spread__page,.form')) return;
@@ -424,7 +424,7 @@
       const url=trigger.src;
       if(!positions.has(url)){
         positions.set(url,photos.length);
-        photos.push({url,alt:trigger.alt,caption:note});
+        photos.push({url,alt:trigger.alt,caption:note,id:trigger.dataset.photoId});
       }else if(note && !photos[positions.get(url)].caption){
         photos[positions.get(url)].caption=note;
       }
@@ -449,6 +449,8 @@
       const photo=photos[index];
       image.src=photo.url;
       image.alt=photo.alt;
+      image.dataset.photoId=photo.id || '';
+      lightbox.dispatchEvent(new Event('photochange'));
       caption.textContent=photo.caption;
       caption.hidden=!photo.caption;
       counter.textContent=`${index+1} / ${photos.length}`;
@@ -606,6 +608,7 @@
           Property:d.get('property')||'—', 'Budget (SGD)':d.get('budget')||'—', 'Key collection':d.get('keys')||'—',
           'How they know us':d.get('source')||'—', Message:d.get('message')||'—',
           ...(project ? {'Project inspiration':project.name, 'Project link':project.url} : {}),
+          ...(d.get('favourites') ? {'My favourites':d.get('favourites')} : {}),
           Page:$('link[rel="canonical"]').href
         })});
         const j=await r.json().catch(()=>({}));
@@ -640,11 +643,11 @@
       if(focused) whatsapp.focus({preventScroll:true});
     }
 
-    if(!window.IntersectionObserver){
+    if(!window.IntersectionObserver || document.body.classList.contains('is-favourites')){
       placeWhatsApp(true);
     }else{
       const content=$$('main *,footer *').filter(el=>
-        el.matches('a,button,input,select,textarea,summary,iframe,.vid,[role="status"]') ||
+        el.matches('a,button,img[data-photo-id],input,select,textarea,summary,iframe,.vid,[role="status"]') ||
         [...el.childNodes].some(n=>n.nodeType===Node.TEXT_NODE && n.data.trim())
       );
       let observer, restore;

@@ -7,7 +7,7 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
 
     python3 build/build.py
 """
-import os, json, re, html, sys, time, datetime, struct
+import os, json, re, html, sys, time, datetime, struct, base64, hashlib
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
@@ -267,6 +267,115 @@ def business_json_ld():
     return f'<script type="application/ld+json">{payload}</script>'
 
 
+# ============================ MY FAVOURITES ============================
+ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5 3.9 12.6C-2.1 6.4 6.5-.8 12 5.8c5.5-6.6 14.1.6 8.1 6.8Z"/></svg>'
+
+
+def favourite_key(project, photo=""):
+    # Short, URL-safe references to public items. Sorting the gallery or editing
+    # a caption should never change which image a saved link points to.
+    identity = project["slug"] + "\n" + photo.lstrip("/")
+    digest = hashlib.sha256(identity.encode("utf-8")).digest()
+    return base64.urlsafe_b64encode(digest[:6]).decode("ascii")
+
+
+def save_project(p, labelled=False):
+    kind = "fav-project" if labelled else "fav-pin"
+    label = '<span>Save project</span>' if labelled else ""
+    return (f'<button class="fav-toggle {kind}" type="button" hidden data-save="{favourite_key(p)}" '
+            f'data-item="{E(p["name"])}" aria-pressed="false">{ICON_HEART}{label}</button>')
+
+
+def favourites_data(*, details=False):
+    """Share only published projects. The enquiry page needs IDs and names only."""
+    homes = []
+    used = set()
+    for p in PROJ:
+        key = favourite_key(p)
+        home = dict(id=key, name=p["name"], photos=[])
+        if details:
+            home.update(url=f'projects/{p["slug"]}', image=thumb(p["cover"]),
+                        info=[v for v in (p["type"].replace("Residential · ", ""), p["area"]) if v and v != "TBC"])
+        # Match the order of the gallery viewer, including a repeated cover only once.
+        sources = [photo["src"] for photo in p["images"]]
+        if p["layout"] in ("editorial", "collage"):
+            sources.insert(0, p["cover"])
+        for number, source in enumerate(dict.fromkeys(sources), 1):
+            photo = dict(id=favourite_key(p, source))
+            if details:
+                photo.update(image=thumb(source), number=number)
+            home["photos"].append(photo)
+        for entry in [home, *home["photos"]]:
+            if entry["id"] in used:
+                raise ValueError(f'Duplicate favourite reference in {p["slug"]}')
+            used.add(entry["id"])
+        homes.append(home)
+    data = json.dumps(homes, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    return f'<script type="application/json" id="favourites-data">{data}</script>'
+
+
+def favourites_page():
+    body = f'''
+<section class="favs container" aria-labelledby="fav-title">
+  <div class="favs__heading">
+    <div>
+      <a class="fav-back" href="portfolio.html">{ICON_L} Portfolio</a>
+      <h1 id="fav-title"><span>My favourites</span><i>.</i></h1>
+    </div>
+    <p class="favs__note"><span>Saved in this browser only.</span>
+      <a class="favs__friend" target="_blank" rel="noopener" hidden>Share with a friend on WhatsApp ↗</a>
+    </p>
+  </div>
+  <noscript>Enable JavaScript to save and view favourites.</noscript>
+  <div class="favs__empty" hidden>
+    <img src="assets/img/hozon/01.jpg" alt="">
+    <div>
+      <h2>Start your shortlist</h2>
+      <p>Tap the heart on a project or photo to save it here. No sign-in needed.</p>
+      <a class="btn" href="portfolio.html">Browse projects {ICON_ARROW}</a>
+    </div>
+  </div>
+  <div class="favs__tools" hidden>
+    <div class="favs__counts"></div>
+    <div class="favs__actions">
+      <button class="fav-action fav-copy" type="button">Copy link</button>
+      <a class="fav-action fav-enquire" href="contact.html#enquiry">Send enquiry {ICON_ARROW}</a>
+      <a class="fav-action fav-whatsapp" href="{E(whatsapp_url())}" rel="noopener" target="_blank">{ICON_WA} WhatsApp M2D</a>
+    </div>
+  </div>
+  <div class="favs__manual" hidden>
+    <label>Copy this shortlist link <input type="text" readonly></label>
+  </div>
+  <div class="favs__grid"></div>
+  <a class="link fav-more" href="portfolio.html" hidden>Explore more projects {ICON_ARROW}</a>
+  <template id="fav-card">
+    <article class="fav-card">
+      <a><div class="fav-card__image"><img loading="lazy" alt=""></div>
+        <span class="fav-card__kind"></span>
+        <h2></h2><span class="fav-card__info"></span>
+      </a>
+    </article>
+  </template>
+</section>
+{favourites_data(details=True)}
+'''
+    return shell("My Favourites · M2 Decor", body, path="/favourites", body_class="is-favourites",
+                 extra_head='<meta name="robots" content="noindex,follow">')
+
+
+def favourites_enquiry():
+    return f'''<div class="fav-attach" hidden>
+      <input type="hidden" name="favourites" disabled>
+      <button type="button" class="fav-attach__add">{ICON_HEART} <span></span></button>
+      <div class="fav-attach__selection" hidden>
+        {ICON_HEART}
+        <div><strong>My favourites</strong><span></span>
+          <a target="_blank" rel="noopener">View shortlist ↗</a></div>
+        <button type="button" aria-label="Remove shortlist from enquiry">{ICON_X}</button>
+      </div>
+    </div>'''
+
+
 def project_url(project):
     return f'{PUBLIC_ORIGIN}/projects/{project["slug"]}'
 
@@ -285,6 +394,8 @@ def contact_href(root, project=None, *, enquiry=False):
     return url + "#enquiry" if project or enquiry else url
 
 def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path, project=None):
+    if project or path in ("/portfolio", "/favourites", "/contact"):
+        extra_head += f'<link rel="stylesheet" href="{root}assets/css/favourites.css?v={VER}">'
     whatsapp = E(whatsapp_url(project))
     contact_link = contact_href(root, project)
     nav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV if h != "contact.html")
@@ -311,6 +422,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
     <a class="header__logo" href="{root}index.html" aria-label="M2D Interior Design and Consultancy, home"><img src="{root}assets/img/logo.png" alt="M2D"><img class="header__tag" src="{root}assets/img/m2d-tagline-idc.svg" alt="Interior Design and Consultancy"></a>
     <nav class="header__nav">{nav}</nav>
     <a class="header__cta" href="{contact_link}">{T("nav.enquire")} {ICON_ARROW}</a>
+    <a class="fav-nav" href="{root}favourites.html" rel="nofollow" aria-label="My favourites" title="My favourites">{ICON_HEART}<span hidden></span></a>
     <a class="login-ic" href="{root}my/" rel="nofollow" aria-label="{T("nav.login")}" title="{T("nav.login")}">{ICON_USER}</a>
     <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
@@ -320,6 +432,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
   <div class="menu__links">{"".join(links)}</div>
   <div class="menu__foot"><a class="menu__login" href="{root}my/" rel="nofollow">{ICON_USER}{T("nav.login")}</a><a href="{whatsapp}">WhatsApp {E(SITE['phone'])}</a><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a><a href="{SITE['instagram']}" target="_blank" rel="noopener">@{E(SITE['ig_handle'])}</a></div>
 </div>
+<div class="fav-status" role="status" hidden></div>
 <main>
 {body}
 </main>
@@ -330,6 +443,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <script src="{root}assets/js/main.js?v={VER}"></script>
 <script src="{root}assets/js/floor-plan-tracking.js?v={VER}"></script>
 {extra_body}
+<script defer src="{root}assets/js/favourites.js?v={VER}"></script>
 </body>
 </html>'''
 
@@ -350,7 +464,7 @@ def footer(root, links):
         <p>{T("footer.text")}</p>
         <div class="footer__divs">{divs}</div>
       </div>
-      <div><h4>{T("footer.h_info")}</h4><ul>{"".join(f'<li>{link}</li>' for link in links)}<li><a class="footer__login" href="{root}my/" rel="nofollow">{ICON_USER}{T("nav.login")}</a></li></ul></div>
+      <div><h4>{T("footer.h_info")}</h4><ul>{"".join(f'<li>{link}</li>' for link in links)}<li><a href="{root}favourites.html" rel="nofollow">My favourites</a></li><li><a class="footer__login" href="{root}my/" rel="nofollow">{ICON_USER}{T("nav.login")}</a></li></ul></div>
       <div><h4>{T("footer.h_enquire")}</h4><ul>
         <li><a href="tel:+{SITE['phone_raw']}">{E(SITE['phone'])}</a></li>
         <li><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a></li>
@@ -816,16 +930,17 @@ def portfolio():
         lazy = "" if i == 0 else ' loading="lazy"'
         available_types.update(categories)
         available_sizes.update(sizes)
-        return (f'<a class="{cls}" href="{href}" data-type="{" ".join(categories)}" '
+        return (f'<article class="{cls}" data-type="{" ".join(categories)}" '
                 f'data-size="{" ".join(sizes)}" data-style="{" ".join(tags)}" data-reveal>'
-                f'<figure class="pfc__media"><img src="{src}" alt="{alt}"{lazy}></figure>'
+                f'<a class="pfc__open" href="{href}" aria-label="View {E(p["name"])}"></a>'
+                f'<figure class="pfc__media"><img src="{src}" alt="{alt}"{lazy}>{save_project(p)}</figure>'
                 f'<div class="pfc__text">'
                 f'<div class="pfc__kick"><span>Cover story</span><span>{E(type_label)}</span></div>'
                 f'<div class="pfc__head"><h2 class="pfc__name">{E(p["name"])}</h2></div>'
                 f'<div class="pfc__facts">{facts}</div>'
                 f'<p class="pfc__quote">{E(p.get("tagline", ""))}</p>'
                 f'<div class="pfc__meta"><span>{E(p["place"])}</span><span>{E(p.get("year", ""))}</span></div>'
-                f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span></div></a>')
+                f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span></div></article>')
 
     available_types, available_sizes = set(), set()
     cards = "".join(card(i, p) for i, p in enumerate(PROJ))
@@ -882,7 +997,8 @@ def project(idx):
     p = PROJ[idx]; r = "../"
     g = p["images"]
     layout = p["layout"]
-    def src(n): return U(n["src"], r)
+    def photo_attrs(source):
+        return f'src="{E(U(source, r))}" data-photo-id="{favourite_key(p, source)}"'
     def caption(n):
         text = str(n.get("caption") or "").strip()
         return f'<figcaption class="project-photo-caption">{E(text)}</figcaption>' if text else ""
@@ -953,7 +1069,7 @@ def project(idx):
         out = ""
         for i in range(n):
             side = "pa__row--r" if i % 2 else ""
-            out += f'<div class="pa__row {side}"><figure data-clip><img src="{src(photos[i])}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy">{caption(photos[i])}</figure><div class="pa__row-txt" data-reveal><p class="body">{E(texts[i])}</p></div></div>'
+            out += f'<div class="pa__row {side}"><figure data-clip><img {photo_attrs(photos[i]["src"])} alt="{E(p["name"])}, {E(p["place"])}" loading="lazy">{caption(photos[i])}</figure><div class="pa__row-txt" data-reveal><p class="body">{E(texts[i])}</p></div></div>'
         return out, photos[n:]
     title = f'{p["name"]} · M2D Portfolio'
 
@@ -984,7 +1100,7 @@ def project(idx):
             photo_start += size
             text_start += length
             alt = E(", ".join(filter(None, (p["name"], p["place"]))))
-            tiles = "".join(f'<figure class="mz__t"><img src="{src(n)}" alt="{alt}" loading="lazy">{caption(n)}</figure>' for n in group)
+            tiles = "".join(f'<figure class="mz__t"><img {photo_attrs(n["src"])} alt="{alt}" loading="lazy">{caption(n)}</figure>' for n in group)
             motion = " data-mz" if animate else ""
             mosaic = f'<div class="mz mz--{patterns[size]}"{motion}>{tiles}</div>'
             side = "cl__block--r" if i % 2 else ""
@@ -998,11 +1114,11 @@ def project(idx):
 <section class="proj-hero proj-hero--collage">
   <div class="container">
     <div class="proj-hero__top">
-      <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p></div>
+      <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p>{save_project(p, labelled=True)}</div>
 {meta}
     </div>
   </div>
-  <div class="container proj-hero__coverwrap"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
+  <div class="container proj-hero__coverwrap"><div class="proj-cover" data-clip><img {photo_attrs(p["cover"])} alt="{E(p["name"])}"></div></div>
 </section>
 {cover_caption}
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
@@ -1014,20 +1130,20 @@ def project(idx):
 
     if layout == "reveal":
         main_n = g[0]; corners_n = (g[1:5] + g[1:5])[:4]; rest = g[5:] if len(g) > 5 else g[1:]
-        spread = "".join(f'<figure class="pa__ph pa__ph--{i+1}"><img src="{src(n)}" alt="">{caption(n)}</figure>' for i, n in enumerate(corners_n))
+        spread = "".join(f'<figure class="pa__ph pa__ph--{i+1}"><img {photo_attrs(n["src"])} alt="">{caption(n)}</figure>' for i, n in enumerate(corners_n))
         rows, left = text_rows(rest)
         for i, n in enumerate(left):
             side = "pa__row--r" if (i + len(paras)) % 2 else ""
-            rows += f'<div class="pa__row pa__row--solo {side}"><figure data-clip><img src="{src(n)}" alt="{E(p["name"])}" loading="lazy">{caption(n)}</figure></div>'
+            rows += f'<div class="pa__row pa__row--solo {side}"><figure data-clip><img {photo_attrs(n["src"])} alt="{E(p["name"])}" loading="lazy">{caption(n)}</figure></div>'
         body = f'''
 <section class="pa">
   <div class="pa__side">
     <span class="eyebrow no-line">{name_date}</span>
     <h1 class="pa__title">{E(p["place"])}</h1>
     <p>{E(p["tagline"])}</p>
-    <div class="meta">{facts}</div>
+    <div class="meta">{facts}</div>{save_project(p, labelled=True)}
   </div>
-  <figure class="pa__main"><img src="{src(main_n)}" alt="{E(p["name"])}">{caption(main_n)}</figure>
+  <figure class="pa__main"><img {photo_attrs(main_n["src"])} alt="{E(p["name"])}">{caption(main_n)}</figure>
   {spread}
 </section>
 <section id="story" class="container pa__rows">{rows}</section>
@@ -1038,14 +1154,14 @@ def project(idx):
         return shell(title, body, r, desc=p["tagline"], body_class="is-reveal", path=f'/projects/{p["slug"]}', project=p)
 
     if layout == "horizontal":
-        panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{name_date}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div></div>'''
+        panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{name_date}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div>{save_project(p, labelled=True)}</div>'''
         k = 0
         for i, n in enumerate(g):
             if i % 3 == 0 and k < len(paras):
                 panels += f'<div class="hs__panel hs__panel--txt"><p class="body">{E(paras[k])}</p></div>'; k += 1
             tall = "hs__panel--tall" if i % 3 == 1 else ""
             first = " hs__panel--first" if i == 0 else ""
-            panels += f'<div class="hs__panel hs__panel--img {tall}{first}"><figure><img src="{src(n)}" alt="{E(p["name"])}, {E(p["place"])}" loading="lazy">{caption(n)}</figure></div>'
+            panels += f'<div class="hs__panel hs__panel--img {tall}{first}"><figure><img {photo_attrs(n["src"])} alt="{E(p["name"])}, {E(p["place"])}" loading="lazy">{caption(n)}</figure></div>'
         panels += f'<div class="hs__panel hs__panel--end"><a class="hs__next" href="{nxt["slug"]}.html"><span>Next project</span><b>{E(nxt["name"])}</b></a></div>'
         body = f'''
 <section class="hs">
@@ -1066,11 +1182,11 @@ def project(idx):
 <section class="proj-hero">
   <div class="container">
     <div class="proj-hero__top">
-      <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p></div>
+      <div><span class="eyebrow proj-hero__eyebrow">{T("portfolio.title")}</span><h1 class="display">{E(p["name"])}</h1><p class="lede proj-hero__tag">{E(p["tagline"])}</p>{save_project(p, labelled=True)}</div>
 {meta}
     </div>
   </div>
-  <div class="container" style="margin-top:clamp(28px,4vw,60px)"><div class="proj-cover" data-clip><img src="{U(p["cover"], r)}" alt="{E(p["name"])}"></div></div>
+  <div class="container" style="margin-top:clamp(28px,4vw,60px)"><div class="proj-cover" data-clip><img {photo_attrs(p["cover"])} alt="{E(p["name"])}"></div></div>
 </section>
 {cover_caption}
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
@@ -1292,6 +1408,7 @@ def contact():
 </section>
 <section class="container contact">
   <form class="form" id="enquiry" method="post" aria-label="Renovation enquiry" data-to="{E(SITE['email'])}" data-thanks="{T("contact.form_thanks")}" data-error="{T("contact.form_error")}" data-sending="{T("contact.form_sending")}" data-wait="{T("contact.form_wait")}">
+    {favourites_enquiry()}
     <div class="form__project" data-projects="{E(json.dumps(references, ensure_ascii=False))}" hidden>
       <img width="76" height="64" alt="">
       <div><span>Inspired by</span><strong></strong></div>
@@ -1336,7 +1453,7 @@ def contact():
 </section>
 <div class="map"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=M2%20Decor%20Pte%20Ltd&ll=1.454737,103.7983522&z=17&hl=en&output=embed" title="M2 Decor Pte Ltd on Google Maps"></iframe></div>
 '''
-    return shell(COPY.get("seo.title.contact", ""), body, r, desc=COPY.get("seo.desc.contact", ""), body_class="is-contact", path="/contact")
+    return shell(COPY.get("seo.title.contact", ""), body, r, desc=COPY.get("seo.desc.contact", ""), extra_body=favourites_data(), body_class="is-contact", path="/contact")
 
 # ============================ WRITE ============================
 def w(path, s):
@@ -1389,6 +1506,7 @@ def prune(folder, keep):
 
 if __name__ == "__main__":
     w("index.html", home()); w("about.html", about()); w("portfolio.html", portfolio()); w("blog.html", blog()); w("contact.html", contact()); w("services.html", services_page())
+    w("favourites.html", favourites_page())
     for slug, service in SERVICES.items(): w(f"services/{slug}.html", renovation_page(slug, service))
     w(f"services/{FLEXI_PATH}.html", renovation_page(FLEXI_PATH, FLEXI))
     for i in range(len(PROJ)): w(f"projects/{PROJ[i]['slug']}.html", project(i))
