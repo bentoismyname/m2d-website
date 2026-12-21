@@ -497,6 +497,30 @@ PROJECT_LAYOUT = {   # "collage": write-up beside photo mosaics that fly in from
 # background tone for the reveal card page (one per project; falls back to warm sand)
 PROJECT_LAYOUT.update({"sienna-lounge": "collage", "linen-cove": "collage", "quiet-passage": "collage"})
 
+# Portfolio labels for the existing homes. Editors can override these in the CMS.
+PROJECT_STYLES = {
+    "hotel-at-home": "Hotel-inspired",
+    "japandi-spirit": "Japandi, Scandinavian",
+    "embrace-serenity": "Hotel-inspired",
+    "hozon": "Japandi, Minimalist",
+    "urban-fusion": "Industrial",
+    "chaseki": "Minimalist",
+    "oak-and-ember": "Warm modern",
+    "fu": "Warm modern",
+    "nimbus": "Warm modern",
+    "sonata": "Scandinavian",
+    "rattan": "Retro",
+    "aura": "Minimalist",
+    "solenne": "Warm modern, Minimalist",
+    "vesper": "Hotel-inspired, Warm modern",
+    "cadence": "Warm modern",
+    "tessera": "Warm modern",
+    "sienna-lounge": "Retro, Hotel-inspired",
+    "linen-cove": "Scandinavian, Warm modern",
+    "quiet-passage": "Japandi, Minimalist",
+}
+
+
 PROJECT_TONE = {}  # all project pages stay white
 # optional short captions per photo number, e.g. {"hozon": {"01": "Dining · built-in bench"}}
 PROJECT_CAPTIONS = {}
