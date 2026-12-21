@@ -46,7 +46,7 @@
     rowDelays(); addEventListener('resize',rowDelays); addEventListener('load',rowDelays);
     document.addEventListener('click',e=>{ if(e.target.closest('.filters button')) setTimeout(rowDelays,0); });
   }
-  const SKIP='.form,.hero,.preloader,.pa,.hs,.pf,.spread,.about-open,.menu,.header,.footer,.svc,.marquee,.ig,.team-hero';
+  const SKIP='.pfm__empty,.form,.hero,.preloader,.pa,.hs,.pf,.spread,.about-open,.menu,.header,.footer,.svc,.marquee,.ig,.team-hero';
   $$('h1,h2,h3,h4,.eyebrow,.lede,.body,.statement,.credits,p,li,.stat,.link,.btn,figcaption,blockquote,dt,dd').forEach(el=>{
     if(el.closest(SKIP)||el.closest('[data-reveal]')||el.hasAttribute('data-reveal')||el.closest('[data-clip]')) return;
     if(el.matches('li,dt,dd,p')&&el.closest('.body,.article__body,.faq,.step,.credits,.spread__page,.form')) return;
@@ -481,13 +481,85 @@
     stage.addEventListener('touchcancel',()=>{ touchStart=null; },{passive:true});
   }
 
+  /* ---------- Portfolio filters ---------- */
+  const bar=$('.pfm__bar');
+  if(bar){
+    const grid=$('.pfg'), empty=$('.pfm__empty'), reset=$('button',bar), back=$('.pfm__back');
+    const fields=$$('select',bar), cards=$$('.pfc',grid);
+    const matches=(card,field)=>!field.value||card.dataset[field.name].split(' ').includes(field.value);
+
+    function update(){
+      const results=cards.filter(card=>fields.every(field=>matches(card,field)));
+      const count=results.length, active=fields.some(field=>field.value);
+      grid.classList.toggle('is-filtered',active);
+      grid.hidden=count===0;
+      empty.hidden=count!==0;
+      back.hidden=count<2;
+      cards.forEach((card,i)=>{
+        card.hidden=!results.includes(card);
+        card.classList.toggle('pfc--cover',active ? count===1&&!card.hidden : i===0);
+      });
+      fields.forEach(field=>{
+        field.closest('label').classList.toggle('is-selected',!!field.value);
+        // Choices must work with the other filters. "All" always clears this field.
+        const candidates=cards.filter(card=>fields.every(other=>other===field||matches(card,other)));
+        for(const option of field.options){
+          option.disabled=!!option.value&&!option.selected&&!candidates.some(card=>card.dataset[field.name].split(' ').includes(option.value));
+        }
+      });
+      $('output',bar).textContent=count===1?'1 home':count+' homes';
+      reset.disabled=!active;
+    }
+
+    function restore(){
+      const params=new URLSearchParams(location.search);
+      for(const field of fields){
+        field.value=params.get(field.name)||'';
+        if(field.selectedIndex<0)field.selectedIndex=0;
+      }
+      update();
+    }
+
+    function apply(){
+      update();
+      // Keep the filtered collection shareable without adding a history entry per choice.
+      const url=new URL(location.href);
+      for(const field of fields){
+        if(field.value)url.searchParams.set(field.name,field.value);
+        else url.searchParams.delete(field.name);
+      }
+      history.replaceState(history.state,'',url);
+    }
+    function clear(){
+      fields.forEach(field=>field.value='');
+      apply();
+      fields[0].focus({preventScroll:true});
+      if(bar.getBoundingClientRect().top<header.getBoundingClientRect().bottom){
+        bar.scrollIntoView({behavior:reduce?'instant':'smooth'});
+      }
+    }
+    back.addEventListener('click',()=>{
+      fields[0].focus({preventScroll:true});
+      bar.scrollIntoView({behavior:reduce?'instant':'smooth'});
+    });
+    bar.addEventListener('change',apply);
+    reset.addEventListener('click',clear);
+    $('button',empty).addEventListener('click',clear);
+    addEventListener('popstate',restore);
+    addEventListener('pageshow',event=>{ if(event.persisted)restore(); });
+    restore();
+    bar.hidden=false;
+  }
+
+
   /* ---------- Blog filters ---------- */
   const filters=$('.filters');
   if(filters){
-    const posts=$$('.posts .post[data-cat], .pfg [data-cat]'), grid=$('.pfg');
+    const posts=$$('.posts .post[data-cat]');
     $$('button',filters).forEach(b=>b.addEventListener('click',()=>{
       $$('button',filters).forEach(x=>x.classList.remove('is-active')); b.classList.add('is-active');
-      const f=b.dataset.filter; if(grid) grid.classList.toggle('is-filtered',f!=='all'); posts.forEach(p=>{ p.style.display=(f==='all'||p.dataset.cat.split(',').includes(f))?'':'none'; });
+      const f=b.dataset.filter;
+      posts.forEach(p=>{ p.style.display=(f==='all'||p.dataset.cat.split(',').includes(f))?'':'none'; });
     }));
   }
 

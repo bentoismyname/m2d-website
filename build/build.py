@@ -132,8 +132,10 @@ def load_content():
         imgs = [i if isinstance(i, dict) else dict(src=i, caption="") for i in (p.get("images") or [])]
         imgs = [i for i in imgs if i.get("src")]
         if not imgs or p.get("enabled") is False: continue
-        q = dict(p); q["images"] = imgs
-        q["slug"] = _slug(p.get("slug") or p.get("name")) or "project"
+        slug = _slug(p.get("slug") or p.get("name")) or "project"
+        if p.get("design_style") is None:
+            p["design_style"] = C.PROJECT_STYLES.get(slug, "")
+        q = dict(p, images=imgs, slug=slug)
         q["images"] = [
             dict(photo, caption=photo.get("caption") or built_in_captions.get((q["slug"], photo["src"].lstrip("/")), ""))
             for photo in imgs
@@ -748,53 +750,132 @@ def about():
     return shell(COPY.get("seo.title.about", ""), body, r, desc=COPY.get("seo.desc.about", ""), path="/about")
 
 # ============================ PORTFOLIO ============================
+# ---------- Portfolio browsing ----------
+def floor_area(area):
+    """Return whole square feet for filtering. Prefer the published ft² figure when both units exist."""
+    text = area.lower().replace(",", "")
+    for units, factor in ((r"sq\.?\s*(?:ft|feet)|ft²|square feet", 1),
+                          (r"sq\.?\s*m|m²|square met(?:res|ers)", 10.7639)):
+        match = re.search(r"(\d+(?:\.\d+)?)\s*(?:" + units + r")\b", text)
+        if match:
+            feet = round(float(match[1]) * factor)
+            return feet or None
+    return None
+
 def portfolio():
-    """The portfolio as a magazine contents page, laid out like the journal: a masthead, type filters, the cover
-    story across the full width, then every other home in a four-column grid. Two tiles run double-width with the
-    story printed over the photo, so the grid reads like a magazine page rather than a catalogue."""
-    r = ""
-    WIDE = {1, 6}   # grid positions that span two columns
-    def kind(p):
-        t = p.get("type", "").lower()
-        if not t: return ""
-        return "hdb" if ("hdb" in t or "bto" in t) else "condo" if "condo" in t else "landed"
-    def short(p):
-        return p.get("type", "").replace("Residential · ", "")
+    """Build the filter choices from published homes only."""
+    types = {"hdb": "HDB (all)", "bto": "HDB BTO", "flexi": "HDB Flexi",
+             "condo": "Condominium", "landed": "Landed", "other": "Other"}
+    areas = [(600, "under-600", "Under 600 sq ft"), (1000, "600-999", "600–999 sq ft"),
+             (1200, "1000-1199", "1,000–1,199 sq ft"), (float("inf"), "1200-plus", "1,200+ sq ft")]
+    layouts, styles = {}, {}
+
     def card(i, p):
-        n = f"{i+1:02d}"; href = f'projects/{p["slug"]}.html'
-        cls = "pfc pfc--cover" if i == 0 else ("pfc pfc--wide" if i in WIDE else "pfc")
-        img = p.get("cover") or p.get("portrait") or ""
-        src = U(img if (i == 0 or i in WIDE) else thumb(img), r)
-        kicker = "<span>Cover story</span>" if i == 0 else ""
+        kind = p["type"].lower()
+        categories, sizes = [], []
+        if "hdb" in kind or "bto" in kind or "flexi" in kind:
+            categories.append("hdb")
+            if "bto" in kind: categories.append("bto")
+            if "flexi" in kind: categories.append("flexi")
+            rooms = re.search(r"(\d+)[\s-]*room", kind + " " + p["rooms"].lower())
+            if rooms:
+                key = f"hdb-{rooms[1]}"
+                layouts[key] = f"{rooms[1]}-room HDB"
+                sizes.append(key)
+        elif "condo" in kind:
+            categories.append("condo")
+            # A converted home's current layout can differ from its original unit type.
+            beds = re.search(r"(\d+)[\s-]*bed", p["rooms"].lower() + " " + kind)
+            if beds:
+                key = f"condo-{beds[1]}"
+                layouts[key] = f"{beds[1]}-bed condo"
+                sizes.append(key)
+        else:
+            categories.append("landed" if "landed" in kind else "other")
+
+        area = floor_area(p["area"])
+        if area:
+            sizes.append(next(key for limit, key, label in areas if area < limit))
+        tags = {}
+        for tag in p["design_style"].split(","):
+            key = _slug(tag)
+            if key:
+                tags[key] = styles.setdefault(key, tag.strip())
+        details = [f"{area:,} sq ft"] if area else []
+        details.extend(tags.values())
+        facts = "".join(f"<span>{E(label)}</span>" for label in details)
+        type_label = p["type"].replace("Residential · ", "")
+        if p["rooms"].lower().startswith("converted to "):
+            type_label += " · " + p["rooms"]
+        href = f'projects/{p["slug"]}.html'
+        cls = "pfc pfc--cover" if i == 0 else ("pfc pfc--wide" if i in (1, 6) else "pfc")
+        img = p["cover"]
+        src = U(img if i in (0, 1, 6) else thumb(img))
         alt = E(", ".join(filter(None, (p["name"], p["place"]))))
         lazy = "" if i == 0 else ' loading="lazy"'
-        go = f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span>' if i == 0 else ""
-        return (f'<a class="{cls}" href="{href}" data-cat="{kind(p)}" data-reveal>'
+        available_types.update(categories)
+        available_sizes.update(sizes)
+        return (f'<a class="{cls}" href="{href}" data-type="{" ".join(categories)}" '
+                f'data-size="{" ".join(sizes)}" data-style="{" ".join(tags)}" data-reveal>'
                 f'<figure class="pfc__media"><img src="{src}" alt="{alt}"{lazy}></figure>'
                 f'<div class="pfc__text">'
-                f'<div class="pfc__kick">{kicker}<span>{E(short(p))}</span></div>'
+                f'<div class="pfc__kick"><span>Cover story</span><span>{E(type_label)}</span></div>'
                 f'<div class="pfc__head"><h2 class="pfc__name">{E(p["name"])}</h2></div>'
+                f'<div class="pfc__facts">{facts}</div>'
                 f'<p class="pfc__quote">{E(p.get("tagline", ""))}</p>'
                 f'<div class="pfc__meta"><span>{E(p["place"])}</span><span>{E(p.get("year", ""))}</span></div>'
-                f'{go}</div></a>')
+                f'<span class="mag__go">{T("portfolio.read")} {ICON_ARROW}</span></div></a>')
+
+    available_types, available_sizes = set(), set()
     cards = "".join(card(i, p) for i, p in enumerate(PROJ))
-    filters = [("all", "All homes"), ("hdb", "HDB & BTO"), ("condo", "Condominium"), ("landed", "Landed")]
-    fb = "".join(f'<button data-filter="{k}" class="{"is-active" if k == "all" else ""}">{v}</button>'
-                 for k, v in filters if k == "all" or any(kind(p) == k for p in PROJ))
+
+    def options(items):
+        return "".join(f'<option value="{E(key)}">{E(label)}</option>' for key, label in items)
+
+    def field(key, label, default, choices):
+        return (f'<label class="pfm__field"><span>{label}</span>'
+                f'<select name="{key}" aria-controls="portfolio-grid"><option value="">{default}</option>'
+                f'{choices}</select></label>')
+
+    property_options = options((k, v) for k, v in types.items() if k in available_types)
+    ranges = options((key, label) for _, key, label in areas if key in available_sizes)
+    size_options = f'<optgroup label="Floor area">{ranges}</optgroup>' if ranges else ""
+    for prefix, label in (("hdb-", "HDB layout"), ("condo-", "Condo layout")):
+        group = options((k, layouts[k]) for k in sorted(layouts) if k.startswith(prefix))
+        if group:
+            size_options += f'<optgroup label="{label}">{group}</optgroup>'
+    style_options = options(sorted(styles.items()))
     body = f'''
 <section class="mag pfm">
   <header class="mag__top container">
-    <div class="mag__mast"><span>{T("portfolio.issue")}</span><span>{len(PROJ)} {T("portfolio.homes")}</span></div>
-    <h1 class="mag__h1">{T("portfolio.title")}<i>.</i></h1>
-    <div class="pfm__bar">
-      <p class="mag__lede" data-reveal>{T("portfolio.lede")}</p>
-      <div class="filters">{fb}</div>
+    <div class="mag__mast"><span>{T("portfolio.issue")}</span></div>
+    <div class="pfm__intro">
+      <h1 class="mag__h1">{T("portfolio.title")}<i>.</i></h1>
+      <p class="mag__lede">{T("portfolio.lede")}</p>
+    </div>
+    <div class="pfm__bar" role="group" aria-label="Filter projects" hidden>
+      {field("type", "Property type", "All properties", property_options)}
+      {field("size", "Home size", "All sizes", size_options)}
+      {field("style", "Design style", "All styles", style_options)}
+      <div class="pfm__summary">
+        <output aria-live="polite" aria-atomic="true">{len(PROJ)} homes</output>
+        <button type="button" disabled>Clear filters</button>
+      </div>
     </div>
   </header>
-  <div class="container"><div class="pfg">{cards}</div></div>
+  <div class="container">
+    <div class="pfg" id="portfolio-grid">{cards}</div>
+    <button class="pfm__back" type="button" hidden>Back to filters {ICON_ARROW}</button>
+    <div class="pfm__empty" hidden>
+      <h2 class="h-md">No matching homes</h2>
+      <p>Try a different size, property type or style.</p>
+      <button type="button" class="link">Show all homes {ICON_ARROW}</button>
+    </div>
+  </div>
 </section>
 '''
-    return shell(COPY.get("seo.title.portfolio", ""), body, r, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag", path="/portfolio")
+    return shell(COPY.get("seo.title.portfolio", ""), body, desc=COPY.get("seo.desc.portfolio", ""), body_class="is-mag", path="/portfolio")
+
 
 def project(idx):
     p = PROJ[idx]; r = "../"

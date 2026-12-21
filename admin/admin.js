@@ -782,6 +782,8 @@ async function editProject(slug) {
   if (!isNew && !found) { c.append(h("p", { class: "empty" }, "That project was not found."), h("a", { class: "btn", href: "#/portfolio" }, "Back to Portfolio")); return; }
   const p = isNew ? { slug: "", name: "", place: "", year: String(new Date().getFullYear()), type: "Residential · ", area: "", rooms: "", tagline: "", paras: [""], layout: "reveal", enabled: true,
     credits: [{ k: "Design team", v: "Benjamin Toh Jun Jie" }, { k: "Construction & build", v: "M2D Carpentry" }, { k: "3D illustrations", v: "M2D Interior & Consultancy" }, { k: "Photographer", v: "M2D Interior" }], images: [] } : clone(found);
+  // Older saved projects may predate portfolio style labels.
+  if (!isNew && p.design_style == null) p.design_style = SEED.projects.find(item => item.slug === slug)?.design_style || "";
   p.images = (p.images || []).map(x => typeof x === "string" ? { src: x, caption: "" } : x);
   p.credits = (p.credits || []).map(x => Array.isArray(x) ? { k: x[0], v: x[1] } : x);
   const oldSlug = isNew ? null : p.slug;
@@ -874,6 +876,7 @@ async function editProject(slug) {
       fld("place", "Place", "Shown as the big title on most layouts, e.g. 443 Punggol")),
     h("div", { class: "grid3" }, fld("year", "Year"), fld("area", "Size", "e.g. 1,033 sqft · 96 sqm"), fld("rooms", "Rooms", "e.g. 3 Bed · 2 Bath")),
     fld("type", "Type", "e.g. Residential · 4-Room BTO"),
+    fld("design_style", "Design style", "Used in portfolio filters. Separate styles with commas, e.g. Japandi, Minimalist."),
     fld("tagline", "Short intro", "One or two sentences. Also used as the description for Google.", { area: true }));
   const parasBox = h("div", { class: "items" });
   const drawParas = () => {
