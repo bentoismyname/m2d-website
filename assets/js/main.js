@@ -49,7 +49,7 @@
     rowDelays(); addEventListener('resize',rowDelays); addEventListener('load',rowDelays);
     document.addEventListener('click',e=>{ if(e.target.closest('.filters button')) setTimeout(rowDelays,0); });
   }
-  const SKIP='.hero,.preloader,.pa,.hs,.pf,.spread,.about-open,.menu,.header,.footer,.svc,.marquee,.ig,.team-hero';
+  const SKIP='.form,.hero,.preloader,.pa,.hs,.pf,.spread,.about-open,.menu,.header,.footer,.svc,.marquee,.ig,.team-hero';
   $$('h1,h2,h3,h4,.eyebrow,.lede,.body,.statement,.credits,p,li,.stat,.link,.btn,figcaption,blockquote,dt,dd').forEach(el=>{
     if(el.closest(SKIP)||el.closest('[data-reveal]')||el.hasAttribute('data-reveal')||el.closest('[data-clip]')) return;
     if(el.matches('li,dt,dd,p')&&el.closest('.body,.article__body,.faq,.step,.credits,.spread__page,.form')) return;
@@ -422,10 +422,32 @@
   const form=$('#enquiry');
   if(form){
     const status=$('.form__status',form), btn=$('button[type=submit]',form);
+    // Use only the public project list, never a name or URL from the query string.
+    const reference=$('.form__project',form);
+    const slug=new URLSearchParams(location.search).get('project');
+    let project=JSON.parse(reference.dataset.projects).find(p=>p.slug===slug);
+    if(project){
+      const links=$$('a[href^="https://wa.me/"]');
+      const general=links[0].href;
+      links.forEach(a=>a.href=project.whatsapp);
+      $('img',reference).src=project.photo;
+      $('strong',reference).textContent=project.name;
+      reference.hidden=false;
+      $('button',reference).addEventListener('click',()=>{
+        project=null;
+        reference.hidden=true;
+        links.forEach(a=>a.href=general);
+        const url=new URL(location.href);
+        url.searchParams.delete('project');
+        history.replaceState(history.state,'',url);
+        $('#f-name',form).focus();
+      });
+    }
+    btn.disabled=false;
     form.addEventListener('submit',async e=>{
       e.preventDefault();
       const d=new FormData(form);
-      if((d.get('_honey')||'').trim()) return;   // a bot filled the hidden field
+      if(btn.disabled||(d.get('_honey')||'').trim()) return;
       const name=(d.get('name')||'').trim();
       btn.disabled=true; form.classList.add('is-sending');
       const label=$('.btn__t span',btn), was=label?label.textContent:'';
@@ -434,11 +456,15 @@
       const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),30000);   // never leave the visitor waiting more than 30 seconds
       try{
         const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(form.dataset.to),{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-          _subject:'Website enquiry — '+name+' ('+d.get('property')+')', _template:'table', _captcha:'false', _replyto:d.get('email'),
-          Name:name, Email:d.get('email'), Phone:d.get('phone'), Property:d.get('property'), 'How they know us':d.get('source'), Message:d.get('message')||'—', Page:location.href
+          _subject:'Website enquiry — '+name+(d.get('property')?' ('+d.get('property')+')':''), _template:'table', _captcha:'false', _replyto:d.get('email'),
+          Name:name, Email:d.get('email'), Phone:d.get('phone').trim(), 'Preferred contact':d.get('preferred')||'No preference',
+          Property:d.get('property')||'—', 'Budget (SGD)':d.get('budget')||'—', 'Key collection':d.get('keys')||'—',
+          'How they know us':d.get('source')||'—', Message:d.get('message')||'—',
+          ...(project ? {'Project inspiration':project.name, 'Project link':project.url} : {}),
+          Page:$('link[rel="canonical"]').href
         })});
         const j=await r.json().catch(()=>({}));
-        if(!r.ok||String(j.success)==='false') throw new Error(j.message||'send failed');
+        if(!r.ok||String(j.success)!=='true') throw new Error(j.message||'send failed');
         form.reset(); form.classList.add('is-sent');
         status.textContent=form.dataset.thanks; status.className='form__status is-ok';
       }catch(err){
@@ -446,6 +472,9 @@
       }
       clearTimeout(timer); if(label) label.textContent=was;
       status.hidden=false; btn.disabled=false; form.classList.remove('is-sending');
+      if(btn.getBoundingClientRect().top<innerHeight && btn.getBoundingClientRect().bottom>0){
+        status.scrollIntoView({block:'nearest',behavior:reduce?'instant':'smooth'});
+      }
     });
   }
 

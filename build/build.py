@@ -8,6 +8,7 @@ CMS wins, and anything the CMS has never touched keeps its value from content.py
     python3 build/build.py
 """
 import os, json, re, html, sys, time, datetime, struct
+from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
 from renovation import BTO_SLUG, FLEXI, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_KITCHEN_GUIDE, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, FLEXI_STORAGE_GUIDE, SERVICES
@@ -248,9 +249,28 @@ def business_json_ld():
     return f'<script type="application/ld+json">{payload}</script>'
 
 
-def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path):
+def project_url(project):
+    return f'{PUBLIC_ORIGIN}/projects/{project["slug"]}'
+
+def whatsapp_url(project=None):
+    url = f'https://wa.me/{SITE["phone_raw"]}'
+    if not project:
+        return url
+    message = (f'Hi M2D! I like your {project["name"]} project. '
+               f'Could we discuss something similar for my home?\n\n{project_url(project)}')
+    return url + "?text=" + quote(message, safe="")
+
+def contact_href(root, project=None, *, enquiry=False):
+    url = root + "contact.html"
+    if project:
+        url += f'?project={project["slug"]}'
+    return url + "#enquiry" if project or enquiry else url
+
+def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path, project=None):
+    whatsapp = E(whatsapp_url(project))
+    contact_link = contact_href(root, project)
     nav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV if h != "contact.html")
-    mnav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV)
+    links = [f'<a href="{contact_link if h == "contact.html" else root+h}">{E(t)}</a>' for t, h in NAV]
     hcls = "header header--transparent" if transparent else "header"
     return f'''<!doctype html>
 <html lang="en">
@@ -272,20 +292,20 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
   <div class="container">
     <a class="header__logo" href="{root}index.html" aria-label="M2D Interior Design and Consultancy, home"><img src="{root}assets/img/logo.png" alt="M2D"><img class="header__tag" src="{root}assets/img/m2d-tagline-idc.svg" alt="Interior Design and Consultancy"></a>
     <nav class="header__nav">{nav}</nav>
-    <a class="header__cta" href="{root}contact.html">{T("nav.enquire")} {ICON_ARROW}</a>
-    <a class="wa" href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener" aria-label="WhatsApp us">{ICON_WA}</a>
+    <a class="header__cta" href="{contact_link}">{T("nav.enquire")} {ICON_ARROW}</a>
+    <a class="wa" href="{whatsapp}" target="_blank" rel="noopener" aria-label="WhatsApp us">{ICON_WA}</a>
     <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </header>
 <div class="menu">
   <button class="menu__close" aria-label="Close menu">{ICON_X}</button>
-  <div class="menu__links">{mnav}</div>
-  <div class="menu__foot"><a href="https://wa.me/{SITE['phone_raw']}">WhatsApp {E(SITE['phone'])}</a><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a><a href="{SITE['instagram']}" target="_blank" rel="noopener">@{E(SITE['ig_handle'])}</a></div>
+  <div class="menu__links">{"".join(links)}</div>
+  <div class="menu__foot"><a href="{whatsapp}">WhatsApp {E(SITE['phone'])}</a><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a><a href="{SITE['instagram']}" target="_blank" rel="noopener">@{E(SITE['ig_handle'])}</a></div>
 </div>
 <main>
 {body}
 </main>
-{footer(root)}
+{footer(root, links)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="{root}assets/js/main.js?v={VER}"></script>
@@ -294,7 +314,7 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 </body>
 </html>'''
 
-def footer(root):
+def footer(root, links):
     # each division opens its own site, like the carpentry site's footer: orange = this site, brown = carpentry, red = Benjamin's workshop site
     div_links = [f"{root}index.html", SITE.get("carpentry_url", ""), SITE.get("workshop_url", ""), ""]
     def div(d, c, href):
@@ -311,7 +331,7 @@ def footer(root):
         <p>{T("footer.text")}</p>
         <div class="footer__divs">{divs}</div>
       </div>
-      <div><h4>{T("footer.h_info")}</h4><ul>{"".join(f'<li><a href="{root}{h}">{E(t)}</a></li>' for t,h in NAV)}</ul></div>
+      <div><h4>{T("footer.h_info")}</h4><ul>{"".join(f'<li>{link}</li>' for link in links)}</ul></div>
       <div><h4>{T("footer.h_enquire")}</h4><ul>
         <li><a href="tel:+{SITE['phone_raw']}">{E(SITE['phone'])}</a></li>
         <li><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a></li>
@@ -328,14 +348,15 @@ def footer(root):
   </div>
 </footer>'''
 
-def cta(root, key="cta.home"):
+def cta(root, key="cta.home", project=None):
+    target = contact_href(root, project, enquiry=True)
     return f'''<section class="cta section--tight" style="padding:0">
   <div class="cta__bg"><img src="{P(key, root)}" alt=""></div>
   <div class="container">
     <h2 class="h-xl" data-reveal>{T("cta.title")}</h2>
     <div class="cta__side" data-reveal>
       <p>{T("cta.text")}</p>
-      <a class="btn btn--light" href="{root}contact.html">{T("cta.button")} {ICON_ARROW}</a>
+      <a class="btn btn--light" href="{target}">{T("cta.button")} {ICON_ARROW}</a>
     </div>
   </div>
 </section>'''
@@ -848,9 +869,9 @@ def project(idx):
 </section>
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
 {nav}
-{cta(r, "cta.project")}
+{cta(r, "cta.project", p)}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-collage", path=f'/projects/{p["slug"]}')
+        return shell(title, body, r, desc=p["tagline"], body_class="is-collage", path=f'/projects/{p["slug"]}', project=p)
 
     if layout == "reveal":
         main_n = g[0]; corners_n = (g[1:5] + g[1:5])[:4]; rest = g[5:] if len(g) > 5 else g[1:]
@@ -872,9 +893,9 @@ def project(idx):
 </section>
 <section id="story" class="container pa__rows">{rows}</section>
 {nav}
-{cta(r, "cta.project")}
+{cta(r, "cta.project", p)}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-reveal", path=f'/projects/{p["slug"]}')
+        return shell(title, body, r, desc=p["tagline"], body_class="is-reveal", path=f'/projects/{p["slug"]}', project=p)
 
     if layout == "horizontal":
         panels = f'''<div class="hs__panel hs__panel--title" style="--bg:url('{g[0]["src"] if g[0]["src"].startswith(("http","/")) else "/" + g[0]["src"]}')"><span class="eyebrow">{name_date}</span><h1 class="display">{E(p["place"])}</h1><p class="lede">{E(p["tagline"])}</p><div class="meta">{facts}</div></div>'''
@@ -892,9 +913,9 @@ def project(idx):
   <div class="hs__bar"><i></i></div>
 </section>
 {nav}
-{cta(r, "cta.project")}
+{cta(r, "cta.project", p)}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal", path=f'/projects/{p["slug"]}')
+        return shell(title, body, r, desc=p["tagline"], body_class="is-horizontal", path=f'/projects/{p["slug"]}', project=p)
 
     # Editorial pages use the same story rows, with the cover shown only in the hero.
     cover_idx = next((i for i, photo in enumerate(g) if photo["src"] == p["cover"]), None)
@@ -912,9 +933,9 @@ def project(idx):
 </section>
 <div class="cl-wrap"><section id="story" class="container cl">{blocks}</section></div>
 {nav}
-{cta(r, "cta.project")}
+{cta(r, "cta.project", p)}
 '''
-    return shell(title, body, r, desc=p["tagline"], path=f'/projects/{p["slug"]}')
+    return shell(title, body, r, desc=p["tagline"], path=f'/projects/{p["slug"]}', project=p)
 
 # ============================ SERVICES ============================
 def services_page():
@@ -1093,6 +1114,14 @@ def post_page(p):
 # ============================ CONTACT ============================
 def contact():
     r = ""
+    # Only public projects can be referenced by the enquiry form.
+    references = [dict(slug=p["slug"], name=p["name"], photo=thumb(p["cover"]),
+                       url=project_url(p), whatsapp=whatsapp_url(p)) for p in PROJ]
+
+    def choice(key, label, prompt, options):
+        items = "".join(f"<option>{E(option)}</option>" for option in options)
+        return f'<div class="field"><label for="f-{key}">{E(label)}</label><select id="f-{key}" name="{key}"><option value="">{E(prompt)}</option>{items}</select></div>'
+
     body = f'''
 <section class="chero">
   <div class="chero__bg"><img src="{P("contact.hero", r)}" alt=""></div>
@@ -1102,9 +1131,40 @@ def contact():
     <p class="lede">{T("contact.lede")}</p>
   </div>
 </section>
-<section class="container contact" style="padding-bottom:clamp(60px,8vw,120px)">
-  <div class="contact__info" data-reveal>
-    <div class="contact__block"><h4>{T("contact.h_wa")}</h4><a href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener">{E(SITE['phone'])}</a></div>
+<section class="container contact">
+  <form class="form" id="enquiry" method="post" aria-label="Renovation enquiry" data-to="{E(SITE['email'])}" data-thanks="{T("contact.form_thanks")}" data-error="{T("contact.form_error")}" data-sending="{T("contact.form_sending")}" data-wait="{T("contact.form_wait")}">
+    <div class="form__project" data-projects="{E(json.dumps(references, ensure_ascii=False))}" hidden>
+      <img width="76" height="64" alt="">
+      <div><span>Inspired by</span><strong></strong></div>
+      <button type="button" aria-label="Remove project reference">{ICON_X}</button>
+    </div>
+    <fieldset>
+      <legend>Your details <small>* Required</small></legend>
+      <div class="form__fields">
+        <div class="field"><label for="f-name">Name *</label><input id="f-name" name="name" autocomplete="name" pattern=".*\\S.*" required></div>
+        <div class="field"><label for="f-phone">Phone number *</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" pattern=".*[0-9].*" required></div>
+        <div class="field"><label for="f-email">Email *</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        {choice("preferred", "Preferred contact", "No preference", ["WhatsApp", "Phone call", "Email"])}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Renovation plans</legend>
+      <div class="form__fields">
+        {choice("property", "Property type", "Select property", ["HDB BTO", "HDB (resale)", "Condominium", "Landed", "Commercial", "Other"])}
+        {choice("budget", "Budget (SGD)", "Select range", ["Under $30,000", "$30,000 – $50,000", "$50,000 – $80,000", "$80,000 – $120,000", "$120,000+", "Still deciding"])}
+        {choice("keys", "Key collection", "Select timing", ["Already have keys", "Within 3 months", "In 3–6 months", "In 6–12 months", "Over a year away", "Not sure yet"])}
+        {choice("source", "How did you find us?", "Select source", ["Google", "Instagram", "TikTok", "YouTube", "Facebook", "Friend / referral", "Other"])}
+        <div class="field field--full"><label for="f-msg">Tell us about your home</label><textarea id="f-msg" name="message" placeholder="Room sizes, favourite styles or anything you’d like to change…"></textarea></div>
+      </div>
+    </fieldset>
+    <noscript>Please enable JavaScript to send the form, or use the WhatsApp link below.</noscript>
+    <div class="form__trap" aria-hidden="true"><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
+    <div class="form__foot"><p class="form__note">{T("contact.form_note")} <a href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener">WhatsApp us</a>.</p><button class="btn btn--orange" type="submit" disabled>{T("contact.form_send")} {ICON_ARROW}</button></div>
+    <p class="form__status" role="status" aria-live="polite" hidden></p>
+  </form>
+  <div class="contact__info">
+    <h2 class="h-md">Get in touch</h2>
+    <div class="contact__block"><h4>{T("contact.h_wa")}</h4><a href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener">WhatsApp us</a> <span aria-hidden="true">·</span> <a href="tel:+{E(SITE['phone_raw'])}">{E(SITE['phone'])}</a></div>
     <div class="contact__block"><h4>{T("contact.h_email")}</h4><a href="mailto:{SITE['email']}">{E(SITE['email'])}</a></div>
     <div class="contact__block"><h4>{T("contact.h_studio")}</h4><p>{E(SITE['address']).replace(', #', ',<br>#', 1)}</p></div>
     <div class="contact__block"><h4>{T("contact.h_hours")}</h4><p>{TX(SITE.get('hours', ''))}</p></div>
@@ -1114,17 +1174,6 @@ def contact():
       <a href="{SITE['tiktok']}" target="_blank" rel="noopener" aria-label="TikTok">{ICON_TT}</a>
       <a href="{SITE['youtube']}" target="_blank" rel="noopener" aria-label="YouTube">{ICON_YT}</a></div></div>
   </div>
-  <form class="form" id="enquiry" data-reveal data-to="{E(SITE['email'])}" data-thanks="{T("contact.form_thanks")}" data-error="{T("contact.form_error")}" data-sending="{T("contact.form_sending")}" data-wait="{T("contact.form_wait")}">
-    <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required></div>
-    <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required></div>
-    <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" required></div>
-    <div class="field"><label for="f-prop">Type of property</label><select id="f-prop" name="property"><option>HDB (resale)</option><option>HDB BTO</option><option>Condominium</option><option>Landed</option><option>Commercial</option></select></div>
-    <div class="field field--full"><label for="f-src">How do you know us?</label><select id="f-src" name="source"><option>Google</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Friend / referral</option><option>Other</option></select></div>
-    <div class="field field--full"><label for="f-msg">Tell us about your home</label><textarea id="f-msg" name="message" placeholder="Size, key date, must-haves, budget range…"></textarea></div>
-    <div class="form__trap" aria-hidden="true"><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></div>
-    <div class="form__foot"><p class="form__note">{T("contact.form_note")} <a href="https://wa.me/{SITE['phone_raw']}" target="_blank" rel="noopener">WhatsApp us</a>.</p><button class="btn btn--orange" type="submit">{T("contact.form_send")} {ICON_ARROW}</button></div>
-    <p class="form__status" role="status" aria-live="polite" hidden></p>
-  </form>
 </section>
 <div class="map"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=M2%20Decor%20Pte%20Ltd&ll=1.454737,103.7983522&z=17&hl=en&output=embed" title="M2 Decor Pte Ltd on Google Maps"></iframe></div>
 '''
