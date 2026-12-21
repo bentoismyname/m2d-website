@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
 VER = str(int(time.time()))  # cache-bust css/js on every build
 PUBLIC_ORIGIN = C.SITE["url"].rstrip("/")
+BUDGET_GUIDE = "renovation-budget-singapore"
 SG_TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).date().isoformat()
 
 # ============================ CONTENT MODEL ============================
@@ -113,7 +114,7 @@ def load_content():
         if isinstance(cms.get("posts"), list):
             cms_posts = cms["posts"]
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
-            local_guides = (FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE)
+            local_guides = (BUDGET_GUIDE, FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE)
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
@@ -1166,6 +1167,10 @@ def post_page(p):
     body_html = re.sub(r'<p>\s*Updated:[^<]*</p>', '', body_html)
     body_html = re.sub(r'^(\s*<p>[^<]{0,60}min read[^<]*</p>)', '', body_html)
     body_html = body_html.replace('src="/assets/', f'src="{r}assets/').replace('href="/', f'href="{r}')
+    if p["slug"] == BUDGET_GUIDE:
+        resale = "what-goes-into-a-4-room-hdb-resale-renovation"
+        if not any(post["slug"] == resale for post in POSTS):
+            body_html = body_html.replace(f'<a href="{r}blog/{resale}.html">resale renovation guide</a>', "resale renovation guide")
     if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_KITCHEN_GUIDE for post in POSTS):
         body_html += f'<p>Planning the kitchen? See our <a href="{r}blog/{FLEXI_KITCHEN_GUIDE}.html">2-room Flexi kitchen design ideas</a> for appliance clearances, worktop space and cabinets.</p>'
     if p["slug"] == FLEXI["guide"] and any(post["slug"] == FLEXI_STORAGE_GUIDE for post in POSTS):
@@ -1295,6 +1300,7 @@ def write_sitemap():
 def write_seed():
     """admin/seed.json: the site's current content, which the CMS starts from (and imports into Supabase)."""
     seed = dict(generated=datetime.datetime.now(datetime.timezone.utc).isoformat(), content=D, projects=ALL_PROJECTS, posts=ALL_POSTS,
+                budget_guide=BUDGET_GUIDE,
                 assets=site_assets(), divisions=[dict(name=d["name"], colour=c) for d, c in zip(D["divisions"], DIV_COLOURS)],
                 service_colours=SVC_COLOURS, layouts=list(LAYOUTS), cats=list(CATS))
     full = os.path.join(ROOT, "admin", "seed.json"); os.makedirs(os.path.dirname(full), exist_ok=True)
