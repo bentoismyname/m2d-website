@@ -272,7 +272,6 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{{if(sessionStorage.getItem('m2d-intro')==='1'&&!/[?&]intro/.test(location.search))document.documentElement.classList.add('intro-seen')}}catch(e){{}}</script>
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc or COPY.get('seo.default_desc', ''))}">
 <link rel="canonical" href="{E(PUBLIC_ORIGIN + path)}">
@@ -420,7 +419,7 @@ def svc_panels(r, home=False):
 def home():
     r = ""
     partners = "".join(f'<div class="marquee__item marquee__item--{"award" if x.get("kind") == "award" else "logo"}"><img src="{U(x["img"], r)}" alt="{E(x["name"])}"></div>' for x in sorted(D["press"], key=lambda x: x.get("kind") == "award") if x.get("img"))
-    ig = "".join(f'<a class="ig__item" href="{SITE["instagram"]}" target="_blank" rel="noopener"><img src="{U(i["img"], r)}" alt="" loading="lazy">{ICON_IG}</a>' for i in D["ig"] if i.get("img"))
+    ig = "".join(f'<a class="ig__item" href="{SITE["instagram"]}" target="_blank" rel="noopener"><img src="{U(thumb(i["img"]), r)}" alt="" loading="lazy" fetchpriority="low">{ICON_IG}</a>' for i in D["ig"] if i.get("img"))
     services = svc_panels(r, home=True)
     stats = "".join(f'<div class="stat" data-reveal class="d{i}"><div class="stat__n"><span data-count="{re.sub(r"[^0-9.]", "", str(s["n"])) or 0}">0</span><sup>{E(s["suffix"])}</sup></div><div class="stat__l">{E(s["label"])}</div></div>' for i, s in enumerate(D["stats"]))
     letters = "abcdef"
@@ -453,19 +452,22 @@ def home():
         rev_plat("hometrust", "Hometrust", f'<img src="{U("assets/img/reviews/hometrust.png", r)}" alt="Hometrust">', SITE["hometrust"], 10, 1),
         rev_plat("qanvast", "Qanvast", f'<img src="{U("assets/img/reviews/qanvast.svg", r)}" alt="Qanvast">', SITE["qanvast"], 5, 2),
     ])
-    sats = "".join(f'\n    <figure class="rh__sat rh__sat--{i}"><img src="{P(f"home.rh_sat{i}", r)}" alt=""></figure>' for i in range(1, 7))
+    sats = "".join(f'\n    <figure class="rh__sat rh__sat--{i}"><img src="{P(f"home.rh_sat{i}", r)}" loading="lazy" alt=""></figure>' for i in range(1, 7))
     body = f'''
-<div class="preloader" aria-hidden="true">
+<div class="preloader" aria-hidden="true" hidden>
   <div class="pl__layer pl__layer--orange">
     <div class="pl__mark">
-      <span class="pl__ghost pl__ghost--ink" data-n="4"></span><span class="pl__ghost pl__ghost--green" data-n="3"></span><span class="pl__ghost pl__ghost--red" data-n="2"></span><span class="pl__ghost pl__ghost--brown" data-n="1"></span>
+      <span class="pl__ghost pl__ghost--ink"></span><span class="pl__ghost pl__ghost--green"></span><span class="pl__ghost pl__ghost--red"></span><span class="pl__ghost pl__ghost--brown"></span>
       <div class="pl__logo"><span class="pl__piece"><img src="assets/img/logo-m.png" alt=""></span><span class="pl__piece"><img src="assets/img/logo-2.png" alt=""></span><span class="pl__piece"><img src="assets/img/logo-d.png" alt="M2D"></span></div>
     </div>
     <div class="pl__tag"><img src="assets/img/m2d-tagline-idc.svg" alt="{T("home.preloader_tag")}"></div>
   </div>
 </div>
 <section class="hero">
-  <div class="hero__media"><video autoplay muted playsinline preload="auto" poster="{P("home.hero_poster", r)}"><source src="{P("home.hero_video", r)}" type="video/mp4"></video><script>(function(v){{if(document.documentElement.classList.contains('intro-seen')&&v){{v.autoplay=false;v.removeAttribute('autoplay');v.pause();v.poster="{P("home.hero_end", r)}";}}}})(document.currentScript.previousElementSibling)</script></div>
+  <div class="hero__media">
+    <video muted playsinline aria-hidden="true" poster="{P("home.hero_poster", r)}"
+      data-src="{P("home.hero_video", r)}" data-end="{P("home.hero_end", r)}"></video>
+  </div>
   <div class="hero__shade"></div>
   <div class="container hero__content">
     <h1 class="hero__title">{hero_title}</h1>
@@ -475,6 +477,41 @@ def home():
     </div>
   </div>
 </section>
+<script>
+  // Start with the homepage markup, independently of the gallery scripts and video network speed.
+  (() => {{
+    const intro = document.querySelector('.preloader');
+    const hero = document.querySelector('.hero');
+    const video = hero.querySelector('video');
+    const params = new URLSearchParams(location.search);
+    let seen = false;
+    try {{
+      seen = sessionStorage.getItem('m2d-intro') === '1';
+      sessionStorage.setItem('m2d-intro', '1');
+    }} catch {{}}
+    if ((seen && !params.has('intro')) || params.has('static') || matchMedia('(prefers-reduced-motion: reduce)').matches) {{
+      video.poster = video.dataset.end || video.poster;
+      intro.remove();
+      return;
+    }}
+
+    // The logo's fade starts playback. The text and controls never wait for the video.
+    intro.addEventListener('animationstart', event => {{
+      if (event.target !== intro || !video.dataset.src) return;
+      video.playbackRate = 1.8;
+      video.play().catch(() => {{ /* Keep the poster when autoplay is blocked. */ }});
+    }});
+    intro.addEventListener('animationend', event => {{
+      if (event.target === intro) intro.remove();
+    }});
+    if (video.dataset.src) {{
+      video.preload = 'auto';
+      video.src = video.dataset.src;
+    }}
+    hero.classList.add('is-opening');
+    intro.hidden = false;
+  }})();
+</script>
 
 <section id="intro" class="section" style="padding-bottom:0">
   <div class="container">
@@ -514,7 +551,7 @@ def home():
 <section class="rh">
   <div class="rh__stage">
     <div class="rh__head"><span class="eyebrow">{T("home.rh_eyebrow")}</span><h2 class="h-xl">{T("home.rh_title")}</h2></div>{sats}
-    <a class="rh__main" href="portfolio.html"><img src="{P("home.rh_main", r)}" alt="{T("home.rh_main_alt")}">
+    <a class="rh__main" href="portfolio.html"><img src="{P("home.rh_main", r)}" loading="lazy" alt="{T("home.rh_main_alt")}">
       <span class="rh__cta"><span class="rh__cta-title"><span class="rh__cta-line">{T("portfolio.title")}</span></span><span class="btn btn--light">{T("home.rh_button")} {ICON_ARROW}</span></span>
     </a>
   </div>

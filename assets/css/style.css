@@ -101,8 +101,6 @@ h1,h2,h3,h4{font-weight:300;line-height:1.02;letter-spacing:-.01em;text-transfor
 .header--transparent .header__logo img{filter:none}
 .header.is-solid{background:rgba(255,255,255,.96);color:var(--ink);box-shadow:0 1px 0 var(--line);height:68px;backdrop-filter:saturate(1.2) blur(8px)}
 .header.is-solid .header__logo img{filter:none;height:26px}
-.header.is-prelude{opacity:0;transform:translateY(-16px)}
-.header.is-prelude-done{opacity:1;transform:none;transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .burger{display:none;width:44px;height:44px;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-right:-10px}
 .burger span{display:block;width:26px;height:1.5px;background:currentColor;transition:transform .4s var(--ease),opacity .3s}
 .wa{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%;background:#25D366;color:#fff;transition:transform .4s var(--ease)}
@@ -137,7 +135,8 @@ body.menu-open .header{color:#fff;background:transparent;box-shadow:none}
 body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 
 /* ---------- Preloader: logo stack + colour-layer reveal ---------- */
-.preloader{position:fixed;inset:0;z-index:1000;pointer-events:none}
+.preloader{position:fixed;inset:0;z-index:1000;visibility:hidden;animation:pl-out .22s ease .78s both}
+@keyframes pl-out{from{visibility:visible;opacity:1}to{visibility:hidden;opacity:0}}
 .pl__layer{position:absolute;inset:0;will-change:transform}
 .pl__layer--green{background:var(--green);z-index:1}
 .pl__layer--red{background:var(--red);z-index:2}
@@ -152,37 +151,42 @@ body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 .pl__piece img{display:block;width:100%;height:auto;filter:brightness(0) invert(1);transform:translateY(112%);will-change:transform}
 .pl__piece:nth-child(2) img{transform:translateY(-112%)}
 .pl__tag{color:#fff;font-size:10px;letter-spacing:.34em;text-transform:uppercase;opacity:0;transform:translateY(8px)}
-.pl__bar{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:72px;height:2px;background:rgba(255,255,255,.3);overflow:hidden}
-.pl__bar i{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
-.pl__count{position:absolute;left:var(--gutter);bottom:30px;color:#fff;font-size:11px;letter-spacing:.2em;opacity:.9}
-.pl__div{position:absolute;right:var(--gutter);bottom:30px;color:#fff;font-size:10px;letter-spacing:.28em;text-transform:uppercase;opacity:.9}
+/* Assemble the letters, fan the four colours out behind them, then fold back. */
+.pl__piece img{animation:pl-rise .3s var(--ease) forwards}
+.pl__piece:nth-child(2) img{animation-delay:.04s}
+.pl__piece:nth-child(3) img{animation-delay:.08s}
+.pl__tag{animation:pl-rise .24s var(--ease) .14s forwards}
+@keyframes pl-rise{to{transform:translateY(0);opacity:1}}
+.pl__logo,.pl__ghost{animation:pl-fan .46s var(--ease-io) .3s}
+.pl__logo{--offset:-2}
+.pl__ghost--brown{--offset:-1}
+.pl__ghost--red{--offset:0}
+.pl__ghost--green{--offset:1}
+.pl__ghost--ink{--offset:2}
+@keyframes pl-fan{
+  0%,100%{transform:translate(0,0)}
+  /* Keep the lowest colour above the tagline as the logo fans upwards. */
+  43%,55%{transform:translate(calc(var(--offset) * 11%),calc((var(--offset) - 2) * 26%));opacity:1}
+}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;height:100svh;min-height:620px;overflow:hidden;color:#fff;background:var(--ink)}
 .hero__media{position:absolute;inset:0}
 .hero__media video,.hero__media img{width:100%;height:100%;object-fit:cover}
-.hero__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,14,.7) 0%,rgba(20,16,14,.56) 32%,rgba(20,16,14,.24) 55%,rgba(20,16,14,0) 75%),linear-gradient(180deg,rgba(20,16,14,.45) 0%,rgba(20,16,14,.15) 35%,rgba(20,16,14,.45) 75%,rgba(20,16,14,.7) 100%);opacity:0}
-.hero__shade.is-on{opacity:1;transition:opacity 1.2s var(--ease)}
-.hero.no-pre .hero__shade{opacity:1}
+.hero__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,14,.7) 0%,rgba(20,16,14,.56) 32%,rgba(20,16,14,.24) 55%,rgba(20,16,14,0) 75%),linear-gradient(180deg,rgba(20,16,14,.45) 0%,rgba(20,16,14,.15) 35%,rgba(20,16,14,.45) 75%,rgba(20,16,14,.7) 100%)}
 .hero__content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(28px,4vh,44px);padding-top:var(--header-h);padding-bottom:clamp(56px,8vh,96px)}
 .hero__title{font-size:clamp(38px,6vw,96px);min-width:0;font-weight:300;line-height:.92;letter-spacing:-.02em;text-transform:uppercase;display:inline-flex;flex-direction:column;align-items:flex-end}
 .hero__title .line{display:block;overflow:hidden}
-.hero__title .line span{display:block;transform:translateY(110%);opacity:0}
+.hero__title .line span{display:block}
 .hero__aside{max-width:440px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:28px;text-align:left}
-.hero__aside p{font-size:14px;line-height:1.8;font-weight:300;color:rgba(255,255,255,.88);text-align:left}
+.hero__aside p{font-size:14px;line-height:1.8;font-weight:300;color:#fff;text-align:left;text-shadow:0 1px 4px rgba(0,0,0,.35)}
 .hero__aside .btn{background:rgba(255,255,255,.96);color:var(--ink);border-color:transparent;min-width:220px}
 .hero__aside .btn:hover{background:var(--orange);color:#fff}
-.hero__aside>*{opacity:0;transform:translateY(20px)}
-.hero__scroll{position:absolute;left:var(--gutter);bottom:34px;z-index:3;width:46px;height:46px;border:1px solid rgba(255,255,255,.6);border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1s var(--ease)}
-.hero__scroll svg{width:14px;height:14px;animation:bob 2.2s infinite var(--ease)}
-@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-.hero.is-ready .hero__title .line span{transform:none;opacity:1;transition:transform 1.1s var(--ease),opacity .9s}
-.hero.is-ready .hero__title .line:nth-child(1) span{transition-delay:.1s}
-.hero.is-ready .hero__title .line:nth-child(2) span{transition-delay:.22s}
-.hero.is-ready .hero__title .line:nth-child(3) span{transition-delay:.34s}
-.hero.is-ready .hero__aside>*{opacity:1;transform:none;transition:opacity .9s var(--ease) .55s,transform .9s var(--ease) .55s}
-.hero.is-ready .hero__aside>*:nth-child(2){transition-delay:.7s}
-.hero.is-ready .hero__scroll{opacity:1;transition-delay:1.1s}
+/* Content is visible by default, including on repeat visits and without JavaScript. */
+.hero.is-opening .hero__title .line span,.hero.is-opening .hero__aside{animation:hero-in .36s var(--ease) .72s backwards}
+.hero.is-opening .hero__title .line:nth-child(2) span{animation-delay:.76s}
+.hero.is-opening .hero__title .line:nth-child(3) span,.hero.is-opening .hero__aside{animation-delay:.8s}
+@keyframes hero-in{from{opacity:0;transform:translateY(16px)}}
 @media (max-width:900px){
   .hero__content{justify-content:flex-end;gap:26px;padding-bottom:100px}
 }
@@ -612,6 +616,7 @@ img[aria-haspopup="dialog"]:focus-visible{outline:3px solid var(--orange);outlin
 [data-clip].in img{transform:scale(1)}
 .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
 @media (prefers-reduced-motion:reduce){
+  .preloader{display:none}
   *{animation:none!important;transition:none!important}
   [data-reveal],[data-clip]{opacity:1;transform:none;clip-path:none}
 }
@@ -1305,12 +1310,6 @@ html.static .posts .post[data-reveal]{opacity:1;transform:none}
 /* team titles: "creative team" / "core crew" in brand orange */
 .team-ed__ghost .ink{color:var(--orange)}
 
-/* Coming back to Home in the same tab: no loading screen, no replay — the finished hero is there from the first paint */
-.intro-seen .preloader{display:none!important}
-.intro-seen .hero .hero__shade{opacity:1;transition:none}
-.intro-seen .hero .hero__title .line span,.intro-seen .hero .hero__aside>*{transform:none;opacity:1;transition:none}
-.intro-seen .hero .hero__scroll{opacity:1;transition:none}
-.intro-seen .header.is-prelude-done{transition:none}
 
 /* About opener on desktop: small photos around the video instead of the small words */
 .ao__ph{position:absolute;margin:0;z-index:0;overflow:hidden;background:var(--stone);box-shadow:0 18px 40px rgba(0,0,0,.12);will-change:transform,opacity}
@@ -1462,8 +1461,20 @@ html.static .posts .post[data-reveal]{opacity:1;transform:none}
   .hero__aside{align-items:center;text-align:center;max-width:340px}
   .hero__aside p{text-align:center}
 }
-@media (max-width:900px){
-  .hero__shade{background:linear-gradient(180deg,rgba(20,16,14,.45) 0%,rgba(20,16,14,.42) 30%,rgba(20,16,14,.55) 55%,rgba(20,16,14,.5) 80%,rgba(20,16,14,.65) 100%)}
+@media (max-width:900px), (max-height:600px){
+  .hero__shade{background:linear-gradient(180deg,rgba(20,16,14,.45) 0%,rgba(20,16,14,.52) 30%,rgba(20,16,14,.6) 55%,rgba(20,16,14,.5) 80%,rgba(20,16,14,.65) 100%)}
+}
+
+/* Leave room for the Portfolio button on short screens and landscape phones. */
+@media (max-height:600px){
+  .hero{height:auto;min-height:0}
+  .hero__content{height:auto;min-height:100svh;align-items:center;text-align:center;padding-bottom:24px;gap:4svh}
+  .hero__aside{max-width:600px;align-items:center;gap:4svh}
+  .hero__aside p{text-align:center;line-height:1.5}
+}
+@media (max-height:600px) and (orientation:landscape){
+  .hero__title{display:flex;flex-flow:row wrap;justify-content:center;gap:0 .24em;font-size:clamp(29px,6vw,54px);line-height:1}
+  .hero__title .line:nth-child(3){margin-left:0}
 }
 
 /* Project pages on phones: opener styled like the Contact us hero — shorter frame that shows more of the room, no zoom */
