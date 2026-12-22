@@ -636,7 +636,7 @@ def home():
     // The logo's fade starts playback. The text and controls never wait for the video.
     intro.addEventListener('animationstart', event => {{
       if (event.target !== intro || !video.dataset.src) return;
-      video.playbackRate = 1.8;
+      video.playbackRate = 1; // natural speed: smooth, not rushed
       video.play().catch(() => {{ /* Keep the poster when autoplay is blocked. */ }});
     }});
     intro.addEventListener('animationend', event => {{

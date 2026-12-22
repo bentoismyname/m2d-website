@@ -135,7 +135,7 @@ body.menu-open .header{color:#fff;background:transparent;box-shadow:none}
 body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 
 /* ---------- Preloader: logo stack + colour-layer reveal ---------- */
-.preloader{position:fixed;inset:0;z-index:1000;visibility:hidden;animation:pl-out .22s ease .78s both}
+.preloader{position:fixed;inset:0;z-index:1000;visibility:hidden;animation:pl-out .6s cubic-bezier(.4,0,.2,1) 1.75s both}
 @keyframes pl-out{from{visibility:visible;opacity:1}to{visibility:hidden;opacity:0}}
 .pl__layer{position:absolute;inset:0;will-change:transform}
 .pl__layer--green{background:var(--green);z-index:1}
@@ -152,12 +152,12 @@ body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 .pl__piece:nth-child(2) img{transform:translateY(-112%)}
 .pl__tag{color:#fff;font-size:10px;letter-spacing:.34em;text-transform:uppercase;opacity:0;transform:translateY(8px)}
 /* Assemble the letters, fan the four colours out behind them, then fold back. */
-.pl__piece img{animation:pl-rise .3s var(--ease) forwards}
-.pl__piece:nth-child(2) img{animation-delay:.04s}
-.pl__piece:nth-child(3) img{animation-delay:.08s}
-.pl__tag{animation:pl-rise .24s var(--ease) .14s forwards}
+.pl__piece img{animation:pl-rise .6s var(--ease) forwards}
+.pl__piece:nth-child(2) img{animation-delay:.1s}
+.pl__piece:nth-child(3) img{animation-delay:.2s}
+.pl__tag{animation:pl-rise .5s var(--ease) .35s forwards}
 @keyframes pl-rise{to{transform:translateY(0);opacity:1}}
-.pl__logo,.pl__ghost{animation:pl-fan .46s var(--ease-io) .3s}
+.pl__logo,.pl__ghost{animation:pl-fan .9s var(--ease-io) .75s}
 .pl__logo{--offset:-2}
 .pl__ghost--brown{--offset:-1}
 .pl__ghost--red{--offset:0}
@@ -183,10 +183,10 @@ body.menu-open .header__logo img{filter:brightness(0) invert(1)}
 .hero__aside .btn{background:rgba(255,255,255,.96);color:var(--ink);border-color:transparent;min-width:220px}
 .hero__aside .btn:hover{background:var(--orange);color:#fff}
 /* Content is visible by default, including on repeat visits and without JavaScript. */
-.hero.is-opening .hero__title .line span,.hero.is-opening .hero__aside{animation:hero-in .36s var(--ease) .72s backwards}
-.hero.is-opening .hero__title .line:nth-child(2) span{animation-delay:.76s}
-.hero.is-opening .hero__title .line:nth-child(3) span,.hero.is-opening .hero__aside{animation-delay:.8s}
-@keyframes hero-in{from{opacity:0;transform:translateY(16px)}}
+.hero.is-opening .hero__title .line span,.hero.is-opening .hero__aside{animation:hero-in .9s var(--ease) 1.95s backwards}
+.hero.is-opening .hero__title .line:nth-child(2) span{animation-delay:2.07s}
+.hero.is-opening .hero__title .line:nth-child(3) span,.hero.is-opening .hero__aside{animation-delay:2.19s}
+@keyframes hero-in{from{opacity:0;transform:translateY(22px)}}
 @media (max-width:900px){
   .hero__content{justify-content:flex-end;gap:26px;padding-bottom:100px}
 }
