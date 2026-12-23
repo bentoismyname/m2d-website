@@ -393,10 +393,10 @@
   }));
 
   /* ---------- Lightbox (project galleries) ---------- */
-  const photoTriggers=$$('.proj-cover img, #story .mz__t img, #story .pa__row figure img, .pa__main img, .pa__ph img, .hs__panel--img figure img, .proj-gallery figure img');
+  const photoTriggers=$$('.proj-cover img, #story .mz__t img, #story .pa__row figure img, .pa__main img, .pa__ph img, .hs__panel--img figure img, .proj-gallery figure img, .room-card img');
   if(photoTriggers.length){
-    const photos=[];
-    const positions=new Map();
+    const collection=new Map();
+    let photos=[];
     let index=0, opener, touchStart;
     const lightbox=document.createElement('dialog');
     lightbox.className='lightbox';
@@ -419,14 +419,16 @@
     const counter=$('.lightbox__count',lightbox), stage=$('.lightbox__stage',lightbox);
     const controls=$('.lightbox__controls',lightbox), close=$('.lightbox__close',lightbox);
     for(const trigger of photoTriggers){
-      const note=trigger.closest('figure')?.querySelector('.project-photo-caption')?.textContent.trim()
+      const card=trigger.closest('.room-card');
+      const note=card ? trigger.alt : trigger.closest('figure')?.querySelector('.project-photo-caption')?.textContent.trim()
         || (trigger.closest('.proj-cover') && $('.project-cover-caption')?.textContent.trim()) || '';
-      const url=trigger.src;
-      if(!positions.has(url)){
-        positions.set(url,photos.length);
-        photos.push({url,alt:trigger.alt,caption:note,id:trigger.dataset.photoId});
-      }else if(note && !photos[positions.get(url)].caption){
-        photos[positions.get(url)].caption=note;
+      const url=trigger.dataset.full || trigger.src;
+      const id=trigger.dataset.photoId;
+      const key=id || url;
+      if(!collection.has(key)){
+        collection.set(key,{url,alt:trigger.alt,caption:note,id,card});
+      }else if(note && !collection.get(key).caption){
+        collection.get(key).caption=note;
       }
       trigger.tabIndex=0;
       trigger.setAttribute('role','button');
@@ -434,7 +436,12 @@
       trigger.setAttribute('aria-label',note ? 'Enlarge photo: '+note : 'Enlarge project photo');
       const open=()=>{
         opener=trigger;
-        show(positions.get(url));
+        // Include the entire filtered collection, even photos beyond Show more.
+        photos=[...collection.values()].filter(photo=>!photo.card?.hidden);
+        const position=photos.indexOf(collection.get(key));
+        if(position<0) return;
+        controls.hidden=photos.length<2;
+        show(position);
         lightbox.showModal();
         document.body.classList.add('project-lightbox-open');
       };
@@ -443,7 +450,6 @@
         if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }
       });
     }
-    controls.hidden=photos.length<2;
     function show(next){
       index=(next+photos.length)%photos.length;
       const photo=photos[index];
@@ -452,7 +458,8 @@
       image.dataset.photoId=photo.id || '';
       lightbox.dispatchEvent(new Event('photochange'));
       caption.textContent=photo.caption;
-      caption.hidden=!photo.caption;
+      if(photo.card) caption.append($('.room-card__project',photo.card).cloneNode(true));
+      caption.hidden=!photo.caption&&!photo.card;
       counter.textContent=`${index+1} / ${photos.length}`;
     }
     close.addEventListener('click',()=>lightbox.close());
@@ -486,21 +493,49 @@
   /* ---------- Portfolio filters ---------- */
   const bar=$('.pfm__bar');
   if(bar){
-    const grid=$('.pfg'), empty=$('.pfm__empty'), reset=$('button',bar), back=$('.pfm__back');
-    const fields=$$('select',bar), cards=$$('.pfc',grid);
+    const grid=$('#portfolio-grid'), empty=$('.pfm__empty'), reset=$('button',bar), back=$('.pfm__back');
+    const fields=$$('select',bar), cards=[...grid.children];
+    const room=$('[name="room"]',bar), style=$('[name="style"]',bar);
+    const otherView=$('.portfolio-views a:not([aria-current])');
+    const more=$('.room-more');
+    const batch=12;
+    if(room) $$('.room-card__kind',grid).forEach(label=>label.dataset.default=label.textContent);
     const matches=(card,field)=>!field.value||card.dataset[field.name].split(' ').includes(field.value);
+    let results=[];
+
+    function reveal(limit){
+      results.forEach((card,i)=>card.toggleAttribute('data-pending',i>=limit));
+      more.hidden=limit>=results.length;
+    }
+    more?.addEventListener('click',()=>{
+      const start=results.findIndex(card=>card.hasAttribute('data-pending'));
+      const limit=start+batch;
+      reveal(limit);
+      history.replaceState({...history.state,roomLimit:limit},'');
+      const first=$('img',results[start]);
+      first.focus({preventScroll:true});
+      first.scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});
+    });
 
     function update(){
-      const results=cards.filter(card=>fields.every(field=>matches(card,field)));
+      results=cards.filter(card=>fields.every(field=>matches(card,field)));
       const count=results.length, active=fields.some(field=>field.value);
+      const visible=new Set(results);
       grid.classList.toggle('is-filtered',active);
-      grid.hidden=count===0;
       empty.hidden=count!==0;
       back.hidden=count<2;
       cards.forEach((card,i)=>{
-        card.hidden=!results.includes(card);
-        card.classList.toggle('pfc--cover',active ? count===1&&!card.hidden : i===0);
+        card.hidden=!visible.has(card);
+        if(room){
+          const label=$('.room-card__kind',card);
+          label.textContent=room.value ? room.selectedOptions[0].textContent : label.dataset.default;
+        }else{
+          card.classList.toggle('pfc--cover',active ? count===1&&!card.hidden : i===0);
+        }
       });
+      if(room) reveal(history.state?.roomLimit || batch);
+      // Apply room and style filters before lazy images become visible.
+      grid.hidden=count===0;
       fields.forEach(field=>{
         field.closest('label').classList.toggle('is-selected',!!field.value);
         // Choices must work with the other filters. "All" always clears this field.
@@ -509,8 +544,13 @@
           option.disabled=!!option.value&&!option.selected&&!candidates.some(card=>card.dataset[field.name].split(' ').includes(option.value));
         }
       });
-      $('output',bar).textContent=count===1?'1 home':count+' homes';
+      const unit=room?'photo':'home';
+      $('output',bar).textContent=count+' '+unit+(count===1?'':'s');
       reset.disabled=!active;
+      const target=new URL(otherView.href);
+      if(style.value) target.searchParams.set('style',style.value);
+      else target.searchParams.delete('style');
+      otherView.href=target.href;
     }
 
     function restore(){
@@ -523,14 +563,14 @@
     }
 
     function apply(){
-      update();
       // Keep the filtered collection shareable without adding a history entry per choice.
       const url=new URL(location.href);
       for(const field of fields){
         if(field.value)url.searchParams.set(field.name,field.value);
         else url.searchParams.delete(field.name);
       }
-      history.replaceState(history.state,'',url);
+      history.replaceState(room ? {...history.state,roomLimit:batch} : history.state,'',url);
+      update();
     }
     function clear(){
       fields.forEach(field=>field.value='');
@@ -643,7 +683,7 @@
       if(focused) whatsapp.focus({preventScroll:true});
     }
 
-    if(!window.IntersectionObserver || document.body.classList.contains('is-favourites')){
+    if(!window.IntersectionObserver || document.body.matches('.is-favourites,.is-rooms')){
       placeWhatsApp(true);
     }else{
       const content=$$('main *,footer *').filter(el=>
@@ -678,5 +718,5 @@
 
   /* active nav */
   const path=location.pathname.replace(/index\.html$/,'');
-  $$('.header__nav a').forEach(a=>{ const h=a.getAttribute('href').replace(/index\.html$/,''); if(h && (path.endsWith(h) || (h.includes('blog')&&path.includes('/blog/')) || (h.includes('portfolio')&&path.includes('/projects/')))) a.classList.add('is-active'); });
+  $$('.header__nav a').forEach(a=>{ const h=a.getAttribute('href').replace(/index\.html$/,''); if(h && (path.endsWith(h) || (h.includes('blog')&&path.includes('/blog/')) || (h.includes('portfolio')&&(path.includes('/projects/')||document.body.classList.contains('is-rooms'))))) a.classList.add('is-active'); });
 })();

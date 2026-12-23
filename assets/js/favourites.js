@@ -94,10 +94,13 @@
 
   // Individual photos can be saved directly or while viewing the enlarged image.
   const gallery = [...document.querySelectorAll('img[data-photo-id]')];
-  const photoNumbers = [...new Set(gallery.map(img => img.dataset.photoId))];
+  const photoLabels = new Map();
   for (const img of gallery) {
     const id = img.dataset.photoId;
-    img.parentElement.append(heart(id, 'photo ' + (photoNumbers.indexOf(id) + 1)));
+    if (!photoLabels.has(id)) {
+      photoLabels.set(id, img.dataset.photoLabel || 'photo ' + (photoLabels.size + 1));
+    }
+    img.parentElement.append(heart(id, photoLabels.get(id)));
   }
   const viewer = $('.lightbox');
   if (viewer && gallery.length) {
@@ -108,7 +111,7 @@
     viewer.addEventListener('photochange', () => {
       status.hidden = true;
       save.dataset.save = $('.lightbox__stage img', viewer).dataset.photoId;
-      save.dataset.item = 'photo ' + (photoNumbers.indexOf(save.dataset.save) + 1);
+      save.dataset.item = photoLabels.get(save.dataset.save);
       paint(save);
     });
     function openPhoto() {

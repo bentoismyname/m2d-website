@@ -286,6 +286,14 @@ def save_project(p, labelled=False):
             f'data-item="{E(p["name"])}" aria-pressed="false">{ICON_HEART}{label}</button>')
 
 
+def gallery_sources(project):
+    """Match the viewer order and show repeated covers only once."""
+    sources = [image["src"] for image in project["images"]]
+    if project["layout"] in ("editorial", "collage"):
+        sources.insert(0, project["cover"])
+    return list(dict.fromkeys(sources))
+
+
 def favourites_data(*, details=False):
     """Share only published projects. The enquiry page needs IDs and names only."""
     homes = []
@@ -296,11 +304,7 @@ def favourites_data(*, details=False):
         if details:
             home.update(url=f'projects/{p["slug"]}', image=thumb(p["cover"]),
                         info=[v for v in (p["type"].replace("Residential · ", ""), p["area"]) if v and v != "TBC"])
-        # Match the order of the gallery viewer, including a repeated cover only once.
-        sources = [photo["src"] for photo in p["images"]]
-        if p["layout"] in ("editorial", "collage"):
-            sources.insert(0, p["cover"])
-        for number, source in enumerate(dict.fromkeys(sources), 1):
+        for number, source in enumerate(gallery_sources(p), 1):
             photo = dict(id=favourite_key(p, source))
             if details:
                 photo.update(image=thumb(source), number=number)
@@ -394,7 +398,9 @@ def contact_href(root, project=None, *, enquiry=False):
     return url + "#enquiry" if project or enquiry else url
 
 def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path, project=None):
-    if project or path in ("/portfolio", "/favourites", "/contact"):
+    if path in ("/portfolio", "/rooms"):
+        extra_head += f'<link rel="stylesheet" href="{root}assets/css/portfolio.css?v={VER}">'
+    if project or path in ("/portfolio", "/rooms", "/favourites", "/contact"):
         extra_head += f'<link rel="stylesheet" href="{root}assets/css/favourites.css?v={VER}">'
     whatsapp = E(whatsapp_url(project))
     contact_link = contact_href(root, project)
@@ -877,6 +883,98 @@ def floor_area(area):
             return feet or None
     return None
 
+def portfolio_views(active):
+    views = (("portfolio", "By project"), ("rooms", "By room"))
+    links = []
+    for page, label in views:
+        current = ' aria-current="page"' if page == active else ""
+        links.append(f'<a href="{page}.html"{current}>{label}</a>')
+    return '<nav class="portfolio-views" aria-label="Browse portfolio">' + "".join(links) + '</nav>'
+
+
+def portfolio_styles(project):
+    return {_slug(tag): tag.strip() for tag in project["design_style"].split(",") if _slug(tag)}
+
+
+def options(items):
+    return "".join(f'<option value="{E(key)}">{E(label)}</option>' for key, label in items)
+
+
+def field(key, label, default, choices):
+    return (f'<label class="pfm__field"><span>{label}</span>'
+            f'<select name="{key}" aria-controls="portfolio-grid"><option value="">{default}</option>'
+            f'{choices}</select></label>')
+
+
+def room_portfolio():
+    """Mix photos from different homes while retaining their original gallery numbers."""
+    from itertools import zip_longest
+    from rooms import PHOTO_ROOMS, ROOM_COVERS, ROOM_LABELS
+
+    styles, available = {}, set()
+    galleries = []
+    for home in PROJ:
+        tags = portfolio_styles(home)
+        styles.update(tags)
+        name = E(home["name"])
+        notes = {img["src"]: img.get("caption", "") for img in home["images"]}
+        cards = []
+        for number, source in enumerate(gallery_sources(home), 1):
+            rooms = PHOTO_ROOMS.get(source.lstrip("/"), [])
+            available.update(rooms)
+            label = ROOM_LABELS[rooms[0]] if rooms else "Interior"
+            alt = notes.get(source) or f'{label} at {home["name"]}'
+            priority = ROOM_COVERS.get(source.lstrip("/"), len(ROOM_COVERS))
+            cards.append((priority, f'''<article class="room-card" data-room="{" ".join(rooms)}" data-style="{" ".join(tags)}">
+  <div class="room-card__frame">
+    <img loading="lazy" decoding="async" src="{E(thumb(source))}" data-full="{E(source)}"
+         data-photo-id="{favourite_key(home, source)}" data-photo-label="{name} photo {number}" alt="{E(alt)}">
+  </div>
+  <span class="room-card__kind">{E(label)}</span>
+  <a class="room-card__project" href="projects/{E(home["slug"])}.html">{name} {ICON_ARROW}</a>
+  <span class="room-card__style">{E(" · ".join(tags.values()))}</span>
+</article>'''))
+        galleries.append(cards)
+
+    items = [card for row in zip_longest(*galleries) for card in row if card]
+    items.sort(key=lambda item: item[0])
+    choices = options((k, v) for k, v in ROOM_LABELS.items() if k in available)
+    body = f'''
+<section class="mag pfm pfm--rooms">
+  <header class="mag__top container">
+    <div class="mag__mast"><span>{T("portfolio.issue")}</span></div>
+    <div class="pfm__intro">
+      <h1 class="mag__h1">Browse by room<i>.</i></h1>
+      <p class="mag__lede">Tap a heart to save photos to <a href="favourites.html" rel="nofollow">My Favourites</a>. No&nbsp;sign-in&nbsp;needed.</p>
+    </div>
+    {portfolio_views("rooms")}
+    <div class="pfm__bar" role="group" aria-label="Filter photos" hidden>
+      {field("room", "Room", "All rooms", choices)}
+      {field("style", "Design style", "All styles", options(sorted(styles.items())))}
+      <div class="pfm__summary">
+        <output aria-live="polite" aria-atomic="true">{len(items)} photos</output>
+        <button type="button" disabled>Clear filters</button>
+      </div>
+    </div>
+  </header>
+  <div class="container">
+    <noscript><style>.room-grid[hidden]{{display:grid}}</style></noscript>
+    <div class="room-grid" id="portfolio-grid" hidden>{"".join(card for _, card in items)}</div>
+    <button type="button" class="room-more" aria-controls="portfolio-grid" hidden>Show more photos</button>
+    <button class="pfm__back" type="button" hidden>Back to filters {ICON_ARROW}</button>
+    <div class="pfm__empty" hidden>
+      <h2 class="h-md">No matching photos</h2>
+      <p>Try another room or design style.</p>
+      <button type="button" class="link">Show all photos {ICON_ARROW}</button>
+    </div>
+  </div>
+</section>
+'''
+    return shell("Browse by Room · Singapore Interior Design Ideas · M2 Decor", body,
+                 desc="Explore photos from M2D homes by room and design style. Save your favourites or view each full project.",
+                 path="/rooms", body_class="is-mag is-rooms")
+
+
 def portfolio():
     """Build the filter choices from published homes only."""
     types = {"hdb": "HDB (all)", "bto": "HDB BTO", "flexi": "HDB Flexi",
@@ -911,11 +1009,8 @@ def portfolio():
         area = floor_area(p["area"])
         if area:
             sizes.append(next(key for limit, key, label in areas if area < limit))
-        tags = {}
-        for tag in p["design_style"].split(","):
-            key = _slug(tag)
-            if key:
-                tags[key] = styles.setdefault(key, tag.strip())
+        tags = portfolio_styles(p)
+        styles.update(tags)
         details = [f"{area:,} sq ft"] if area else []
         details.extend(tags.values())
         facts = "".join(f"<span>{E(label)}</span>" for label in details)
@@ -945,14 +1040,6 @@ def portfolio():
     available_types, available_sizes = set(), set()
     cards = "".join(card(i, p) for i, p in enumerate(PROJ))
 
-    def options(items):
-        return "".join(f'<option value="{E(key)}">{E(label)}</option>' for key, label in items)
-
-    def field(key, label, default, choices):
-        return (f'<label class="pfm__field"><span>{label}</span>'
-                f'<select name="{key}" aria-controls="portfolio-grid"><option value="">{default}</option>'
-                f'{choices}</select></label>')
-
     property_options = options((k, v) for k, v in types.items() if k in available_types)
     ranges = options((key, label) for _, key, label in areas if key in available_sizes)
     size_options = f'<optgroup label="Floor area">{ranges}</optgroup>' if ranges else ""
@@ -969,6 +1056,7 @@ def portfolio():
       <h1 class="mag__h1">{T("portfolio.title")}<i>.</i></h1>
       <p class="mag__lede">{T("portfolio.lede")}</p>
     </div>
+    {portfolio_views("portfolio")}
     <div class="pfm__bar" role="group" aria-label="Filter projects" hidden>
       {field("type", "Property type", "All properties", property_options)}
       {field("size", "Home size", "All sizes", size_options)}
@@ -1475,7 +1563,7 @@ def write_sitemap():
     """sitemap.xml + robots.txt so Google finds every page on the live address."""
     base = PUBLIC_ORIGIN
     today = SG_TODAY
-    urls = [("/", today, "1.0"), ("/about", today, "0.8"), ("/services", today, "0.9"), ("/portfolio", today, "0.9"), ("/blog", today, "0.8"), ("/contact", today, "0.7")]
+    urls = [("/", today, "1.0"), ("/about", today, "0.8"), ("/services", today, "0.9"), ("/portfolio", today, "0.9"), ("/rooms", today, "0.8"), ("/blog", today, "0.8"), ("/contact", today, "0.7")]
     urls += [(f"/services/{slug}", "", "0.9") for slug in (*SERVICES, FLEXI_PATH)]
     urls += [(f"/projects/{p['slug']}", today, "0.8") for p in PROJ]
     urls += [(f"/blog/{p['slug']}", str(p.get("date") or today)[:10], "0.6") for p in POSTS]
@@ -1506,6 +1594,7 @@ def prune(folder, keep):
 
 if __name__ == "__main__":
     w("index.html", home()); w("about.html", about()); w("portfolio.html", portfolio()); w("blog.html", blog()); w("contact.html", contact()); w("services.html", services_page())
+    w("rooms.html", room_portfolio())
     w("favourites.html", favourites_page())
     for slug, service in SERVICES.items(): w(f"services/{slug}.html", renovation_page(slug, service))
     w(f"services/{FLEXI_PATH}.html", renovation_page(FLEXI_PATH, FLEXI))
