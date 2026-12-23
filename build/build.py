@@ -399,6 +399,8 @@ def contact_href(root, project=None, *, enquiry=False):
     return url + "#enquiry" if project or enquiry else url
 
 def shell(title, body, root="", transparent=False, desc="", extra_head="", extra_body="", body_class="", *, path, project=None):
+    if path == "/":
+        extra_head += '<meta name="google-site-verification" content="-HVmLvqyDkVsd2ALK6pWMGSwFVF5CyNbk0240A7MP94">\n'
     if path in ("/portfolio", "/rooms"):
         extra_head += f'<link rel="stylesheet" href="{root}assets/css/portfolio.css?v={VER}">'
     if project or path in ("/portfolio", "/rooms", "/favourites", "/contact"):
