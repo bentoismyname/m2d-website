@@ -1870,3 +1870,10 @@ body > .wa{transition:transform .4s var(--ease),opacity .3s}
 @media(max-width:359px){
   .header__logo img.header__tag{display:none}
 }
+
+/* Header heart and login: plain icons, no circle, a little smaller (2026-12-23) */
+.header .fav-nav,.header .login-ic{width:34px;height:34px;border:0;border-radius:0;background:none}
+.header .fav-nav svg{width:18px;height:18px}.header .login-ic svg{width:20px;height:20px}
+.header .fav-nav:hover,.header .fav-nav:focus-visible,.header .login-ic:hover,.header .login-ic:focus-visible,.is-favourites .header .fav-nav{background:none;border:0;color:var(--orange)}
+.header .fav-nav span:not([hidden]){right:-4px;top:-2px;min-width:16px;height:16px;font-size:9px}
+@media (max-width:900px){.header .fav-nav,.header .login-ic{width:34px;height:34px}.header .fav-nav svg{width:18px;height:18px}.header .login-ic svg{width:20px;height:20px}}
