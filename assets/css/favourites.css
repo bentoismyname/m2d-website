@@ -111,3 +111,61 @@
 .fav-attach__selection strong{font-weight:600}
 .fav-attach__selection button{margin-left:auto;display:grid;place-items:center;min-width:44px;min-height:44px}
 .fav-attach__selection button svg{height:16px;width:16px}
+
+/* Private photo notes and optional sharing */
+.fav-note{margin-top:12px;border-top:1px solid var(--line)}
+.fav-note p,.fav-share-notes p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.fav-note p{padding:12px 14px;border-left:2px solid var(--orange);background:var(--stone)}
+.fav-note button,.fav-share-notes label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;font-weight:500;cursor:pointer}
+.fav-note button{color:#834414}
+.fav-note button:hover,.fav-share-notes summary:hover{text-decoration:underline;text-underline-offset:4px}
+.fav-share-notes{display:flex;align-items:center;flex-wrap:wrap;gap:0 18px;padding:7px 16px;background:var(--stone);line-height:1.5}
+.fav-share-notes input{width:18px;height:18px;flex:none;accent-color:var(--ink);cursor:pointer}
+.fav-share-notes small{font-size:13px;color:var(--ink-2)}
+.fav-attach .fav-share-notes{border-top:1px solid #dfd8ce}
+.fav-share-notes details{min-width:0;max-width:100%;font-size:13px}
+.fav-share-notes summary{cursor:pointer;padding:12px 0}
+.fav-share-notes p{padding:0 0 12px}
+body:has(.fav-editor[open]){overflow:hidden}
+.fav-editor{width:min(470px,100% - 28px);max-width:none;max-height:90dvh;border:0;margin:auto;padding:clamp(18px,4vw,32px);color:var(--ink);background:var(--paper);overscroll-behavior:contain}
+.fav-editor::backdrop{background:#211e1f99}
+.fav-editor__header{display:flex;align-items:center;gap:16px;margin-bottom:20px;overflow-wrap:anywhere}
+.fav-editor__header img{width:clamp(60px,18vw,86px);aspect-ratio:1;object-fit:cover}
+.fav-editor__header p{font-size:12px;line-height:1.5;color:#754519;font-weight:500}
+.fav-editor h2{font-size:clamp(20px,5.8vw,28px);font-weight:400;margin-top:6px;line-height:1.15}
+.fav-editor textarea{display:block;font:inherit;font-size:16px;line-height:1.55;width:100%;color:inherit;resize:vertical;border:1px solid #afa69d;padding:12px;border-radius:0}
+.fav-editor__meta,.fav-editor__actions{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;line-height:1.55}
+.fav-editor__meta{color:var(--ink-2);margin:12px 0 20px}
+.fav-editor__count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fav-editor__error{color:var(--red);margin-bottom:12px;font-size:14px}
+.fav-editor__actions{align-items:center;gap:16px;flex-wrap:wrap}
+.fav-editor__actions button{min-height:44px;font-weight:500}
+.fav-editor__delete{color:#993820}
+.fav-editor__cancel{margin-left:auto}
+.fav-editor .fav-action{background:var(--ink);color:white}
+.fav-editor .fav-action:disabled{opacity:.5;cursor:default}
+.fav-editor .fav-action:enabled:hover{background:var(--brown)}
+/* The enquiry form is full-width here. Keep notes clear of the floating WhatsApp button. */
+@media(max-width:900px){
+  .fav-attach .fav-share-notes{padding-right:calc(62px + max(16px,env(safe-area-inset-right,0px)) - var(--gutter))}
+}
+@media(max-height:450px) and (min-width:480px){
+  .fav-editor{padding:12px 18px;max-height:96dvh}
+  .fav-editor__header{margin-bottom:10px}
+  .fav-editor__header img{width:48px}
+  .fav-editor h2{font-size:20px;margin-top:2px}
+  .fav-editor textarea{height:86px;padding:8px}
+  .fav-editor__meta{margin:8px 0}
+  .fav-editor__meta,.fav-editor__header p{font-size:12px}
+}
+@media(max-width:600px){
+  .fav-note{margin-top:8px}
+  .fav-note p{font-size:13px;padding:9px 10px}
+  .favs .fav-share-notes{padding:4px 12px 12px}
+  .fav-share-notes small{font-size:12px}
+  .fav-editor__actions{gap:6px 12px}
+  .fav-editor .fav-action{padding-inline:13px}
+}
+@media(max-width:350px){
+  .fav-editor__actions .fav-action{width:100%}
+}

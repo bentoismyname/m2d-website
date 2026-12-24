@@ -649,6 +649,7 @@
           'How they know us':d.get('source')||'—', Message:d.get('message')||'—',
           ...(project ? {'Project inspiration':project.name, 'Project link':project.url} : {}),
           ...(d.get('favourites') ? {'My favourites':d.get('favourites')} : {}),
+          ...(d.get('favourites') && d.get('favourite_notes') ? {'Photo notes':d.get('favourite_notes')} : {}),
           Page:$('link[rel="canonical"]').href
         })});
         const j=await r.json().catch(()=>({}));

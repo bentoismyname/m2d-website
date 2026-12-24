@@ -296,7 +296,7 @@ def gallery_sources(project):
 
 
 def favourites_data(*, details=False):
-    """Share only published projects. The enquiry page needs IDs and names only."""
+    """Share only published projects. The enquiry page needs IDs, names and photo numbers."""
     homes = []
     used = set()
     for p in PROJ:
@@ -306,9 +306,9 @@ def favourites_data(*, details=False):
             home.update(url=f'projects/{p["slug"]}', image=thumb(p["cover"]),
                         info=[v for v in (p["type"].replace("Residential · ", ""), p["area"]) if v and v != "TBC"])
         for number, source in enumerate(gallery_sources(p), 1):
-            photo = dict(id=favourite_key(p, source))
+            photo = dict(id=favourite_key(p, source), number=number)
             if details:
-                photo.update(image=thumb(source), number=number)
+                photo.update(image=thumb(source))
             home["photos"].append(photo)
         for entry in [home, *home["photos"]]:
             if entry["id"] in used:
@@ -317,6 +317,15 @@ def favourites_data(*, details=False):
         homes.append(home)
     data = json.dumps(homes, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return f'<script type="application/json" id="favourites-data">{data}</script>'
+
+
+def photo_note_option(*, enquiry=False):
+    extra = ('<details hidden><summary>Review notes</summary><p></p></details>' if enquiry else
+             '<small>For WhatsApp and enquiries. Copied links leave notes out.</small>')
+    return f'''<div class="fav-share-notes" hidden>
+      <label><input type="checkbox" autocomplete="off"><span>Include photo notes</span></label>
+      {extra}
+    </div>'''
 
 
 def favourites_page():
@@ -348,6 +357,7 @@ def favourites_page():
       <a class="fav-action fav-whatsapp" href="{E(whatsapp_url())}" rel="noopener" target="_blank">{ICON_WA} WhatsApp M2D</a>
     </div>
   </div>
+  {photo_note_option()}
   <div class="favs__manual" hidden>
     <label>Copy this shortlist link <input type="text" readonly></label>
   </div>
@@ -361,6 +371,39 @@ def favourites_page():
       </a>
     </article>
   </template>
+  <template id="fav-note">
+    <div class="fav-note">
+      <p dir="auto" hidden></p>
+      <button type="button" aria-haspopup="dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 5 4 4M4 20l4-1L21 6a2.83 2.83 0 0 0-4-4L4 15z"/>
+        </svg>
+        <span>Add note</span>
+      </button>
+    </div>
+  </template>
+  <dialog class="fav-editor" aria-labelledby="fav-editor-title" aria-describedby="fav-editor-photo">
+    <form>
+      <div class="fav-editor__header">
+        <img alt="">
+        <div>
+          <p id="fav-editor-photo"></p>
+          <h2 id="fav-editor-title">Add a note</h2>
+        </div>
+      </div>
+      <textarea aria-labelledby="fav-editor-title" aria-describedby="fav-editor-help" rows="4" maxlength="240" dir="auto" placeholder="What do you like about this photo?" autofocus></textarea>
+      <div class="fav-editor__meta">
+        <span id="fav-editor-help">Saved in this browser. You choose when to share.</span>
+        <span class="fav-editor__count"></span>
+      </div>
+      <p class="fav-editor__error" role="alert" hidden></p>
+      <div class="fav-editor__actions">
+        <button type="button" class="fav-editor__delete">Delete note</button>
+        <button type="button" class="fav-editor__cancel">Cancel</button>
+        <button type="submit" class="fav-action">Save note</button>
+      </div>
+    </form>
+  </dialog>
 </section>
 {favourites_data(details=True)}
 '''
@@ -378,6 +421,8 @@ def favourites_enquiry():
           <a target="_blank" rel="noopener">View shortlist ↗</a></div>
         <button type="button" aria-label="Remove shortlist from enquiry">{ICON_X}</button>
       </div>
+      <input type="hidden" name="favourite_notes" disabled>
+      {photo_note_option(enquiry=True)}
     </div>'''
 
 

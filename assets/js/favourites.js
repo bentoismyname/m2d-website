@@ -1,8 +1,10 @@
-/* Guest favourites. Only opaque IDs of public items are stored or shared. */
+/* Guest favourites. Shortlist links contain only public item IDs. Notes stay separate. */
 (() => {
   const nav = document.querySelector('.fav-nav');
   if (!nav) return;
   const key = 'm2d.favourites.v1';
+  const notePrefix = key + '.note.';
+  const enquiryKey = key + '.includeNotes';
   const $ = (s, root = document) => root.querySelector(s);
   const board = $('.favs');
   const attachment = $('.fav-attach');
@@ -123,6 +125,90 @@
     addEventListener('hashchange', openPhoto);
   }
 
+  const photoLabel = photo => 'Photo ' + String(photo.number).padStart(2, '0');
+  function noteFor(id) {
+    if (!saved.has(id)) return '';
+    try { return storage?.getItem(notePrefix + id) || ''; }
+    catch { return ''; }
+  }
+
+  const editor = $('.fav-editor');
+  function updateEditor() {
+    const input = $('textarea', editor);
+    $('.fav-editor__count').textContent = input.value.length + ' / ' + input.maxLength;
+    $('button[type=submit]', editor).disabled = !input.value.trim();
+  }
+  function noteControl(id, home, photo) {
+    const block = $('#fav-note').content.firstElementChild.cloneNode(true);
+    const value = noteFor(id);
+    const label = home.name + ' · ' + photoLabel(photo);
+    if (value) {
+      $('p', block).textContent = value;
+      $('p', block).hidden = false;
+      $('span', block).textContent = 'Edit note';
+    }
+    const button = $('button', block);
+    button.setAttribute('aria-label', $('span', block).textContent + ' for ' + label);
+    button.addEventListener('click', () => {
+      editor.dataset.id = id;
+      $('img', editor).src = photo.image;
+      $('#fav-editor-photo').textContent = label;
+      $('#fav-editor-title').textContent = value ? 'Edit note' : 'Add a note';
+      $('.fav-editor__delete').hidden = !value;
+      $('.fav-editor__error').hidden = true;
+      const input = $('textarea', editor);
+      input.value = input.defaultValue = value;
+      updateEditor();
+      editor.showModal();
+    });
+    return block;
+  }
+  if (editor) {
+    const input = $('textarea', editor);
+    const error = $('.fav-editor__error');
+    if (storageType === 'sessionStorage') {
+      $('#fav-editor-help').textContent = 'Saved only until you close this tab.';
+    }
+    input.addEventListener('input', updateEditor);
+    editor.addEventListener('close', () => {
+      input.value = input.defaultValue = '';
+    });
+    function saveNote(value) {
+      const id = editor.dataset.id;
+      read();
+      if (!saved.has(id) || noteFor(id) !== input.defaultValue) {
+        error.textContent = 'This favourite changed in another tab. Copy your text and reopen the photo.';
+        error.hidden = false;
+        return;
+      }
+      try {
+        if (value) storage.setItem(notePrefix + id, value);
+        else storage.removeItem(notePrefix + id);
+      } catch {
+        error.textContent = 'Browser storage is unavailable. Copy your text before closing.';
+        error.hidden = false;
+        return;
+      }
+      editor.close();
+      refresh();
+      const card = $('.fav-card [data-save="' + id + '"]')?.closest('.fav-card');
+      if (card) {
+        const block = $('.fav-note', card);
+        $('button', block).focus({preventScroll:true});
+        block.scrollIntoView({block:'nearest', behavior:'instant'});
+      }
+      announce(value ? 'Note saved' : 'Note deleted');
+    }
+    $('form', editor).addEventListener('submit', event => {
+      event.preventDefault();
+      if (input.value.trim()) saveNote(input.value.trim());
+    });
+    $('.fav-editor__cancel').addEventListener('click', () => editor.close());
+    $('.fav-editor__delete').addEventListener('click', () => {
+      if (confirm('Delete this note and keep the photo?')) saveNote('');
+    });
+  }
+
   function summary(ids) {
     const picks = [...ids].map(id => catalog.get(id));
     const photos = picks.filter(p => p.photo).length;
@@ -143,12 +229,47 @@
     url.searchParams.delete('text');
     return url.href;
   });
+  // Never look up personal notes for a shared board. Switching lists or
+  // changing a note requires a fresh opt-in before anything can be sent.
+  const option = $('.fav-share-notes');
+  const include = $('.fav-share-notes input');
+  let noteText = '';
+  function prepareNotes(ids, checked = false) {
+    const lines = [];
+    for (const id of ids) {
+      const {home, photo} = catalog.get(id);
+      const text = photo && noteFor(id);
+      if (text) lines.push(home.name + ' · ' + photoLabel(photo) + '\n' + text);
+    }
+    noteText = lines.join('\n\n');
+    option.hidden = !lines.length;
+    include.checked = checked && !!noteText;
+    $('span', option).textContent = 'Include photo notes (' + lines.length + ')';
+    if (attachment) {
+      $('details', option).open = false;
+    }
+  }
+
   function setChat(selection) {
+    const notes = selection && include.checked ? noteText : '';
+    const message = selection ? (notes ? '\n' + notes + '\n\n' : '') + selection.url : '';
+    if (board) {
+      const friend = $('.favs__friend');
+      if (friend.hidden) friend.removeAttribute('href');
+      else friend.href = 'https://wa.me/?text=' + encodeURIComponent('What do you think of these M2D ideas?\n' + message);
+    }
+    if (attachment) {
+      const field = $('[name="favourite_notes"]', attachment);
+      field.disabled = !notes;
+      field.value = notes;
+      $('details', option).hidden = !notes;
+      $('p', option).textContent = notes;
+    }
     chatLinks.forEach((a, i) => {
       const url = new URL(originalChat[i]);
       if (selection) {
         url.searchParams.set('text', 'Hi M2D! Could we discuss these ideas for my home?\n' +
-          selection.total + ' — ' + selection.names + '\n' + selection.url);
+          selection.total + ' — ' + selection.names + '\n' + message);
       }
       a.href = url.href;
     });
@@ -159,6 +280,7 @@
     const shared = location.hash.startsWith('#list=');
     const ids = shared ? unpack(location.hash.slice(6)) : saved;
     shown = ids;
+    prepareNotes(shared ? [] : ids);
     const empty = $('.favs__empty');
     const grid = $('.favs__grid');
     grid.replaceChildren();
@@ -180,7 +302,6 @@
       return;
     }
     const selection = summary(ids);
-    friend.href = 'https://wa.me/?text=' + encodeURIComponent('What do you think of these M2D ideas?\n' + selection.url);
     $('.favs__counts').textContent = selection.total;
     const contact = new URL($('.fav-enquire').href);
     contact.searchParams.set('favourites', pack(ids));
@@ -189,7 +310,7 @@
     for (const id of ids) {
       const {home, photo} = catalog.get(id);
       const card = $('#fav-card').content.firstElementChild.cloneNode(true);
-      const number = photo ? 'Photo ' + String(photo.number).padStart(2, '0') : 'Project';
+      const number = photo ? photoLabel(photo) : 'Project';
       const url = home.url + (location.pathname.endsWith('.html') ? '.html' : '');
       $('a', card).href = url + (photo ? '#photo-' + id : '');
       $('img', card).src = (photo || home).image;
@@ -201,10 +322,21 @@
         $('.fav-card__info', card).append(item);
       }
       card.append(heart(id, home.name + (photo ? ' ' + number.toLowerCase() : '')));
+      if (photo && !shared) card.append(noteControl(id, home, photo));
       grid.append(card);
     }
   }
   if (board) {
+    include.addEventListener('change', () => setChat(summary(shown)));
+    $('.fav-enquire').addEventListener('click', event => {
+      // Carry only this choice to the next page in this tab. Keep notes out of URLs.
+      try {
+        sessionStorage.removeItem(enquiryKey);
+        if (include.checked && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          sessionStorage.setItem(enquiryKey, JSON.stringify({items:pack(shown), time:Date.now()}));
+        }
+      } catch {} // The form can still opt in independently.
+    });
     $('.fav-copy').addEventListener('click', async () => {
       const url = shareURL(shown);
       try {
@@ -218,10 +350,20 @@
         field.select();
       }
     });
-    addEventListener('hashchange', refresh);
+    addEventListener('hashchange', () => {
+      if (editor.open) editor.close();
+      refresh();
+    });
   }
 
   let attached;
+  function takeNoteChoice(ids) {
+    try {
+      const intent = JSON.parse(sessionStorage.getItem(enquiryKey));
+      sessionStorage.removeItem(enquiryKey);
+      return intent && intent.items === pack(ids) && Date.now() - intent.time < 60000;
+    } catch { return false; }
+  }
   function updateAttachment() {
     const single = $('.form__project');
     if (!single.hidden) { attachment.hidden = true; return; }
@@ -229,24 +371,31 @@
     const ids = unpack(params.get('favourites'));
     const add = $('.fav-attach__add');
     const selection = $('.fav-attach__selection');
-    const field = $('input', attachment);
+    const field = $('[name="favourites"]', attachment);
+    prepareNotes(ids, takeNoteChoice(ids));
     attachment.hidden = !ids.size && !saved.size;
     selection.hidden = field.disabled = !ids.size;
     add.hidden = !!ids.size;
     $('span', add).textContent = 'Attach my favourites (' + saved.size + ')';
     if (ids.size) {
       const details = summary(ids);
+      attached = details;
       $('span', selection).textContent = details.total;
       $('a', selection).href = details.url;
       field.value = details.total + ' — ' + details.names + '\n' + details.url;
       setChat(details);
     } else if (attached) {
+      attached = null;
       field.value = '';
       setChat(null);
     }
-    attached = ids.size > 0;
   }
   if (attachment) {
+    include.addEventListener('change', () => setChat(attached));
+    attachment.closest('form').addEventListener('reset', () => {
+      include.checked = false;
+      if (attached) setChat(attached);
+    });
     function attach(ids) {
       const url = new URL(location.href);
       if (ids.size) url.searchParams.set('favourites', pack(ids));
@@ -276,10 +425,21 @@
     const index = board ? [...shown].indexOf(id) : -1;
     read();
     const adding = !saved.has(id);
+    const removingNote = !adding && noteFor(id);
+    if (removingNote && !confirm('Remove this photo and delete its saved note?')) return;
     if (adding) saved.add(id);
     else saved.delete(id);
-    try { storage?.setItem(key, pack(saved)); }
-    catch { storage = null; }
+    try {
+      storage?.setItem(key, pack(saved));
+      if (removingNote) storage.removeItem(notePrefix + id);
+    } catch {
+      if (removingNote) {
+        read();
+        announce('Could not remove this photo and note. Check browser storage.');
+        return;
+      }
+      storage = null;
+    }
     updateNav();
     if (board && !location.hash.startsWith('#list=')) {
       renderBoard();
@@ -292,7 +452,7 @@
         : adding ? 'Saved to favourites' : 'Removed from favourites', adding && !board);
     }
   });
-  addEventListener('storage', e => { if (e.key === key || e.key === null) refresh(); });
+  addEventListener('storage', e => { if (!e.key || e.key === key || e.key.startsWith(notePrefix)) refresh(); });
   addEventListener('pageshow', e => { if (e.persisted) refresh(); });
   refresh();
 })();
