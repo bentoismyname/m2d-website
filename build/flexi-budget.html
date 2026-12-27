@@ -1,0 +1,93 @@
+<section id="flexi-cost" aria-labelledby="fx-cost-title">
+<style>
+#flexi-cost{scroll-margin-top:100px;color:#302e29;margin:2.5rem auto}
+#flexi-cost .money{background:#f4f1ea;padding:clamp(14px,4vw,32px);margin:22px 0}
+#flexi-cost h3{font:normal 26px/1.2 Georgia,serif;margin:20px 0 8px}
+#flexi-cost .line{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,32%);align-items:center;gap:12px;padding:10px 0;border-top:1px solid #d6cfc2;font:16px/1.4 Arial,sans-serif}
+#flexi-cost input[type=text]{box-sizing:border-box;width:100%;min-width:0;text-align:right;padding:11px 8px;border:1px solid #aaa394;background:white;font:16px Arial;color:#302e29;border-radius:4px}
+#flexi-cost [aria-invalid=true]{outline:2px solid #a63317}
+#flexi-cost button{padding:11px 14px;margin:8px 6px 6px 0;cursor:pointer;font:15px Arial;border:1px solid #35473c;background:transparent;color:#26392e;border-radius:4px}
+#flexi-cost .totals{background:#273e35;color:#fff;padding:18px;white-space:pre-line;font:16px/1.7 Arial;margin:16px 0}
+#flexi-cost summary{cursor:pointer;font-weight:600;padding:14px 0}
+#flexi-cost [hidden]{display:none}
+#flexi-cost .toggle{display:block;margin:16px 0}
+#flexi-cost input[type=checkbox]{appearance:auto;width:18px;height:18px;vertical-align:middle}
+</style>
+<h2 id="fx-cost-title">How much should you budget for a 2-room Flexi renovation?</h2>
+<p>Two owners with the same floor plan can have very different bills. Start by marking the flooring, doors and fittings you will keep. Then price the work you need before moving in, purchases outside the renovation contract and upgrades you could postpone.</p>
+<h3>What does “kitchen cabinets” actually buy?</h3>
+<p>Imagine a drawing with 2.4 m of base cabinets and 1.2 m of wall cabinets. That is about 7.87 ft below and 3.94 ft above. If the quote lists only 7.87 ft, ask the designer to show you where the upper row is priced. Each run can have a different rate. If the price already covers both rows, count it once.</p>
+<p>In a fictional example, the lower row costs S$1,500 and the upper row S$750. Together they cost S$2,250. Adding a separately quoted S$900 worktop takes the kitchen subtotal to S$3,150. These figures demonstrate the arithmetic only. They are neither M2D rates nor market averages.</p>
+<details><summary>Three checks before comparing prices</summary>
+<p><b>Cabinet fittings.</b> Count drawers and shelves. Identify which hinges, runners and internal pull-outs are included. Ask for the additional cost of upgraded hardware separately.</p>
+<p><b>Flooring.</b> Ask for the installed area and the material order quantity separately. If 100 sq ft is installed and 110 sq ft is ordered, the additional 10 sq ft belongs to the order. Check which quantity each rate uses before adding anything for wastage.</p>
+<p><b>Services.</b> Mark sockets, water points and appliance locations before committing to carpentry. Confirm whether supply, labour, installation, delivery and applicable taxes are already included.</p></details>
+<details><summary>What can wait until after move-in?</summary>
+<p>Try placing a movable table where you want a permanent counter. Live with it for a few dinners. If someone has to stand up to let you pass, reconsider the footprint before paying for a built-in. Plan any required power or lighting early even when the furniture can wait.</p></details>
+<div class="money" hidden>
+<h3>Test your own budget</h3>
+<p>Enter amounts in Singapore dollars from your own quotations. Use the same tax basis throughout. Leave unknown amounts blank. Enter 0 for items you have excluded or counted elsewhere.</p>
+<label class="line">Spending limit<input type="text" autocomplete="off" inputmode="decimal" placeholder="Optional"></label>
+<h3>Before move-in</h3>
+<label class="line">Flooring, finishes and doors<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Electrical, plumbing and cooling<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Base cabinets<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Wall cabinets<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Worktop, sink and fittings<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Wardrobe and other built-ins<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Other works, fees and outstanding taxes<input type="text" autocomplete="off" inputmode="decimal"></label>
+<h3>Outside the contract</h3>
+<label class="line">Furniture, appliances and moving<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="line">Cash reserve for unexpected costs<input type="text" autocomplete="off" inputmode="decimal"></label>
+<h3>Optional work</h3>
+<label class="line">Upgrades beyond the base specification<input type="text" autocomplete="off" inputmode="decimal"></label>
+<label class="toggle"><input type="checkbox"> Include upgrades in my plan</label>
+<div class="totals" role="status" aria-live="polite"></div>
+<button type="button">Try the kitchen example</button><button type="button">Save worksheet (.txt)</button><button type="button">Clear amounts</button>
+<p>These amounts stay on this page unless you save a copy. Bring your worksheet and floor plan to a consultation so we can check the scope together.</p>
+</div>
+<script>
+(()=>{
+const root=document.querySelector('#flexi-cost .money'),inputs=[...root.querySelectorAll('input[type=text]')],toggle=root.querySelector('input[type=checkbox]'),total=root.querySelector('.totals'),[example,save,clear]=root.querySelectorAll('button');
+let usedExample=false;
+const cash=n=>'S$'+(n/100).toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2});
+function parseAmount(v){
+ v=v.trim();
+ if(!v)return null;
+ if(!/^(?:\d{1,8}|\d{1,2},\d{3},\d{3}|\d{1,3},\d{3})(?:\.\d{1,2})?$/.test(v))return NaN;
+ return Math.round(Number(v.replaceAll(',',''))*100)
+}
+function update(){
+ const a=inputs.map(f=>parseAmount(f.value));
+ inputs.forEach((f,i)=>f.setAttribute('aria-invalid',String(Number.isNaN(a[i]))));
+ const invalid=a.some(Number.isNaN);
+ save.disabled=invalid;
+ example.disabled=inputs.slice(1).some(f=>f.value.trim());
+ example.title=example.disabled?'Clear the cost entries before loading the example':'';
+ if(invalid){total.textContent='Check the highlighted amounts. Use 0 to 99,999,999.99 with up to two decimal places.';return}
+ const items=a.slice(1,toggle.checked?11:10),missing=items.filter(n=>n===null).length;
+ const sum=items.reduce((s,v)=>s+(v??0),0);
+ const lines=['Kitchen entries · '+cash(a.slice(3,6).reduce((s,v)=>s+(v??0),0)),(missing?'Known amounts':'Planned allocation')+' including any reserve · '+cash(sum)];
+ if(usedExample)lines.unshift("Kitchen example loaded. Clear amounts before starting your own budget.");
+ if(missing)lines.push(missing+(missing===1?' cost still open.':' costs still open.')+' Fill in all amounts before relying on the balance.');
+ if(a[0]!==null){
+  const diff=a[0]-sum;
+  if(diff<0)lines.push('Over limit by '+cash(-diff));
+  else if(!missing)lines.push('Available after reserve · '+cash(diff));
+ }
+ if(!toggle.checked&&a[10]!==null)lines.push('Upgrades set aside · '+cash(a[10]));
+ total.textContent=lines.join('\n');
+}
+root.addEventListener('input',update);
+clear.onclick=()=>{usedExample=false;inputs.forEach(f=>f.value='');toggle.checked=false;update();inputs[0].focus()};
+example.onclick=()=>{if(example.disabled)return;usedExample=true;[1500,750,900].forEach((v,i)=>inputs[i+3].value=String(v));update()};
+save.onclick=()=>{
+ update();if(save.disabled)return;
+ const rows=inputs.map(f=>f.parentElement.textContent.trim()+' — '+(f.value.trim()?cash(parseAmount(f.value)):'Unspecified'));
+ const content=['M2D Interior · 2-room Flexi budget worksheet','Planning only. Example amounts are illustrative. Verify all entries before use.',...rows,'Include upgrades — '+(toggle.checked?'Yes':'No'),total.textContent].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download='M2D-Flexi-Budget.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+root.hidden=false;update();
+})();
+</script>
+</section>

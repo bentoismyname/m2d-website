@@ -15,8 +15,8 @@ FLEXI_PROJECT_VIDEOS = {
 
 FLEXI = {
     "heading": "2-Room Flexi Renovation",
-    "description": "Plan your 2-room Flexi renovation in Singapore with M2 Decor. Explore layouts, in-house carpentry and compact HDB project examples from Sengkang and Anchorvale.",
-    "intro": "M2 Decor designs and renovates 2-room Flexi flats in Singapore. We plan your layout, kitchen and lighting, design built-in storage, and make the carpentry in our own workshop.",
+    "description": "Explore 2-room Flexi renovation in Singapore with M2D Interior. Compare two completed homes, kitchen layouts and built-in storage made in our own workshop.",
+    "intro": "How do you want to use your 2-room Flexi flat at the busiest time of day? At M2D Interior, we plan your kitchen, storage and lighting around that routine, then make the built-ins in our own workshop in Singapore.",
     "image": "assets/img/aura/02.jpg",
     "sections": [
         ("Start with your flat’s floor plan", "HDB brochures show examples with 36 and 46 sqm of internal floor area. Check your own floor plan and measure the flat before choosing furniture or cabinet depths. We look at door swings, appliance clearances and the routes you use most often."),
@@ -24,7 +24,7 @@ FLEXI = {
         ("Build storage where you use it", "Plan kitchen storage around what you cook and wardrobe storage around what you wear. We design the built-ins alongside lighting and power points so each part works with the layout."),
     ],
     "planning": "Bring your HDB floor plan, any selected finishes and a rough budget. Tell us whether you need space to work from home, host guests or move around more comfortably. We can discuss where to invest in carpentry and what is worth retaining.",
-    "projects": ("aura", "hotel-at-home", "quiet-passage"),
+    "projects": ("aura", "sienna-lounge", "hotel-at-home", "quiet-passage"),
     "guide": "2-room-flexi-interior-design-ideas",
     "project_notes": {
         "quiet-passage": "A 48 sqm 2-room BTO with a living-area wardrobe that conceals the bedroom door.",

@@ -11,6 +11,7 @@ import os, json, re, html, sys, time, datetime, struct, base64, hashlib
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content as C
+from flexi_layouts import layout_library
 from renovation import BTO_SLUG, FLEXI, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_KITCHEN_GUIDE, FLEXI_PATH, FLEXI_PROJECT_VIDEOS, FLEXI_STORAGE_GUIDE, SERVICES
 
 THREE_BEDROOM_GUIDE = "three-bedroom-condo-family-layout"
@@ -733,6 +734,7 @@ def home():
     </div>
   </div>
   <div class="svc-grid">{services}</div>
+  <p style="margin:24px auto;text-align:center"><a class="link" href="services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation {ICON_ARROW}</a></p>
 </section>
 
 <section class="section section--orange">
@@ -1364,6 +1366,7 @@ def services_page():
   <div class="container">
     <div class="sec-head"><h2 class="h-lg">Renovation by home type</h2></div>
     <div class="renovation-grid">{cards}</div>
+  <p style="margin:24px auto;text-align:center"><a class="link" href="services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation {ICON_ARROW}</a></p>
   </div>
 </section>
 {cta(r, "cta.home")}
@@ -1428,11 +1431,30 @@ def renovation_page(slug, service):
     )
     floor_plan_link = ""
     featured_example = ""
+    planner = budget = ""
     if is_flexi:
+        with open(os.path.join(ROOT, "build", "flexi-planner.html"), encoding="utf-8") as f:
+            planner = f.read()
+        with open(os.path.join(ROOT, "build", "flexi-budget.html"), encoding="utf-8") as f:
+            budget = f.read()
+        if any(post["slug"] == BUDGET_GUIDE for post in POSTS):
+            budget += f'<p><a href="{r}blog/{BUDGET_GUIDE}.html">Plan the rest of your renovation budget</a></p>'
         floor_plan_link = f'''<div><a class="btn btn--orange" href="https://wa.me/{SITE["phone_raw"]}" data-floor-plan-whatsapp>Share your floor plan {ICON_ARROW}</a></div>'''
-        if "sienna-lounge" in projects:
-            featured_example = f'''<h2>Sienna Lounge, a 490 sq ft Flexi flat</h2>
-      <p>At <a href="{r}projects/sienna-lounge.html">Sienna Lounge</a>, we placed a curved tiled counter beside the sofa. It gives the homeowner a dining spot without taking up space with a separate table.</p>'''
+        cases = (
+            ("aura", "Where will you watch a film?",
+             "At Aura, a plain wall doubles as a projection screen. The trade-off is storage. Before filling that wall with cabinets, mark the image area and list what you still need to put away. Can the remaining cabinets take it?"),
+            ("sienna-lounge", "Do you need a separate dining table?",
+             "In the 490 sq ft Sienna Lounge, a curved tiled counter beside the sofa gives the owner a place to eat. A fixed counter keeps the floor open, but you cannot pull it out for extra guests. Try placing your usual dinner on a surface of the same size before you commit."),
+        )
+        for key, question, explanation in cases:
+            project = projects.get(key)
+            if not project or not re.search(r"2[ -]*room[ -]*flexi", project["type"], re.I):
+                continue
+            photo = '' if project['cover'] == service['image'] else f'''<img src="{U(project['cover'], r)}" loading="lazy" alt="{E(project['name'])} — 2-room Flexi interior" style="width:100%;height:auto">'''
+            featured_example += f'''<h2>{E(question)}</h2>
+      {photo}
+      <p>{E(explanation)}</p><p><a href="{r}projects/{key}.html">Explore {E(project['name'])}</a></p>'''
+        project_block = project_block.replace("Explore renovation projects", "More details and tours of Flexi and other 2-room BTO homes")
     body = f'''
 <section class="chero renovation-detail">
   <div class="chero__bg"><img src="{U(service["image"], r)}" alt=""></div>
@@ -1447,7 +1469,11 @@ def renovation_page(slug, service):
   <div class="container article">
     <div class="article__body">
       {flexi_link}
+      {'<p><a href="#flexi-cost">Jump to the 2-room Flexi cost guide and worksheet</a></p>' if is_flexi else ""}
+      {layout_library() if is_flexi else ""}
+      {planner}
       {featured_example}
+      {budget}
       {sections}
       <h2>Planning your renovation</h2>
       <p>{E(service["planning"])}</p>
@@ -1468,7 +1494,8 @@ def renovation_page(slug, service):
   </div>
 </section>
 '''
-    return shell(f'{service["heading"]} Singapore · M2 Decor', body, r,
+    title = "2-Room Flexi Renovation & Interior Design Singapore | M2D Interior" if is_flexi else f'{service["heading"]} Singapore · M2 Decor'
+    return shell(title, body, r,
                  desc=service["description"], path=f"/services/{slug}")
 
 

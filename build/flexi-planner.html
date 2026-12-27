@@ -1,0 +1,75 @@
+<section id="flexi-check" aria-labelledby="flexi-title">
+<style>
+#flexi-check{background:#f3f0e9;color:#282b27;padding:clamp(16px,4vw,36px);margin:36px 0;line-height:1.55}
+#flexi-check h2{margin:8px 0 16px;font:normal clamp(28px,4vw,42px)/1.15 Georgia,serif}
+#flexi-check small{letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+#flexi-check label{display:block;font-weight:600;margin:18px 0 0}
+#flexi-check select,#flexi-check button{padding:12px;font:inherit;font-size:16px;background:white;color:#252821;border:1px solid #bdbbae;border-radius:5px;cursor:pointer}
+#flexi-check select{display:block;box-sizing:border-box;width:100%;max-width:100%;margin-top:6px;appearance:auto}
+#flexi-check button{margin:12px 4px 0 0}
+#flexi-check button:first-of-type{background:#28382f;color:white}
+#flexi-check [hidden]{display:none}
+#flexi-check pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:18px;background:white;margin-top:18px}
+</style>
+<small>The HOME Method · 2-room Flexi</small>
+<h2 id="flexi-title">Can your kitchen handle a busy evening?</h2>
+<p>Imagine wet laundry on the rack, dinner on the hob and friends arriving. Trace the route from the kitchen to the table. Where does someone have to step aside?</p>
+<noscript>Mark the drying rack, open appliance doors and occupied chairs on your floor plan. Bring that sketch to your design consultation.</noscript>
+<div data-controls hidden>
+<label>01 · What is usually on the hob?
+<select><option>Mostly light meals</option><option>Frequent frying or wok cooking</option><option>It varies</option></select></label>
+<label>02 · Where is the laundry while you cook?
+<select><option>Drying nearby</option><option>Drying elsewhere or at another time</option><option>Still deciding</option></select></label>
+<label>03 · How often do guests join you for meals?
+<select><option>Rarely</option><option>Occasionally</option><option>Most weeks</option></select></label>
+<label>04 · Is the living room air-conditioned during gatherings?
+<select><option>Yes</option><option>No</option><option>Undecided</option></select></label>
+<label>05 · Which idea would you like to test?
+<select id="fx-choice"><option>Compare later</option><option>36 m² · A counter for one</option><option>36 m² · A quiet bedroom</option><option>46 m² · A place to leave work</option><option>46 m² · Room for dinner guests</option></select></label>
+<p>Choose the closest answers. The planner uses them on this page only.</p>
+<button type="button">Build my brief</button><button type="button">Reset</button>
+<div hidden data-answer><pre tabindex="-1"></pre><button type="button">Save brief (.txt)</button></div>
+</div>
+<script>
+(()=>{
+function plan(c,l,h,a){
+const kitchen=l===0&&c!==0
+ ? 'Compare a closable cooking area with a different drying location. Frying odours can linger on damp clothes. If a divider takes away useful worktop space, try moving laundry time first.'
+ : l===2?'Mark where a full rack could stand during dinner. Try the route to the sink before deciding on an open kitchen.'
+ : l===0?'Keep the rack clear of the cooking route. Check where the washing will go on a day you fry food.'
+ : 'Sketch both an open kitchen and a closable one. Weigh extra worktop space against how often you want to contain cooking smells.';
+const dining=[
+ 'Try a small counter for everyday meals. Check whether you could sit opposite a visitor before committing to fixed seating.',
+ 'Test a movable table with spare chairs. Mark where you will store those chairs between visits.',
+ 'Lay out your regular guest count with everyone seated. Compare a dining table with a fixed counter before giving up floor space.'
+][h];
+const cooling=[
+ 'Show the air-conditioning installer the connected spaces, cooking habits and '+(h===2?'regular guest count':'occasional peak guest count')+'. Ask how cooling changes with the kitchen open and closed.',
+ 'Walk from the seat furthest from the window to the kitchen. Check whether occupied chairs block access to windows or fan controls.',
+ 'Mark which rooms you would cool during a gathering. Discuss the open and enclosed layouts before finalising air-conditioning provision.'
+][a];
+return [kitchen,dining,cooling,'Pull out a chair and open the fridge door. Measure the narrowest remaining gap. Try passing with a tray, then repeat with the drying rack in place.'];
+}
+const box=document.getElementById('flexi-check'),fields=[...box.querySelectorAll('select')],buttons=box.querySelectorAll('button'),answer=box.querySelector('[data-answer]'),out=box.querySelector('pre');
+function clearBrief(){answer.hidden=true;out.textContent=''}
+fields.forEach(f=>f.onchange=clearBrief);
+buttons[0].onclick=()=>{
+const notes=plan(...fields.slice(0,4).map(f=>f.selectedIndex));
+const pick=fields[4].selectedIndex;
+if(pick){
+ const card=document.querySelectorAll('#flexi-layouts article')[pick-1];
+ notes.push(card.querySelector('p').textContent,card.querySelector('p:last-child').lastChild.textContent);
+ if((pick===1||pick===3)&&fields[2].selectedIndex===2)notes.push('Your counter may work on weekdays. Draw a second plan for your regular guests before deciding.');
+}
+out.textContent=['M2D Interior · My 2-room Flexi brief',...fields.map((f,i)=>['Cooking','Laundry','Guests','Living room air conditioning','Layout to test'][i]+' — '+f.options[f.selectedIndex].text),...notes.map((t,i)=>'\n'+(i+1)+'. '+t),'\nBring your HDB floor plan, appliance dimensions and the measurements of furniture you want to keep.'].join('\n');
+answer.hidden=false;out.focus();
+};
+buttons[1].onclick=()=>{fields.forEach(f=>f.selectedIndex=0);clearBrief();fields[0].focus()};
+buttons[2].onclick=()=>{
+if(!out.textContent)return;
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.textContent],{type:'text/plain;charset=utf-8'}));a.download='M2D-Flexi-Brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+box.querySelector('[data-controls]').hidden=false;
+})();
+</script>
+</section>
