@@ -34,7 +34,7 @@ _PHOTOS = {
     },
     "urban": {
         "03": "bathroom", "04": "living", "05": "bathroom", "07": "entry kitchen",
-        "11": "dining living", "12": "dining", "13": "bedroom", "14": "bedroom storage",
+        "09": "dining living", "11": "dining living", "12": "dining", "13": "bedroom", "14": "bedroom storage",
     },
     "chaseki": {
         "01": "living kitchen", "02": "details", "03": "study", "04": "living",

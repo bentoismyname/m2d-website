@@ -152,6 +152,9 @@ def load_content():
         q["credits"] = [c if isinstance(c, dict) else dict(k=c[0], v=c[1]) for c in (p.get("credits") or [])]
         q["layout"] = p.get("layout") if p.get("layout") in LAYOUTS else "editorial"
         q["cover"] = p.get("cover") or imgs[0]["src"]
+        # Keep the 480px dining shot in the story and use the full-size angle for the cover.
+        if slug == "urban-fusion" and q["cover"].lstrip("/") == "assets/img/urban/11.jpg":
+            q["cover"] = "assets/img/urban/09.jpg"
         q["portrait"] = p.get("portrait") or imgs[min(1, len(imgs) - 1)]["src"]
         clean.append(q)
     # posts: only published ones whose date has come (Singapore time), newest first

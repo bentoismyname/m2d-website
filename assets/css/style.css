@@ -1872,3 +1872,25 @@ body > .wa{transition:transform .4s var(--ease),opacity .3s}
 .header .fav-nav:hover,.header .fav-nav:focus-visible,.header .login-ic:hover,.header .login-ic:focus-visible,.is-favourites .header .fav-nav{background:none;border:0;color:var(--orange)}
 .header .fav-nav span:not([hidden]){right:-4px;top:-2px;min-width:16px;height:16px;font-size:9px}
 @media (max-width:900px){.header .fav-nav,.header .login-ic{width:34px;height:34px}.header .fav-nav svg{width:18px;height:18px}.header .login-ic svg{width:20px;height:20px}}
+
+/* Urban Fusion. Keep the original framing and limit the small files to native size. */
+:is(.mz--d,.mz--s):has(img[src*="/img/urban/"]){
+  aspect-ratio:auto;justify-self:center;min-width:0;align-items:start
+}
+.mz--d:has(img[src*="/img/urban/"]){
+  max-width:966px;grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.mz--s:has(img[src*="/img/urban/"]){max-width:480px}
+.mz--s:has(img[src$="/urban/14.jpg"]){max-width:360px}
+#story :is(.mz--d,.mz--s) .mz__t img[src*="/img/urban/"]{
+  height:auto;flex:none;object-fit:contain;aspect-ratio:auto 4/3
+}
+#story .mz--s .mz__t img:is([src$="/urban/03.jpg"],[src$="/urban/05.jpg"],[src$="/urban/14.jpg"]){
+  aspect-ratio:auto 3/4
+}
+.lightbox__stage img:is([src$="/urban/11.jpg"],[src$="/urban/12.jpg"],[src$="/urban/13.jpg"],[src$="/urban/14.jpg"]){
+  object-fit:scale-down
+}
+@media(max-width:560px){
+  .mz--d:has(img[src*="/img/urban/"]){max-width:480px;grid-template-columns:1fr;gap:18px}
+}
