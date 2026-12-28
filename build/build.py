@@ -25,6 +25,7 @@ E = html.escape
 VER = str(int(time.time()))  # cache-bust css/js on every build
 PUBLIC_ORIGIN = C.SITE["url"].rstrip("/")
 BUDGET_GUIDE = "renovation-budget-singapore"
+FLEXI_DINING_GUIDE = "2-room-flexi-dining-counter-or-table"
 SG_TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).date().isoformat()
 
 # ============================ CONTENT MODEL ============================
@@ -120,7 +121,7 @@ def load_content():
         if isinstance(cms.get("posts"), list):
             cms_posts = cms["posts"]
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
-            local_guides = (BUDGET_GUIDE, FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE, TWO_BEDROOM_STUDY_GUIDE, THREE_BEDROOM_GUIDE)
+            local_guides = (BUDGET_GUIDE, FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_DINING_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE, TWO_BEDROOM_STUDY_GUIDE, THREE_BEDROOM_GUIDE)
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
@@ -1173,6 +1174,9 @@ def project(idx):
     if p["slug"] in FLEXI["project_notes"]:
         guide = next((post for post in POSTS if post["slug"] == FLEXI["guide"]), None)
         guide_link = f'<a class="link" href="{r}blog/{guide["slug"]}.html">Read the 2-room Flexi layout guide {ICON_ARROW}</a>' if guide else ""
+        if p["slug"] in ("aura", "sienna-lounge") and any(post["slug"] == FLEXI_DINING_GUIDE for post in POSTS):
+            anchor, label = ("#plans", "Compare the Sienna Lounge floor plans") if p["slug"] == "sienna-lounge" else ("", "Dining counter or table in a 2-room Flexi flat?")
+            guide_link += f'<a class="link" href="{r}blog/{FLEXI_DINING_GUIDE}.html{anchor}">{label} {ICON_ARROW}</a>'
         flexi_links = f'''<nav class="renovation-related" aria-label="2-room Flexi resources">
   {guide_link}
   <a class="link" href="{r}services/{FLEXI_PATH}.html">Explore 2-room Flexi renovation {ICON_ARROW}</a>
@@ -1454,6 +1458,8 @@ def renovation_page(slug, service):
             featured_example += f'''<h2>{E(question)}</h2>
       {photo}
       <p>{E(explanation)}</p><p><a href="{r}projects/{key}.html">Explore {E(project['name'])}</a></p>'''
+        if any(post["slug"] == FLEXI_DINING_GUIDE for post in POSTS):
+            featured_example += f'<p><a href="{r}blog/{FLEXI_DINING_GUIDE}.html#plans">Compare the original HDB floor plan and M2D layout for Sienna Lounge</a></p>'
         project_block = project_block.replace("Explore renovation projects", "More details and tours of Flexi and other 2-room BTO homes")
     body = f'''
 <section class="chero renovation-detail">
@@ -1530,6 +1536,12 @@ def post_page(p):
     body_html = re.sub(r'<p>\s*Updated:[^<]*</p>', '', body_html)
     body_html = re.sub(r'^(\s*<p>[^<]{0,60}min read[^<]*</p>)', '', body_html)
     body_html = body_html.replace('src="/assets/', f'src="{r}assets/').replace('href="/', f'href="{r}')
+    if p["slug"] == FLEXI_DINING_GUIDE and 'id="plans"' in body_html:
+        body = f'<article class="flexi-feature">{body_html}</article>'
+        return shell(p.get("seo_title") or f'{p["title"]} · M2D Journal', body, r,
+                     desc=p.get("seo_desc") or p["desc"], path=f'/blog/{p["slug"]}', body_class="flexi-dining",
+                     extra_head=f'<link rel="stylesheet" href="{r}assets/css/flexi-dining.css?v={VER}">',
+                     extra_body=f'<script src="{r}assets/js/flexi-dining.js?v={VER}"></script>')
     if p["slug"] == BUDGET_GUIDE:
         resale = "what-goes-into-a-4-room-hdb-resale-renovation"
         if not any(post["slug"] == resale for post in POSTS):
