@@ -654,6 +654,7 @@
         })});
         const j=await r.json().catch(()=>({}));
         if(!r.ok||String(j.success)!=='true') throw new Error(j.message||'send failed');
+        window.btPartnerEvent?.('lead');
         form.reset(); form.classList.add('is-sent');
         status.textContent=form.dataset.thanks; status.className='form__status is-ok';
       }catch(err){
@@ -690,4 +691,93 @@
   /* active nav */
   const path=location.pathname.replace(/index\.html$/,'');
   $$('.header__nav a').forEach(a=>{ const h=a.getAttribute('href').replace(/index\.html$/,''); if(h && (path.endsWith(h) || (h.includes('blog')&&path.includes('/blog/')) || (h.includes('portfolio')&&(path.includes('/projects/')||document.body.classList.contains('is-rooms'))))) a.classList.add('is-active'); });
+})();
+
+// BenjaminToh.com referrals only. No personal fields, identifiers or link text in events.
+;(() => {
+  'use strict';
+  const domain = 'm2decor.com', brand = 'm2decor', id = 'G-JZS246QLBF';
+  if (location.origin !== 'https://www.' + domain || window.btPartnerEvent) return;
+  const excluded = () => /^\/(admin|manage|id|my|portal|api|index-monitor|m2d-progress-tracker)([./]|$)/i.test(location.pathname) ||
+    (location.pathname === '/book.html' && !!location.hash) ||
+    /(?:token|code|password|email|error_description)=/i.test(location.search + location.hash);
+  if (excluded()) return;
+  const key = 'bt.partner.v1', duration = 1800000;
+  const incoming = new URL(location.origin + location.pathname + location.search).searchParams;
+  const tagged = incoming.get('utm_source') === 'benjamintoh.com' &&
+    incoming.get('utm_medium') === 'referral' && incoming.get('utm_campaign') === 'benjamin_outbound';
+  let from = '';
+  try { from = new URL(document.referrer).hostname; } catch {}
+  const arrival = tagged || from === 'www.benjamintoh.com' || from === 'benjamintoh.com';
+  const save = v => { try { if (v) sessionStorage.setItem(key, JSON.stringify(v)); else sessionStorage.removeItem(key); } catch {} };
+  let state;
+  try { state = JSON.parse(sessionStorage.getItem(key)); } catch {}
+  const valid = () => state && state.until > Date.now() && state.until <= Date.now()+duration;
+  if (!valid() || (!arrival && ((from && from !== location.hostname) || incoming.has('utm_source')))) {
+    state = null;
+    save(null);
+  }
+  if (!state && !arrival) return;
+  let active = false, loaded = false;
+  const event = kind => {
+    try {
+      if (!active || !valid() || excluded() || !['visit','lead','whatsapp','booking_start','booking','fallback'].includes(kind)) return;
+      const name = 'bt_' + brand + '_' + kind;
+      emit('event',name,{send_to:id, transport_type:'beacon'});
+    } catch {} // Analytics failures cannot block the form.
+  };
+  window.btPartnerEvent = event;
+  function emit(){window.dataLayer.push(arguments)}
+  function setChoice(yes) {
+    if (excluded()) return;
+    active = yes;
+    window['ga-disable-'+id] = !yes;
+    if (!yes) {
+      state = null;
+      save(null);
+      for (const n of ['_ga','_ga_'+id.slice(2)]) document.cookie=n+'=; Max-Age=0; Path=/; Secure; SameSite=Lax';
+      return;
+    }
+    if (!loaded) {
+      loaded = true;
+      window.dataLayer = window.dataLayer || [];
+      emit('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+      emit('js',new Date());
+      emit('config',id,{send_page_view:false, cookie_domain:'none',cookie_flags:'SameSite=Lax;Secure',
+        cookie_expires:1800, cookie_update:false, allow_google_signals:false, allow_ad_personalization_signals:false,
+        page_location:location.origin+'/', page_title:brand, page_referrer:'https://www.benjamintoh.com/',
+        campaign_source:'benjamintoh.com',campaign_medium:'referral',campaign_name:'benjamin_outbound'});
+      const script=document.createElement('script');
+      script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+id;
+      document.head.append(script);
+    }
+    if (!valid()) {
+      state={until:Date.now()+duration};save(state);event('visit');
+    }
+  }
+  {
+    const box=document.createElement('aside'), settings=document.createElement('button');
+    box.setAttribute('aria-label','Optional referral analytics');
+    box.style.cssText='position:fixed;bottom:14px;left:14px;max-width:380px;width:calc(100% - 28px);box-sizing:border-box;padding:18px;z-index:99999;background:#fff;color:#252b29;border:1px solid #ddd;border-radius:12px;box-shadow:0 3px 22px #0002;font:14px/1.5 system-ui;max-height:60vh;overflow:auto';
+    settings.style.cssText='display:block;margin:14px auto;padding:9px;background:white;color:#263631;text-decoration:underline;font:14px system-ui;cursor:pointer';
+    settings.type='button';settings.textContent='Referral analytics preferences';
+    box.textContent='May we use Google Analytics cookies to measure this visit from BenjaminToh.com and any enquiries for the next 30 minutes in this tab? We exclude your form details. Change your choice at the foot of the page.';
+    const actions=document.createElement('div');box.append(actions);
+    for (const label of ['Allow','Decline']) {
+      const button=document.createElement('button');button.type='button';button.textContent=label;
+      button.style.cssText='margin:12px 10px 0 0;padding:10px 16px;border:1px solid #263631;border-radius:6px;background:white;color:#263631;cursor:pointer;font:600 14px system-ui';
+      button.onclick=()=>{box.hidden=true;setChoice(label==='Allow')};actions.append(button);
+    }
+    settings.onclick=()=>{box.hidden=false;actions.firstChild.focus()};
+    box.hidden=!!state;
+    document.body.append(settings,box);
+    if (state) setChoice(true);
+  }
+  document.addEventListener('click', e=>{
+    if (!e.isTrusted || e.defaultPrevented) return;
+    const a=e.target.closest('a[href]');
+    if (!a) return;
+    if (a.hostname==='wa.me' && a.pathname==='/6598221113') event('whatsapp');
+    if (brand==='beforekey' && a.origin===location.origin && a.pathname==='/book.html') event('booking_start');
+  });
 })();
