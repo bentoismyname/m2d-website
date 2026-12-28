@@ -1,0 +1,94 @@
+{
+  "project": {
+    "name": "High Ground",
+    "slug": "high-ground",
+    "place": "118A Alkaff Crescent",
+    "year": "2021",
+    "type": "Residential · 4-Room HDB BTO",
+    "rooms": "4-room",
+    "area": "",
+    "design_style": "Warm modern",
+    "layout": "collage",
+    "enabled": true,
+    "home": false,
+    "credits": [],
+    "tone": "",
+    "tagline": "On the first storey at Alkaff Crescent, the most striking view is up. A 3.2 m ceiling gave this four-room BTO the proportions we wanted for a condo-style interior.",
+    "cover": "assets/img/high-ground/11.webp",
+    "portrait": "assets/img/high-ground/12.webp",
+    "images": [
+      {
+        "src": "assets/img/high-ground/11.webp",
+        "caption": "Full-height curtains and a low dining bench give the room its proportions."
+      },
+      {
+        "src": "assets/img/high-ground/12.webp",
+        "caption": "The living room during the works and after the lights went on."
+      },
+      {
+        "src": "assets/img/high-ground/03.webp",
+        "caption": "From the front door, the pale floor runs straight into the study."
+      },
+      {
+        "src": "assets/img/high-ground/15.webp",
+        "caption": "The first-storey windows look straight onto the playground."
+      },
+      {
+        "src": "assets/img/high-ground/14.webp",
+        "caption": "The original recess in the TV wall, with the electrical points already in place."
+      },
+      {
+        "src": "assets/img/high-ground/02.webp",
+        "caption": "Slim black frames separate the study from the sitting area."
+      },
+      {
+        "src": "assets/img/high-ground/08.webp",
+        "caption": "Olive and cream cushions sit against the curtains behind the daybed."
+      },
+      {
+        "src": "assets/img/high-ground/10.webp",
+        "caption": "A low console meets the dining bench along the same wall."
+      },
+      {
+        "src": "assets/img/high-ground/05.webp",
+        "caption": "Three ribbed glass pendants hang over a table set for four."
+      },
+      {
+        "src": "assets/img/high-ground/13.webp",
+        "caption": "Kitchen wiring and appliance positions marked out before the cabinetry went in."
+      },
+      {
+        "src": "assets/img/high-ground/09.webp",
+        "caption": "Blue-grey cupboards frame a single run of worktop, with the sink beside the window."
+      },
+      {
+        "src": "assets/img/high-ground/07.webp",
+        "caption": "Under-cabinet lighting picks out the uneven surface of the white tiles."
+      },
+      {
+        "src": "assets/img/high-ground/01.webp",
+        "caption": "From the dining table, the view extends past the sofa to the daybed behind glass."
+      },
+      {
+        "src": "assets/img/high-ground/04.webp",
+        "caption": "A floating vanity fits between the doorway and the full-height wardrobe."
+      },
+      {
+        "src": "assets/img/high-ground/06.webp",
+        "caption": "The bedroom curtains run from the ceiling to the floor."
+      }
+    ],
+    "paras": [
+      "The original windows stop well short of the ceiling. Hanging the curtains just above the frames would have left a broad strip of bare wall.",
+      "We wanted the flat to feel as open as a condominium from the moment you walked in. The study sits just behind the sofa. A solid wall here would have stopped the view at the back of the seat.",
+      "The ladder gives a sense of the scale we started with. Look above the window, then follow the loose cables across the ceiling. In the finished room, two narrow black strips bring the lights into line.",
+      "From the sofa, the desk and daybed feel like part of the living room. Close the glass panels and the study has a boundary of its own. The trade-off is privacy. Even with the panels closed, the desk is still in view.",
+      "The three pendants hang well below the main lights. When you sit down, they bring the light closer to the table and give dinner its own space within the taller room. The upholstered bench sits against the wall, leaving the open side free for chairs.",
+      "On the kitchen wall, handwritten notes mark the positions of the cooker and sink. In the finished kitchen, the window is the easiest way to match the two views. The sink sits just beside it, with the hob further along the same counter.",
+      "In the kitchen, light falls directly onto the worktop. In the living room, we tucked it above the curtains so it catches the fabric on its way down. Both sources sit out of sight. What you notice is the surface each one lights.",
+      "In the bedroom, the wardrobe reaches the ceiling. Beside it, a shallow dressing table leaves just enough space for a stool to tuck underneath. The curtains make the same long drop as they do in the living room."
+    ]
+  },
+  "style": "<style>.pg-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:6vw;align-items:center;margin-block:clamp(32px,6vw,100px)}.pg-layout .body{margin-top:1em;max-width:48ch}.pg-layout img{width:100%;height:auto;display:block}.pg-layout:first-child figure{max-width:540px;justify-self:center}.pg-layout figure{margin:0}.pg-reverse figure{grid-area:1/1}.pg-reverse{grid-template-columns:1.2fr 1fr}@media(max-width:760px){.pg-layout{display:flex;flex-direction:column;align-items:stretch}.pg-layout:first-child figure{width:82%;align-self:center}}@media(min-width:901px){.proj-hero--collage .proj-hero__coverwrap{display:block}}@media(max-width:650px){#story .mz--d{grid-template-columns:1fr;aspect-ratio:auto;height:auto;gap:24px}#story .mz__t{height:auto}#story .mz__t img{flex:none;height:auto;aspect-ratio:auto}}@media(min-width:651px){#story .mz--d{aspect-ratio:auto;align-items:start}#story .mz__t:has(.project-photo-caption) img{height:auto;flex:none}#story .mz__t{height:auto}}.pg-layout img{cursor:zoom-in}</style>",
+  "blocks": "<section class=\"pg-layout \"><div><h2 class=\"project-story-heading\">Above the window</h2><p class=\"body\">The original windows stop well short of the ceiling. Hanging the curtains just above the frames would have left a broad strip of bare wall.</p><p class=\"body\">We took the curtains all the way up. Now, even with them drawn for privacy on the first storey, you can see the full height of the room in a single fold.</p></div><figure><img {photo1} alt=\"The living room during the works and after the lights went on.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The living room during the works and after the lights went on.</figcaption></figure></section><section class=\"pg-layout pg-reverse\"><div><h2 class=\"project-story-heading\">The view from the door</h2><p class=\"body\">We wanted the flat to feel as open as a condominium from the moment you walked in. The study sits just behind the sofa. A solid wall here would have stopped the view at the back of the seat.</p><p class=\"body\">With glass at the corner, you can see across both rooms from the entrance. The same pale flooring continues through the opening.</p></div><figure><img {photo2} alt=\"From the front door, the pale floor runs straight into the study.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">From the front door, the pale floor runs straight into the study.</figcaption></figure></section><div class=\"cl__block \"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Before the lights went in</h2><p class=\"body\">The ladder gives a sense of the scale we started with. Look above the window, then follow the loose cables across the ceiling. In the finished room, two narrow black strips bring the lights into line.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo3} alt=\"The first-storey windows look straight onto the playground.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The first-storey windows look straight onto the playground.</figcaption></figure><figure class=\"mz__t\"><img {photo4} alt=\"The original recess in the TV wall, with the electrical points already in place.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The original recess in the TV wall, with the electrical points already in place.</figcaption></figure></div></div><div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">A room behind glass</h2><p class=\"body\">From the sofa, the desk and daybed feel like part of the living room. Close the glass panels and the study has a boundary of its own. The trade-off is privacy. Even with the panels closed, the desk is still in view.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo5} alt=\"Slim black frames separate the study from the sitting area.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Slim black frames separate the study from the sitting area.</figcaption></figure><figure class=\"mz__t\"><img {photo6} alt=\"Olive and cream cushions sit against the curtains behind the daybed.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Olive and cream cushions sit against the curtains behind the daybed.</figcaption></figure></div></div><div class=\"cl__block \"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Light at the table</h2><p class=\"body\">The three pendants hang well below the main lights. When you sit down, they bring the light closer to the table and give dinner its own space within the taller room. The upholstered bench sits against the wall, leaving the open side free for chairs.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo7} alt=\"A low console meets the dining bench along the same wall.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">A low console meets the dining bench along the same wall.</figcaption></figure><figure class=\"mz__t\"><img {photo8} alt=\"Three ribbed glass pendants hang over a table set for four.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Three ribbed glass pendants hang over a table set for four.</figcaption></figure></div></div><div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">From markings to worktop</h2><p class=\"body\">On the kitchen wall, handwritten notes mark the positions of the cooker and sink. In the finished kitchen, the window is the easiest way to match the two views. The sink sits just beside it, with the hob further along the same counter.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo9} alt=\"Kitchen wiring and appliance positions marked out before the cabinetry went in.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Kitchen wiring and appliance positions marked out before the cabinetry went in.</figcaption></figure><figure class=\"mz__t\"><img {photo10} alt=\"Blue-grey cupboards frame a single run of worktop, with the sink beside the window.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Blue-grey cupboards frame a single run of worktop, with the sink beside the window.</figcaption></figure></div></div><div class=\"cl__block \"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Two kinds of light</h2><p class=\"body\">In the kitchen, light falls directly onto the worktop. In the living room, we tucked it above the curtains so it catches the fabric on its way down. Both sources sit out of sight. What you notice is the surface each one lights.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo11} alt=\"Under-cabinet lighting picks out the uneven surface of the white tiles.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Under-cabinet lighting picks out the uneven surface of the white tiles.</figcaption></figure><figure class=\"mz__t\"><img {photo12} alt=\"From the dining table, the view extends past the sofa to the daybed behind glass.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">From the dining table, the view extends past the sofa to the daybed behind glass.</figcaption></figure></div></div><div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">The last few centimetres</h2><p class=\"body\">In the bedroom, the wardrobe reaches the ceiling. Beside it, a shallow dressing table leaves just enough space for a stool to tuck underneath. The curtains make the same long drop as they do in the living room.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo13} alt=\"A floating vanity fits between the doorway and the full-height wardrobe.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">A floating vanity fits between the doorway and the full-height wardrobe.</figcaption></figure><figure class=\"mz__t\"><img {photo14} alt=\"The bedroom curtains run from the ceiling to the floor.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The bedroom curtains run from the ceiling to the floor.</figcaption></figure></div></div>"
+}

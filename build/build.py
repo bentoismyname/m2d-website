@@ -89,6 +89,9 @@ def _slug(s):
 with open(os.path.join(ROOT, "build", "after-hours.json"), encoding="utf-8") as story_file:
     AFTER_HOURS = json.load(story_file)
 
+with open(os.path.join(ROOT, "build", "high-ground.json"), encoding="utf-8") as story_file:
+    HIGH_GROUND = json.load(story_file)
+
 def load_content():
     d, projects, posts = _defaults(), _default_projects(), _default_posts()
     path = os.path.join(ROOT, "build", "cms.json")
@@ -128,6 +131,8 @@ def load_content():
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     if not any(item.get("slug") == "after-hours" for item in projects):
         projects.insert(0, AFTER_HOURS["project"])
+    if not any(item.get("slug") == "high-ground" for item in projects):
+        projects.insert(0, HIGH_GROUND["project"])
     d["copy"]["portfolio.issue"] = d["copy"].get("portfolio.issue", "").replace("2022–2026", "2020–2026")
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
@@ -1155,6 +1160,8 @@ def project(idx):
     credits = "".join(f'<dt>{E(c.get("k", ""))}</dt><dd>{E(c.get("v", ""))}</dd>' for c in p["credits"])
     paras = p["paras"]
     facts = E(" · ".join(value for value in (p["type"], p["area"]) if value and value != "TBC"))
+    if p["slug"] == "high-ground":
+        facts += " · First storey · 3.2 m ceiling"
     place_date = E(" · ".join(filter(None, (p["place"], p["year"]))))
     name_date = E(" · ".join(filter(None, (p["name"], p["year"]))))
     meta = f'      <div class="meta">{"<br>".join(filter(None, (place_date, facts)))}</div>' if place_date or facts else ""
@@ -1265,9 +1272,10 @@ def project(idx):
 
     if layout == "collage":
         story_style = ""
-        if p["slug"] == "after-hours" and g == AFTER_HOURS["project"]["images"]:
-            story_style = AFTER_HOURS["style"]
-            blocks = AFTER_HOURS["blocks"].format(**{
+        custom = {"after-hours": AFTER_HOURS, "high-ground": HIGH_GROUND}.get(p["slug"])
+        if custom and g == custom["project"]["images"]:
+            story_style = custom["style"]
+            blocks = custom["blocks"].format(**{
                 f"photo{i}": photo_attrs(img["src"]) for i, img in enumerate(g)
             })
         else:
