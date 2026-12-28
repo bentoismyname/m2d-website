@@ -829,7 +829,7 @@ def about():
     divs = "".join(f'<div class="story__div" style="background:{c}"><img src="assets/img/logo.png" alt="M2D"><span>{E(d["name"])}</span></div>' for d, c in zip(D["divisions"], DIV_COLOURS) if c != WORKSHOP_COLOUR)
     story_rows = ""
     for s in D["story"]:
-        founder_link = ' <a href="https://www.benjamintoh.com/blog/why-i-founded-m2d-interior-design" style="text-decoration:underline">Read Benjamin Toh’s story of founding M2D</a>.' if s["year"] == "Father & son" else ""
+        founder_link = ' <a href="https://www.benjamintoh.com/blog/why-i-founded-m2d-interior-design?utm_source=m2decor.com&amp;utm_medium=referral&amp;utm_campaign=benjamin_network" style="text-decoration:underline">Read Benjamin Toh’s story of founding M2D</a>.' if s["year"] == "Father & son" else ""
         media = f'<div class="story__divs">{divs}</div>' if s.get("divs") or not s.get("img") else f'<div class="mag__frame{" mag__frame--wide" if s.get("wide") else ""}"><img src="{U(s["img"], r)}" alt="" loading="lazy"></div>'
         story_rows += f'''<div class="mag__row">
       <div class="mag__media" data-reveal="left">{media}</div>
