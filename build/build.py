@@ -86,6 +86,9 @@ def _slug(s):
     if re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", s): return s          # already a clean web address: keep it exactly
     return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", " and ")).strip("-")[:90]
 
+with open(os.path.join(ROOT, "build", "after-hours.json"), encoding="utf-8") as story_file:
+    AFTER_HOURS = json.load(story_file)
+
 def load_content():
     d, projects, posts = _defaults(), _default_projects(), _default_posts()
     path = os.path.join(ROOT, "build", "cms.json")
@@ -123,6 +126,9 @@ def load_content():
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
             local_guides = (BUDGET_GUIDE, FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_DINING_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE, TWO_BEDROOM_STUDY_GUIDE, THREE_BEDROOM_GUIDE)
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
+    if not any(item.get("slug") == "after-hours" for item in projects):
+        projects.insert(0, AFTER_HOURS["project"])
+    d["copy"]["portfolio.issue"] = d["copy"].get("portfolio.issue", "").replace("2022–2026", "2020–2026")
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
     clean = []
@@ -1258,7 +1264,14 @@ def project(idx):
         return "".join(blocks)
 
     if layout == "collage":
-        blocks = story_blocks(g)
+        story_style = ""
+        if p["slug"] == "after-hours" and g == AFTER_HOURS["project"]["images"]:
+            story_style = AFTER_HOURS["style"]
+            blocks = AFTER_HOURS["blocks"].format(**{
+                f"photo{i}": photo_attrs(img["src"]) for i, img in enumerate(g)
+            })
+        else:
+            blocks = story_blocks(g)
         body = f'''
 <section class="proj-hero proj-hero--collage">
   <div class="container">
@@ -1275,7 +1288,7 @@ def project(idx):
 {nav}
 {cta(r, "cta.project", p)}
 '''
-        return shell(title, body, r, desc=p["tagline"], body_class="is-collage", path=f'/projects/{p["slug"]}', project=p)
+        return shell(title, body, r, desc=p["tagline"], body_class="is-collage", extra_head=story_style, path=f'/projects/{p["slug"]}', project=p)
 
     if layout == "reveal":
         main_n = g[0]; corners_n = (g[1:5] + g[1:5])[:4]; rest = g[5:] if len(g) > 5 else g[1:]

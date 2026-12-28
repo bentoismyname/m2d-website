@@ -1,0 +1,69 @@
+{
+  "project": {
+    "slug": "after-hours",
+    "name": "After Hours",
+    "place": "Principal Garden · 93 Prince Charles Crescent",
+    "year": "2020",
+    "type": "Residential · 3-Bedroom Condominium",
+    "area": "1,195 sq ft (111 m²)",
+    "rooms": "3 bedrooms",
+    "design_style": "Warm modern",
+    "tagline": "We combined both sides of a dual-key apartment into one three-bedroom home. The biggest change was where we put the kitchen.",
+    "paras": [
+      "At Principal Garden, the owners had just received the keys to a brand-new apartment. The dual-key layout gave them two bedrooms on one side and a separate suite on the other. We brought the two sides together so the suite became the third bedroom.",
+      "We wanted to make use of what the developer had already provided. So when we moved the cooking area into the yard, we gave the original kitchen a second job.",
+      "With the cooking tucked away, the original kitchen became a dry kitchen facing the living room. There’s space to make coffee, pour a drink or pull up a stool while someone else is cooking.",
+      "From the sofa, you can see how the two spaces meet. A strip of light beneath the counter picks out the vertical grooves in the timber front.",
+      "The sofa sits away from the wall. That leaves a route from the entrance to the dining table behind it, so anyone walking through stays out of the line of sight between the sofa and the TV.",
+      "The glass-fronted cabinet at the end of the TV console holds the whisky collection. It sits right beside the dry kitchen, within reach of the counter. The dark glass reflects the two stools and the light below the worktop.",
+      "At one end of the counter, a handwritten sign on the drinks tray reads “Smile, there’s whisky.” At the other, an open book and a glass explain why we called this home After Hours."
+    ],
+    "credits": [],
+    "layout": "collage",
+    "images": [
+      {
+        "src": "assets/img/principal-garden/02.webp",
+        "caption": "Two stools mark the meeting point between kitchen and living room."
+      },
+      {
+        "src": "assets/img/principal-garden/09.webp",
+        "caption": "The team working on the ceiling and wall beside the original kitchen during renovation."
+      },
+      {
+        "src": "assets/img/principal-garden/08.webp",
+        "caption": "Comparison of the living room during renovation and after completion, showing the dry kitchen counter beyond the sofa."
+      },
+      {
+        "src": "assets/img/principal-garden/05.webp",
+        "caption": "The space behind the sofa leaves a clear path to the dining table."
+      },
+      {
+        "src": "assets/img/principal-garden/04.webp",
+        "caption": "A slim timber ledge runs beneath the television and the glass cabinets."
+      },
+      {
+        "src": "assets/img/principal-garden/01.webp",
+        "caption": "From the sofa, the light under the counter catches the polished floor."
+      },
+      {
+        "src": "assets/img/principal-garden/07.webp",
+        "caption": "Dark glass reflects the stools beside the drinks cabinet."
+      },
+      {
+        "src": "assets/img/principal-garden/03.webp",
+        "caption": "A tray keeps mugs together at one end of the counter."
+      },
+      {
+        "src": "assets/img/principal-garden/06.webp",
+        "caption": "An open book and a glass of whisky on the pale counter."
+      }
+    ],
+    "cover": "assets/img/principal-garden/02.webp",
+    "portrait": "assets/img/principal-garden/09.webp",
+    "home": false,
+    "enabled": true,
+    "tone": ""
+  },
+  "blocks": "<section class=\"pg-layout\"><div><h2 class=\"project-story-heading\">What could we keep?</h2>\n<p class=\"body\">At Principal Garden, the owners had just received the keys to a brand-new apartment. The dual-key layout gave them two bedrooms on one side and a separate suite on the other. We brought the two sides together so the suite became the third bedroom.</p>\n<p class=\"body\">We wanted to make use of what the developer had already provided. So when we moved the cooking area into the yard, we gave the original kitchen a second job.</p></div>\n<figure><img {photo1} alt=\"The team working on the ceiling and wall beside the original kitchen during renovation.\"><figcaption class=\"project-photo-caption\">During renovation · Looking towards the kitchen from the living room.</figcaption></figure></section>\n<section class=\"pg-layout pg-reverse\"><div><h2 class=\"project-story-heading\">The kitchen moved into the yard</h2>\n<p class=\"body\">With the cooking tucked away, the original kitchen became a dry kitchen facing the living room. There’s space to make coffee, pour a drink or pull up a stool while someone else is cooking.</p>\n<p class=\"body\">From the sofa, you can see how the two spaces meet. A strip of light beneath the counter picks out the vertical grooves in the timber front.</p></div>\n<figure><img {photo2} alt=\"Comparison of the living room during renovation and after completion, showing the dry kitchen counter beyond the sofa.\"><figcaption class=\"project-photo-caption\">The same view during the works and after completion in 2020.</figcaption></figure></section><div class=\"cl__block\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Behind the sofa</h2><p class=\"body\">The sofa sits away from the wall. That leaves a route from the entrance to the dining table behind it, so anyone walking through stays out of the line of sight between the sofa and the TV.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo3} alt=\"The space behind the sofa leaves a clear path to the dining table.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The space behind the sofa leaves a clear path to the dining table.</figcaption></figure><figure class=\"mz__t\"><img {photo4} alt=\"A slim timber ledge runs beneath the television and the glass cabinets.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">A slim timber ledge runs beneath the television and the glass cabinets.</figcaption></figure></div></div>\n<div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">A place for the collection</h2><p class=\"body\">The glass-fronted cabinet at the end of the TV console holds the whisky collection. It sits right beside the dry kitchen, within reach of the counter. The dark glass reflects the two stools and the light below the worktop.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo5} alt=\"From the sofa, the light under the counter catches the polished floor.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">From the sofa, the light under the counter catches the polished floor.</figcaption></figure><figure class=\"mz__t\"><img {photo6} alt=\"Dark glass reflects the stools beside the drinks cabinet.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Dark glass reflects the stools beside the drinks cabinet.</figcaption></figure></div></div>\n<div class=\"cl__block\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Room for a book</h2><p class=\"body\">At one end of the counter, a handwritten sign on the drinks tray reads “Smile, there’s whisky.” At the other, an open book and a glass explain why we called this home After Hours.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo7} alt=\"A tray keeps mugs together at one end of the counter.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">A tray keeps mugs together at one end of the counter.</figcaption></figure><figure class=\"mz__t\"><img {photo8} alt=\"An open book and a glass of whisky on the pale counter.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">An open book and a glass of whisky on the pale counter.</figcaption></figure></div></div>",
+  "style": "<style>.pg-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:6vw;align-items:center;margin-block:clamp(32px,6vw,100px)}.pg-layout .body{margin-top:1em;max-width:48ch}.pg-layout img{width:100%;height:auto;display:block}.pg-layout:first-child figure{max-width:390px;justify-self:center}.pg-layout figure{margin:0}.pg-reverse figure{grid-area:1/1}.pg-reverse{grid-template-columns:1.2fr 1fr}@media(max-width:760px){.pg-layout{display:flex;flex-direction:column;align-items:stretch}.pg-layout:first-child figure{width:82%;align-self:center}}@media(min-width:901px){.proj-hero--collage .proj-hero__coverwrap{display:block}}@media(max-width:650px){#story .mz--d{grid-template-columns:1fr;aspect-ratio:auto;height:auto;gap:24px}#story .mz__t{height:auto}#story .mz__t img{flex:none;height:auto;aspect-ratio:auto}}</style>"
+}
