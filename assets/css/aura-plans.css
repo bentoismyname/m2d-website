@@ -1,0 +1,61 @@
+/* Aura uses portrait drawings at the same scale and origin. */
+.aura-plans{
+  display:grid;
+  grid-template-columns:minmax(0,440px) minmax(0,500px);
+  justify-content:center;
+  gap:24px clamp(34px,7vw,124px);
+  padding-block:clamp(32px,4.6vw,80px);
+  border-block:1px solid var(--line);
+  scroll-margin-top:var(--header-h);
+}
+.aura-plans .cl__text{align-self:end}
+.ap-plate{grid-column:2;grid-row:1/3;align-self:center}
+.ap-key{align-self:start;list-style:none;font-size:clamp(14px,1.06vw,16px);color:var(--ink-2);line-height:1.55}
+.ap-key li{display:flex;gap:14px;align-items:flex-start}
+.ap-key li+li{margin-top:19px}
+.ap-key strong{margin-bottom:3px;font-weight:600;color:var(--ink)}
+.ap-key li>span,.ap-pins span{font-size:13px;font-weight:500;background:var(--ink);color:white;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:none}
+/* Reserve the larger block of copy on both views to keep the controls still. */
+.ap-paper,.ap-key li>div{display:grid}
+.ap-paper img{grid-area:1/1;width:100%;height:auto}
+.ap-key li>div p{grid-area:2/1}
+.aura-plans:not(:has(.ap-plate [value=before]:checked)) .ap-before,
+.aura-plans:has(.ap-plate [value=before]:checked) .ap-after{visibility:hidden}
+.ap-bar,.ap-tabs,.ap-foot,.ap-zoom:not([hidden]){display:flex;align-items:center}
+.ap-bar,.ap-foot{justify-content:space-between;gap:10px}
+.ap-bar{border-bottom:1px solid var(--line);font-size:14px}
+.ap-bar button{min-height:44px;font-size:13px;gap:9px}
+.ap-bar button:hover{color:var(--brown)}
+.ap-tabs{gap:clamp(15px,2.1vw,38px)}
+.ap-tabs label{position:relative;cursor:pointer}
+.ap-tabs input{position:absolute;width:1px;height:1px;opacity:0}
+.ap-tabs span{min-height:44px;display:flex;align-items:center;padding:0 1px;border-bottom:2px solid transparent;color:var(--grey)}
+.ap-tabs input:checked+span{color:var(--ink);border-color:var(--orange);font-weight:500}
+.ap-tabs input:focus-visible+span,.ap-bar button:focus-visible{outline:2px solid var(--orange-deep);outline-offset:2px}
+.ap-paper{position:relative}
+.ap-pins span{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff;pointer-events:none}
+.ap-pins span:nth-child(1){left:37%;top:18%}
+.ap-pins span:nth-child(2){left:36%;top:38%}
+.ap-pins span:nth-child(3){left:41%;top:67%}
+.ap-foot{padding-top:12px;border-top:1px solid var(--line);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.ap-large{border:0;color:var(--ink);margin:auto;width:min(96vw,clamp(660px,calc(82dvh - 30px),1050px));max-width:96vw;max-height:96dvh;padding:0 16px 12px;background:white}
+.ap-large::backdrop{background:rgba(28,24,20,.82)}
+.ap-large .ap-bar{padding-block:6px}
+.ap-large[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ap-scroll{min-width:0;overflow:auto;overscroll-behavior:contain}
+.ap-scroll img{width:100%;min-width:660px;max-width:none;height:auto;margin:auto}
+html:has(.ap-large[open]){overflow:hidden}
+.ap-swipe{display:none}
+@media(max-width:850px){
+  .aura-plans{grid-template-columns:minmax(0,510px)}
+  .ap-plate{grid-area:auto}
+  .aura-plans .cl__text .body{max-width:none}
+}
+@media(max-width:730px){
+  .ap-swipe{display:block;text-align:center;color:var(--ink-2);padding-top:8px;font-size:12px}
+  .ap-key li{gap:10px}
+  .ap-key li+li{margin-top:14px}
+  .ap-key li>span,.ap-pins span{width:20px;height:20px;font-size:11px;box-shadow:0 0 0 1px #fff}
+  .ap-foot{font-size:9px}
+  .ap-bar{font-size:13px}
+}

@@ -1,0 +1,78 @@
+<section class="aura-plans" id="floor-plans" aria-labelledby="aura-plan-heading">
+  <div class="cl__text">
+    <h2 class="project-story-heading" id="aura-plan-heading">The floor plans</h2>
+    <p class="body">From the front door at the bottom of each plan, follow the path past the kitchen towards the windows.</p>
+  </div>
+  <div class="ap-plate">
+    <div class="ap-bar">
+      <div role="radiogroup" aria-label="Floor plan" class="ap-tabs">
+        <label><input name="aura-drawing" type="radio" value="before"><span>Before</span></label>
+        <label><input name="aura-drawing" type="radio" value="after" checked><span>After</span></label>
+      </div>
+      <button class="ap-zoom" type="button" aria-haspopup="dialog" aria-label="Enlarge floor plans" hidden>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg>
+        <span>Enlarge</span>
+      </button>
+    </div>
+    <div class="ap-paper">
+      <img class="ap-before" loading="lazy" width="2360" height="2748" src="../assets/img/aura/before.png" alt="Aura before renovation. A partition separates the bedroom on the right from the living area on the left. The basin is inside the bathroom.">
+      <img class="ap-after" loading="lazy" width="2360" height="2748" src="../assets/img/aura/after.png" alt="Aura after renovation. The curved counter faces the bed across an open room. The washbasin sits outside the bathroom beside the kitchen.">
+      <div class="ap-pins" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+    </div>
+    <div class="ap-foot"><span>M2D Interior &nbsp; / &nbsp; Aura</span><span>Not to scale</span></div>
+  </div>
+  <ol class="ap-key" aria-live="polite" data-reveal>
+    <li><span aria-hidden="true">1</span><div>
+      <strong>Bedroom</strong>
+      <p class="ap-before">A partition separates the bedroom from the living area along the window wall.</p>
+      <p class="ap-after">Removing the partition opens up the view from the bed across the full width of the room.</p>
+    </div></li>
+    <li><span aria-hidden="true">2</span><div>
+      <strong>Living area</strong>
+      <p class="ap-before">The living area runs along the left side of the flat, with a clear path to the windows.</p>
+      <p class="ap-after">Three seats tuck around the curved counter, leaving a clear path between the counter and the bed.</p>
+    </div></li>
+    <li><span aria-hidden="true">3</span><div>
+      <strong>Washbasin</strong>
+      <p class="ap-before">The basin sits just inside the bathroom door.</p>
+      <p class="ap-after">A recess on the kitchen side of the wall keeps the basin accessible when the bathroom is in use.</p>
+    </div></li>
+  </ol>
+  <dialog class="ap-large" aria-label="Enlarged floor plans">
+    <div class="ap-bar">
+      <div role="radiogroup" class="ap-tabs" aria-label="Enlarged floor plan">
+        <label><input name="aura-full" type="radio" value="before"><span>Before</span></label>
+        <label><input name="aura-full" type="radio" value="after"><span>After</span></label>
+      </div>
+      <form method="dialog"><button type="submit" autofocus>Close &nbsp; ×</button></form>
+    </div>
+    <div class="ap-scroll" role="region" tabindex="0" aria-label="Enlarged drawing"><img width="2360" height="2748" alt=""></div>
+    <div class="ap-swipe">Swipe to explore the plan.</div>
+  </dialog>
+  <script>
+  (() => {
+    const plans = document.currentScript.closest('.aura-plans');
+    const dialog = plans.querySelector('dialog');
+    if (typeof dialog.showModal !== 'function') return;
+    const open = plans.querySelector('.ap-zoom');
+    const image = dialog.querySelector('img');
+    const frame = dialog.querySelector('.ap-scroll');
+    function display(key) {
+      const source = plans.querySelector('.ap-paper .ap-' + key);
+      image.src = source.src;
+      image.alt = source.alt;
+      dialog.querySelector('input[value="' + key + '"]').checked = true;
+      plans.querySelector('.ap-plate input[value="' + key + '"]').checked = true;
+    }
+    open.hidden = false;
+    open.addEventListener('click', () => {
+      display(plans.querySelector('.ap-plate input:checked').value);
+      dialog.showModal();
+      frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+      frame.scrollTop = 0;
+    });
+    dialog.addEventListener('change', event => display(event.target.value));
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  })();
+  </script>
+</section>

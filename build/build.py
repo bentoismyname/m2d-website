@@ -476,6 +476,8 @@ def shell(title, body, root="", transparent=False, desc="", extra_head="", extra
         extra_head += f'<link rel="stylesheet" href="{root}assets/css/portfolio.css?v={VER}">'
     if project or path in ("/portfolio", "/rooms", "/favourites", "/contact"):
         extra_head += f'<link rel="stylesheet" href="{root}assets/css/favourites.css?v={VER}">'
+    if project and project["slug"] == "aura":
+        extra_head += f'<link rel="stylesheet" href="{root}assets/css/aura-plans.css?v={VER}">'
     whatsapp = E(whatsapp_url(project))
     contact_link = contact_href(root, project)
     nav = "".join(f'<a href="{root}{h}">{E(t)}</a>' for t, h in NAV if h != "contact.html")
@@ -1278,6 +1280,10 @@ def project(idx):
             side = "cl__block--r" if i % 2 else ""
             text = f'<div class="cl__text" data-reveal>{copy}</div>' if copy else ""
             blocks.append(f'<div class="cl__block {side}{" cl__block--solo" if not text else ""}">{text}{mosaic}</div>')
+        if p["slug"] == "aura":
+            # Keep the comparison after the counter story and out of the photo gallery.
+            with open(os.path.join(ROOT, "build", "aura-plans.html"), encoding="utf-8") as plans:
+                blocks.insert(2, plans.read())
         return "".join(blocks)
 
     if layout == "collage":
