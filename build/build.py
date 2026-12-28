@@ -829,10 +829,11 @@ def about():
     divs = "".join(f'<div class="story__div" style="background:{c}"><img src="assets/img/logo.png" alt="M2D"><span>{E(d["name"])}</span></div>' for d, c in zip(D["divisions"], DIV_COLOURS) if c != WORKSHOP_COLOUR)
     story_rows = ""
     for s in D["story"]:
+        founder_link = ' <a href="https://www.benjamintoh.com/blog/why-i-founded-m2d-interior-design" style="text-decoration:underline">Read Benjamin Toh’s story of founding M2D</a>.' if s["year"] == "Father & son" else ""
         media = f'<div class="story__divs">{divs}</div>' if s.get("divs") or not s.get("img") else f'<div class="mag__frame{" mag__frame--wide" if s.get("wide") else ""}"><img src="{U(s["img"], r)}" alt="" loading="lazy"></div>'
         story_rows += f'''<div class="mag__row">
       <div class="mag__media" data-reveal="left">{media}</div>
-      <div class="mag__text" data-reveal="right"><span class="eyebrow orange">{E(s["year"])}</span><h3 class="dash" style="margin-top:14px">{E(s["title"])}</h3><p class="body">{E(s["text"])}</p></div>
+      <div class="mag__text" data-reveal="right"><span class="eyebrow orange">{E(s["year"])}</span><h3 class="dash" style="margin-top:14px">{E(s["title"])}</h3><p class="body">{E(s["text"])}{founder_link}</p></div>
     </div>'''
     photos = "".join(f'<figure class="wk__item"><img src="{U(p["img"], r)}" alt="{E(p.get("caption") or "")}" loading="lazy" draggable="false"></figure>' for p in D["work_photos"] if p.get("img"))
     steps = "".join(f'<div class="step" data-reveal><div class="num-outline">{E(s["n"])}</div><h3>{E(s["title"])}</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in s["items"] if str(x).strip())}</ul></div>' for s in D["process"])
