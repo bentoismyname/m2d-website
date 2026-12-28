@@ -1,0 +1,94 @@
+{
+  "project": {
+    "name": "In Plain Sight",
+    "slug": "in-plain-sight",
+    "place": "Kovan, Singapore",
+    "year": "2023",
+    "type": "Residential · 1-Bedroom + Study Resale Condominium",
+    "rooms": "1 bedroom + study",
+    "area": "",
+    "design_style": "Warm modern",
+    "layout": "collage",
+    "enabled": true,
+    "home": false,
+    "credits": [],
+    "tone": "",
+    "tagline": "The bedroom door used to be the first thing you noticed in this Kovan home. Now you can sit directly opposite it and still have to look twice.",
+    "cover": "assets/img/in-plain-sight/02.webp",
+    "portrait": "assets/img/in-plain-sight/10.webp",
+    "images": [
+      {
+        "src": "assets/img/in-plain-sight/02.webp",
+        "caption": "Warm light follows both sides of the kitchen through to the living room."
+      },
+      {
+        "src": "assets/img/in-plain-sight/13.webp",
+        "caption": "Before renovation, a black door stood out against the white living room wall."
+      },
+      {
+        "src": "assets/img/in-plain-sight/15.webp",
+        "caption": "Before renovation, a pendant hung beside the tall partition just inside the doorway."
+      },
+      {
+        "src": "assets/img/in-plain-sight/03.webp",
+        "caption": "Closed, the bedroom door sits flush with the wall beside the TV."
+      },
+      {
+        "src": "assets/img/in-plain-sight/04.webp",
+        "caption": "The panel immediately to the left of the switches opens into the bedroom."
+      },
+      {
+        "src": "assets/img/in-plain-sight/14.webp",
+        "caption": "Before renovation, a chandelier hung between the patterned wall and the dark kitchen cabinets."
+      },
+      {
+        "src": "assets/img/in-plain-sight/01.webp",
+        "caption": "Daylight reaches the galley through the balcony doors, past the sofa and the little round table."
+      },
+      {
+        "src": "assets/img/in-plain-sight/08.webp",
+        "caption": "The curved end of the upper cabinet meets a pair of round wall lights."
+      },
+      {
+        "src": "assets/img/in-plain-sight/07.webp",
+        "caption": "A narrow joint runs past the switches and sockets at the end of the kitchen."
+      },
+      {
+        "src": "assets/img/in-plain-sight/06.webp",
+        "caption": "Daylight catches the grain of the round tabletop beside the sofa."
+      },
+      {
+        "src": "assets/img/in-plain-sight/05.webp",
+        "caption": "The amber vase catches the glow from the cove above the sofa."
+      },
+      {
+        "src": "assets/img/in-plain-sight/09.webp",
+        "caption": "Two celadon figures share a small illuminated recess."
+      },
+      {
+        "src": "assets/img/in-plain-sight/10.webp",
+        "caption": "The round table fits between the kitchen counter and the arm of the sofa."
+      },
+      {
+        "src": "assets/img/in-plain-sight/12.webp",
+        "caption": "With the blind up, daylight falls across the grooves below the bedroom window."
+      },
+      {
+        "src": "assets/img/in-plain-sight/11.webp",
+        "caption": "With the blind down, the bedside light falls across a book on the curved shelf."
+      }
+    ],
+    "paras": [
+      "Even empty, the apartment felt busy. From the living room, the black bedroom door caught your eye against the white wall. Open it and you were looking straight at the end of a tall partition.",
+      "Look for the switches beside the TV. We set them into a fixed panel and made the panel to their left the bedroom door. Its edges line up with the joints in the wall. A single strip of light runs across the top of the wall, uninterrupted even when the door is open.",
+      "Stand at the balcony and look back. You can see the front door between the two kitchen counters. A chandelier hung right in the middle of that view. The dark floor already drew a long line through the apartment. The question was how to keep that sense of depth once the furniture went in.",
+      "Turn around at the entrance and the space between the hob and sink becomes the route to the balcony. We ran the same pale flooring through both spaces and mounted the TV on the wall. With no console opposite the sofa, there’s a clear path all the way to the glass doors.",
+      "Stand between the two counters and you’re in the kitchen. Take a step forward and you’re beside the sofa. We rounded the ends of the cabinetry where you pass closest to them. You can see the same curve in the shelf above the sink.",
+      "The two round lights sit just beyond the upper cupboard. In daylight, they mark the end of the kitchen. Switch on the strip beneath the cabinets and the pale splashback reflects the light back across the counter.",
+      "With the cupboards closed, two small green figures have a shelf to themselves. Further along, the grain of the round table and the brown leather of the sofa stand out against the pale walls.",
+      "Behind the concealed door, there’s a narrow gap between the bed and the window. We fitted a curved shelf there and put the reading light on the wall. That leaves the whole shelf free for a book, with the switches just above it."
+    ]
+  },
+  "style": "<style>.pg-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:6vw;align-items:center;margin-block:clamp(32px,6vw,100px)}.pg-layout .body{margin-top:1em;max-width:48ch}.pg-layout img{width:100%;height:auto;display:block}.pg-layout:first-child figure{max-width:540px;justify-self:center}.pg-layout figure{margin:0}.pg-reverse figure{grid-area:1/1}.pg-reverse{grid-template-columns:1.2fr 1fr}@media(max-width:760px){.pg-layout{display:flex;flex-direction:column;align-items:stretch}.pg-layout:first-child figure{width:82%;align-self:center}}@media(min-width:901px){.proj-hero--collage .proj-hero__coverwrap{display:block}}@media(max-width:650px){#story .mz--d{grid-template-columns:1fr;aspect-ratio:auto;height:auto;gap:24px}#story .mz__t{height:auto}#story .mz__t img{flex:none;height:auto;aspect-ratio:auto}}@media(min-width:651px){#story .mz--d{aspect-ratio:auto;align-items:start}#story .mz__t:has(.project-photo-caption) img{height:auto;flex:none}#story .mz__t{height:auto}}.pg-layout img{cursor:zoom-in}\n#story .pg-layout{margin-block:0}\n#story .pg-layout .mz__t{background:transparent;max-width:100%}\n#story .pg-layout .project-photo-caption{padding-inline:0}\n#story .pg-layout .body+.body{margin-top:1em}\n#story .pg-layout .body:first-of-type{margin-top:0}\n#story .pg-layout .pg-before{width:min(100%,420px);justify-self:center}\n@media(min-width:901px){.proj-hero__top .meta{max-width:36ch;text-wrap:balance}.proj-hero__coverwrap{margin-top:clamp(28px,3vw,56px)}}\n@media(max-width:760px){#story .pg-layout{gap:18px}#story .pg-layout .pg-before{align-self:center}}\n</style>",
+  "blocks": "<div class=\"cl__block\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">On either side of the door</h2><p class=\"body\">Even empty, the apartment felt busy. From the living room, the black bedroom door caught your eye against the white wall. Open it and you were looking straight at the end of a tall partition.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo1} width=\"1200\" height=\"1600\" alt=\"Before renovation, a black door stood out against the white living room wall.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Before renovation, a black door stood out against the white living room wall.</figcaption></figure><figure class=\"mz__t\"><img {photo2} width=\"1200\" height=\"1600\" alt=\"Before renovation, a pendant hung beside the tall partition just inside the doorway.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Before renovation, a pendant hung beside the tall partition just inside the doorway.</figcaption></figure></div></div><div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Which panel opens?</h2><p class=\"body\">Look for the switches beside the TV. We set them into a fixed panel and made the panel to their left the bedroom door. Its edges line up with the joints in the wall. A single strip of light runs across the top of the wall, uninterrupted even when the door is open.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo3} width=\"2048\" height=\"1536\" alt=\"Closed, the bedroom door sits flush with the wall beside the TV.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Closed, the bedroom door sits flush with the wall beside the TV.</figcaption></figure><figure class=\"mz__t\"><img {photo4} width=\"2048\" height=\"1536\" alt=\"The panel immediately to the left of the switches opens into the bedroom.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The panel immediately to the left of the switches opens into the bedroom.</figcaption></figure></div></div><section class=\"pg-layout\"><div class=\"cl__text\"><h2 class=\"project-story-heading\">Looking towards the entrance</h2><p class=\"body\">Stand at the balcony and look back. You can see the front door between the two kitchen counters. A chandelier hung right in the middle of that view.</p><p class=\"body\">The dark floor already drew a long line through the apartment. The question was how to keep that sense of depth once the furniture went in.</p></div><figure class=\"mz__t pg-before\"><img {photo5} width=\"1200\" height=\"1600\" alt=\"Before renovation, a chandelier hung between the patterned wall and the dark kitchen cabinets.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Before renovation, a chandelier hung between the patterned wall and the dark kitchen cabinets.</figcaption></figure></section><section class=\"pg-layout pg-reverse\"><div class=\"cl__text\"><h2 class=\"project-story-heading\">Looking out to the balcony</h2><p class=\"body\">Turn around at the entrance and the space between the hob and sink becomes the route to the balcony.</p><p class=\"body\">We ran the same pale flooring through both spaces and mounted the TV on the wall. With no console opposite the sofa, there’s a clear path all the way to the glass doors.</p></div><figure class=\"mz__t\"><img {photo6} width=\"2048\" height=\"1536\" alt=\"Daylight reaches the galley through the balcony doors, past the sofa and the little round table.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Daylight reaches the galley through the balcony doors, past the sofa and the little round table.</figcaption></figure></section><div class=\"cl__block\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Where the kitchen ends</h2><p class=\"body\">Stand between the two counters and you’re in the kitchen. Take a step forward and you’re beside the sofa. We rounded the ends of the cabinetry where you pass closest to them. You can see the same curve in the shelf above the sink.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo7} width=\"1536\" height=\"2048\" alt=\"The curved end of the upper cabinet meets a pair of round wall lights.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The curved end of the upper cabinet meets a pair of round wall lights.</figcaption></figure><figure class=\"mz__t\"><img {photo8} width=\"1536\" height=\"2048\" alt=\"A narrow joint runs past the switches and sockets at the end of the kitchen.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">A narrow joint runs past the switches and sockets at the end of the kitchen.</figcaption></figure></div></div><div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">From daylight to lamplight</h2><p class=\"body\">The two round lights sit just beyond the upper cupboard. In daylight, they mark the end of the kitchen. Switch on the strip beneath the cabinets and the pale splashback reflects the light back across the counter.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo9} width=\"2048\" height=\"1536\" alt=\"Daylight catches the grain of the round tabletop beside the sofa.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Daylight catches the grain of the round tabletop beside the sofa.</figcaption></figure><figure class=\"mz__t\"><img {photo10} width=\"2048\" height=\"1536\" alt=\"The amber vase catches the glow from the cove above the sofa.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The amber vase catches the glow from the cove above the sofa.</figcaption></figure></div></div><div class=\"cl__block\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">A little room for colour</h2><p class=\"body\">With the cupboards closed, two small green figures have a shelf to themselves. Further along, the grain of the round table and the brown leather of the sofa stand out against the pale walls.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo11} width=\"1536\" height=\"2048\" alt=\"Two celadon figures share a small illuminated recess.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">Two celadon figures share a small illuminated recess.</figcaption></figure><figure class=\"mz__t\"><img {photo12} width=\"1536\" height=\"2048\" alt=\"The round table fits between the kitchen counter and the arm of the sofa.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">The round table fits between the kitchen counter and the arm of the sofa.</figcaption></figure></div></div><div class=\"cl__block cl__block--r\"><div class=\"cl__text\" data-reveal><h2 class=\"project-story-heading\">Room for a book</h2><p class=\"body\">Behind the concealed door, there’s a narrow gap between the bed and the window. We fitted a curved shelf there and put the reading light on the wall. That leaves the whole shelf free for a book, with the switches just above it.</p></div><div class=\"mz mz--d\" data-mz><figure class=\"mz__t\"><img {photo13} width=\"1536\" height=\"2048\" alt=\"With the blind up, daylight falls across the grooves below the bedroom window.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">With the blind up, daylight falls across the grooves below the bedroom window.</figcaption></figure><figure class=\"mz__t\"><img {photo14} width=\"1536\" height=\"2048\" alt=\"With the blind down, the bedside light falls across a book on the curved shelf.\" loading=\"lazy\"><figcaption class=\"project-photo-caption\">With the blind down, the bedside light falls across a book on the curved shelf.</figcaption></figure></div></div>"
+}

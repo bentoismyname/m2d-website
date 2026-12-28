@@ -128,3 +128,13 @@ for folder, images in _PHOTOS.items():
     prefix = folder + "-" if folder in ("sienna-lounge", "linen-cove", "quiet-passage") else ""
     for number, tags in images.items():
         PHOTO_ROOMS[f"assets/img/{folder}/{prefix}{number}.jpg"] = tags.split()
+
+# WebP file numbers are fixed even if the story is reordered.
+for number, tags in {
+    "01": "kitchen living", "02": "kitchen living", "03": "living details",
+    "04": "living bedroom details", "05": "kitchen living", "06": "kitchen living",
+    "07": "details kitchen", "08": "kitchen storage details", "09": "details",
+    "10": "living kitchen", "11": "bedroom details", "12": "bedroom storage",
+    "13": "living", "14": "kitchen living", "15": "bedroom",
+}.items():
+    PHOTO_ROOMS[f"assets/img/in-plain-sight/{number}.webp"] = tags.split()
