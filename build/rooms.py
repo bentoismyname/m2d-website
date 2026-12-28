@@ -138,3 +138,24 @@ for number, tags in {
     "13": "living", "14": "kitchen living", "15": "bedroom",
 }.items():
     PHOTO_ROOMS[f"assets/img/in-plain-sight/{number}.webp"] = tags.split()
+
+# Back to Back. File numbers stay fixed if the gallery order changes.
+for number, tags in {
+    "01": "living dining",
+    "02": "entry storage dining",
+    "03": "dining details",
+    "04": "kitchen entry",
+    "05": "living dining",
+    "06": "entry living storage",
+    "07": "living dining storage",
+    "08": "dining living",
+    "09": "dining details",
+    "10": "storage entry details",
+    "11": "kitchen",
+    "12": "kitchen details",
+    "13": "kitchen storage",
+    "14": "kitchen details",
+    "15": "bedroom",
+    "16": "bedroom details",
+}.items():
+    PHOTO_ROOMS[f"assets/img/back-to-back/{number}.webp"] = tags.split()

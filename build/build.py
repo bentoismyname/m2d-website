@@ -95,6 +95,9 @@ with open(os.path.join(ROOT, "build", "high-ground.json"), encoding="utf-8") as 
 with open(os.path.join(ROOT, "build", "in-plain-sight.json"), encoding="utf-8") as story_file:
     IN_PLAIN_SIGHT = json.load(story_file)
 
+with open(os.path.join(ROOT, "build", "back-to-back.json"), encoding="utf-8") as story_file:
+    BACK_TO_BACK = json.load(story_file)
+
 def load_content():
     d, projects, posts = _defaults(), _default_projects(), _default_posts()
     path = os.path.join(ROOT, "build", "cms.json")
@@ -138,6 +141,8 @@ def load_content():
         projects.insert(0, HIGH_GROUND["project"])
     if not any(item.get("slug") == "in-plain-sight" for item in projects):
         projects.insert(0, IN_PLAIN_SIGHT["project"])
+    if not any(item.get("slug") == "back-to-back" for item in projects):
+        projects.insert(0, BACK_TO_BACK["project"])
     d["copy"]["portfolio.issue"] = d["copy"].get("portfolio.issue", "").replace("2022–2026", "2020–2026")
     # projects: tidy up, drop hidden ones and any without photos
     tessera = next(p for p in C.PROJECTS if p["slug"] == "tessera")
@@ -1278,7 +1283,7 @@ def project(idx):
     if layout == "collage":
         story_style = ""
         custom = {"after-hours": AFTER_HOURS, "high-ground": HIGH_GROUND,
-                  "in-plain-sight": IN_PLAIN_SIGHT}.get(p["slug"])
+                  "in-plain-sight": IN_PLAIN_SIGHT, "back-to-back": BACK_TO_BACK}.get(p["slug"])
         if custom and g == custom["project"]["images"]:
             story_style = custom["style"]
             blocks = custom["blocks"].format(**{
