@@ -605,7 +605,7 @@
     }));
   }
 
-  /* ---------- Contact form → emailed straight to the enquiry inbox (via FormSubmit) ---------- */
+  /* ---------- Contact form → emailed straight to the enquiry inbox ---------- */
   const form=$('#enquiry');
   if(form){
     const status=$('.form__status',form), btn=$('button[type=submit]',form);
@@ -642,7 +642,7 @@
       status.textContent=form.dataset.wait||''; status.className='form__status'; status.hidden=!status.textContent;
       const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),30000);   // never leave the visitor waiting more than 30 seconds
       try{
-        const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(form.dataset.to),{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+        const r=await fetch('https://script.google.com/macros/s/AKfycbyMagAbCQOmK_LWELgAkPPdlyezDBg0LSmsa9AChkuUcqI3sPFf_Om2n9D0_6MkkBFFdA/exec?site=design',{method:'POST',signal:stop.signal,headers:{'Content-Type':'text/plain;charset=UTF-8',Accept:'application/json'},body:JSON.stringify({
           _subject:'Website enquiry — '+name+(d.get('property')?' ('+d.get('property')+')':''), _template:'table', _captcha:'false', _replyto:d.get('email'),
           Name:name, Email:d.get('email'), Phone:d.get('phone').trim(), 'Preferred contact':d.get('preferred')||'No preference',
           Property:d.get('property')||'—', 'Budget (SGD)':d.get('budget')||'—', 'Key collection':d.get('keys')||'—',
