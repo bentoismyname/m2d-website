@@ -133,7 +133,7 @@ def load_content():
         if isinstance(cms.get("posts"), list):
             cms_posts = cms["posts"]
             cms_slugs = {_slug(post.get("slug") or post.get("title")) for post in cms_posts}
-            local_guides = (BUDGET_GUIDE, FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_DINING_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE, TWO_BEDROOM_STUDY_GUIDE, THREE_BEDROOM_GUIDE)
+            local_guides = ("2-room-flexi-projector-or-tv", BUDGET_GUIDE, FLEXI["guide"], FLEXI_KITCHEN_GUIDE, FLEXI_STORAGE_GUIDE, FLEXI_KEY_COLLECTION_GUIDE, FLEXI_DINING_GUIDE, DUAL_KEY_GUIDE, CONDO_STUDY_GUIDE, TWO_BEDROOM_STUDY_GUIDE, THREE_BEDROOM_GUIDE)
             posts = [*cms_posts, *(post for post in posts if post["slug"] in local_guides and post["slug"] not in cms_slugs)]
     if not any(item.get("slug") == "after-hours" for item in projects):
         projects.insert(0, AFTER_HOURS["project"])
